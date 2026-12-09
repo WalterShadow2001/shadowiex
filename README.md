@@ -22,7 +22,7 @@ de PowerShell. Copialo a un USB y llevatelo a cualquier PC con Windows 10 u 11.
 Abre PowerShell, pega esta linea y presiona Enter:
 
 ```powershell
-irm n9.cl/shadowiex | iex
+irm is.gd/shadowiex | iex
 ```
 
 URL completa equivalente (si prefieres no usar el enlace corto):

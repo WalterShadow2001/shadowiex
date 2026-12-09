@@ -94,7 +94,7 @@ if (-not $isAdmin) {
         if ($scriptPath) {
             Start-Process powershell.exe "-NoProfile -ExecutionPolicy Bypass -File `"$scriptPath`"" -Verb RunAs
         } else {
-            Start-Process powershell.exe "-NoProfile -ExecutionPolicy Bypass -Command `"irm n9.cl/shadowiex | iex`"" -Verb RunAs
+            Start-Process powershell.exe "-NoProfile -ExecutionPolicy Bypass -Command `"irm is.gd/shadowiex | iex`"" -Verb RunAs
         }
     }
     exit
@@ -2218,7 +2218,7 @@ function Update-PortState {
     $Global:PortLblMode.ForeColor = if ($Global:IsExe) { $Global:Theme.Success } else { $Global:Theme.Info }
     $Global:PortLblLoc.Text = if ($Global:OnUSB) { "UNIDAD USB EXTRAIBLE" } else { "DISCO LOCAL" }
     $Global:PortLblLoc.ForeColor = if ($Global:OnUSB) { $Global:Theme.Warning } else { $Global:Theme.TextMain }
-    $srcTxt = "irm n9.cl/shadowiex (ejecucion online)"
+    $srcTxt = "irm is.gd/shadowiex (ejecucion online)"
     if ($Global:AppPath) { $srcTxt = $Global:AppPath }
     if ($srcTxt.Length -gt 50) { $srcTxt = $srcTxt.Substring(0, 47) + "..." }
     $Global:PortLblSrc.Text = $srcTxt
