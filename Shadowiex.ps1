@@ -1,6 +1,6 @@
 <#
 .SYNOPSIS
-    SHADOWIEX v17.1 - Professional PC Toolkit
+    SHADOWIEX v17.2 - Professional PC Toolkit
 .DESCRIPTION
     Herramienta profesional de diagnostico, reparacion, instalacion y activacion.
     Integracion completa con MAS (iex online + offline).
@@ -49,7 +49,7 @@ foreach ($line in $SplashLines) {
 }
 Write-Host ""
 Write-Host "  +===================================================+" -ForegroundColor DarkCyan
-Write-Host "  |            S H A D O W I E X   v17.1              |" -ForegroundColor Cyan
+Write-Host "  |            S H A D O W I E X   v17.2              |" -ForegroundColor Cyan
 Write-Host "  |    Professional PC Toolkit  +  MODO PORTABLE      |" -ForegroundColor Gray
 Write-Host "  +===================================================+" -ForegroundColor DarkCyan
 Write-Host ""
@@ -359,7 +359,8 @@ function New-Card {
     if ($Accent -ne "" -and $Global:Theme.ContainsKey($Accent)) {
         $Strip = New-Object System.Windows.Forms.Panel
         $Strip.Location = New-Object System.Drawing.Point(0, 10)
-        $Strip.Size = New-Object System.Drawing.Size(4, $H - 20)
+        $StripH = $H - 20
+        $Strip.Size = New-Object System.Drawing.Size(4, $StripH)
         $Strip.BackColor = $Global:Theme[$Accent]
         $Card.Controls.Add($Strip)
     }
@@ -390,7 +391,8 @@ function New-SectionTitle {
     $L = New-Object System.Windows.Forms.Label
     $L.Text = $Text
     $L.Location = New-Object System.Drawing.Point(12, 0)
-    $L.Size = New-Object System.Drawing.Size($W - 12, 24)
+    $TitleW = $W - 12
+    $L.Size = New-Object System.Drawing.Size($TitleW, 24)
     $L.Font = $Global:Fonts.Header
     $L.ForeColor = $Global:Theme.Highlight
     $P.Controls.Add($L)
@@ -569,7 +571,7 @@ if ($ShadowIsExe) {
     $Global:SplashForm.Controls.Add($SpTitle)
 
     $SpVer = New-Object System.Windows.Forms.Label
-    $SpVer.Text = "v17.1 PRO   +   MODO PORTABLE"
+    $SpVer.Text = "v17.2 PRO   +   MODO PORTABLE"
     $SpVer.Location = New-Object System.Drawing.Point(10, 208)
     $SpVer.Size = New-Object System.Drawing.Size(460, 18)
     $SpVer.Font = $Global:Fonts.Button
@@ -634,7 +636,7 @@ if ($ShadowIsExe) {
 #  FORMULARIO PRINCIPAL
 # ============================================================================
 $Global:Form = New-Object System.Windows.Forms.Form
-$Global:Form.Text = "SHADOWIEX v17.1"
+$Global:Form.Text = "SHADOWIEX v17.2"
 $Global:Form.Size = New-Object System.Drawing.Size(1100, 750)
 $Global:Form.StartPosition = "CenterScreen"
 $Global:Form.BackColor = $Global:Theme.BG
@@ -691,7 +693,7 @@ $VersionChip.BackColor = $Global:Theme.Primary
 Set-RoundedRegion -Control $VersionChip -Radius 12
 $HeaderPanel.Controls.Add($VersionChip)
 $VersionChip.Controls.Add((New-Object System.Windows.Forms.Label -Property @{
-    Text = "v17.1 PRO"; Location = New-Object System.Drawing.Point(0, 4); Size = New-Object System.Drawing.Size(106, 16)
+    Text = "v17.2 PRO"; Location = New-Object System.Drawing.Point(0, 4); Size = New-Object System.Drawing.Size(106, 16)
     Font = $Global:Fonts.Small; ForeColor = [System.Drawing.Color]::White; TextAlign = [System.Drawing.ContentAlignment]::TopCenter
 }))
 
@@ -778,7 +780,9 @@ $TabControl.Add_DrawItem({
         $sf.LineAlignment = [System.Drawing.StringAlignment]::Center
         $tb = New-Object System.Drawing.SolidBrush($fc)
         try {
-            $rect = New-Object System.Drawing.RectangleF($r.X, ($r.Y + 2), $r.Width, ($r.Height - 4))
+            $RectY = $r.Y + 2
+            $RectH = $r.Height - 4
+            $rect = New-Object System.Drawing.RectangleF($r.X, $RectY, $r.Width, $RectH)
             $g.DrawString($txt, $Global:Fonts.Button, $tb, $rect, $sf)
         } finally { $tb.Dispose() }
         if ($sel) {
@@ -860,7 +864,9 @@ $btnFullDiag.Add_Click({
     $outputBox.Text += "  Arquitectura:    $($OS.OSArchitecture)`r`n"
     $outputBox.Text += "  Instalado:       $($OS.InstallDate)`r`n"
     $outputBox.Text += "  Ultimo arranque: $($OS.LastBootUpTime)`r`n`r`n"
-    $DiagStep++; $DiagBarFill.Size = New-Object System.Drawing.Size([math]::Floor($DiagStep/$DiagTotal*$DiagBarW), 6)
+    $DiagStep++
+    $DiagW = [math]::Floor($DiagStep / $DiagTotal * $DiagBarW)
+    $DiagBarFill.Size = New-Object System.Drawing.Size($DiagW, 6)
     [System.Windows.Forms.Application]::DoEvents()
 
     # CPU
@@ -872,7 +878,9 @@ $btnFullDiag.Add_Click({
     $cpuLoad = "N/A"
     try { $cpuLoad = [math]::Round((Get-Counter '\Processor(_Total)\% Processor Time' -EA Stop).CounterSamples.CookedValue, 1).ToString() + "%" } catch { $cpuLoad = "No disponible" }
     $outputBox.Text += "  Carga actual:    $cpuLoad`r`n`r`n"
-    $DiagStep++; $DiagBarFill.Size = New-Object System.Drawing.Size([math]::Floor($DiagStep/$DiagTotal*$DiagBarW), 6)
+    $DiagStep++
+    $DiagW = [math]::Floor($DiagStep / $DiagTotal * $DiagBarW)
+    $DiagBarFill.Size = New-Object System.Drawing.Size($DiagW, 6)
     [System.Windows.Forms.Application]::DoEvents()
 
     # RAM
@@ -886,7 +894,9 @@ $btnFullDiag.Add_Click({
     $outputBox.Text += "  RAM visible:     $OSRAM GB`r`n"
     $outputBox.Text += "  RAM usada:       $RAMUsed GB ($RAMpct%)`r`n"
     $outputBox.Text += "  RAM libre:       $RAMFree GB`r`n`r`n"
-    $DiagStep++; $DiagBarFill.Size = New-Object System.Drawing.Size([math]::Floor($DiagStep/$DiagTotal*$DiagBarW), 6)
+    $DiagStep++
+    $DiagW = [math]::Floor($DiagStep / $DiagTotal * $DiagBarW)
+    $DiagBarFill.Size = New-Object System.Drawing.Size($DiagW, 6)
     [System.Windows.Forms.Application]::DoEvents()
 
     # GPU
@@ -900,7 +910,9 @@ $btnFullDiag.Add_Click({
         $outputBox.Text += "  Driver:          $($GPU.DriverVersion)`r`n"
     }
     $outputBox.Text += "`r`n"
-    $DiagStep++; $DiagBarFill.Size = New-Object System.Drawing.Size([math]::Floor($DiagStep/$DiagTotal*$DiagBarW), 6)
+    $DiagStep++
+    $DiagW = [math]::Floor($DiagStep / $DiagTotal * $DiagBarW)
+    $DiagBarFill.Size = New-Object System.Drawing.Size($DiagW, 6)
     [System.Windows.Forms.Application]::DoEvents()
 
     # Discos
@@ -915,7 +927,9 @@ $btnFullDiag.Add_Click({
         $outputBox.Text += "    Total: $Total GB | Usado: $Used GB ($Pct%) | Libre: $Free GB`r`n"
     }
     $outputBox.Text += "`r`n"
-    $DiagStep++; $DiagBarFill.Size = New-Object System.Drawing.Size([math]::Floor($DiagStep/$DiagTotal*$DiagBarW), 6)
+    $DiagStep++
+    $DiagW = [math]::Floor($DiagStep / $DiagTotal * $DiagBarW)
+    $DiagBarFill.Size = New-Object System.Drawing.Size($DiagW, 6)
     [System.Windows.Forms.Application]::DoEvents()
 
     # Red
@@ -929,7 +943,9 @@ $btnFullDiag.Add_Click({
             $outputBox.Text += "  IP:              $IP`r`n"
         }
     } catch { $outputBox.Text += "  Error obteniendo info de red`r`n" }
-    $DiagStep++; $DiagBarFill.Size = New-Object System.Drawing.Size([math]::Floor($DiagStep/$DiagTotal*$DiagBarW), 6)
+    $DiagStep++
+    $DiagW = [math]::Floor($DiagStep / $DiagTotal * $DiagBarW)
+    $DiagBarFill.Size = New-Object System.Drawing.Size($DiagW, 6)
     [System.Windows.Forms.Application]::DoEvents()
 
     # Windows Update
@@ -945,7 +961,9 @@ $btnFullDiag.Add_Click({
             }
         }
     } catch { $outputBox.Text += "  No se pudo verificar Windows Update`r`n" }
-    $DiagStep++; $DiagBarFill.Size = New-Object System.Drawing.Size([math]::Floor($DiagStep/$DiagTotal*$DiagBarW), 6)
+    $DiagStep++
+    $DiagW = [math]::Floor($DiagStep / $DiagTotal * $DiagBarW)
+    $DiagBarFill.Size = New-Object System.Drawing.Size($DiagW, 6)
     [System.Windows.Forms.Application]::DoEvents()
 
     # Activacion
@@ -957,7 +975,9 @@ $btnFullDiag.Add_Click({
             $outputBox.Text += "  Producto:  $($p.Name)`r`n  Estado:    $status`r`n`r`n"
         }
     } catch { $outputBox.Text += "  No se pudo verificar`r`n" }
-    $DiagStep++; $DiagBarFill.Size = New-Object System.Drawing.Size([math]::Floor($DiagStep/$DiagTotal*$DiagBarW), 6)
+    $DiagStep++
+    $DiagW = [math]::Floor($DiagStep / $DiagTotal * $DiagBarW)
+    $DiagBarFill.Size = New-Object System.Drawing.Size($DiagW, 6)
     [System.Windows.Forms.Application]::DoEvents()
 
     # Startup
@@ -965,7 +985,9 @@ $btnFullDiag.Add_Click({
     $Startups = Get-CimInstance Win32_StartupCommand
     foreach ($S in $Startups) { $outputBox.Text += "  $($S.Name)`r`n" }
     $outputBox.Text += "`r`n"
-    $DiagStep++; $DiagBarFill.Size = New-Object System.Drawing.Size([math]::Floor($DiagStep/$DiagTotal*$DiagBarW), 6)
+    $DiagStep++
+    $DiagW = [math]::Floor($DiagStep / $DiagTotal * $DiagBarW)
+    $DiagBarFill.Size = New-Object System.Drawing.Size($DiagW, 6)
     [System.Windows.Forms.Application]::DoEvents()
 
     # Event log
@@ -1052,7 +1074,8 @@ $Global:DiagOutputBox = New-Object System.Windows.Forms.TextBox
 $Global:DiagOutputBox.Multiline = $true
 $Global:DiagOutputBox.ReadOnly = $true
 $Global:DiagOutputBox.ScrollBars = [System.Windows.Forms.ScrollBars]::Vertical
-$Global:DiagOutputBox.Location = New-Object System.Drawing.Point(15, ($DiagY2 + 28))
+$DiagOutY = $DiagY2 + 28
+$Global:DiagOutputBox.Location = New-Object System.Drawing.Point(15, $DiagOutY)
 $Global:DiagOutputBox.Size = New-Object System.Drawing.Size(1050, 380)
 $Global:DiagOutputBox.BackColor = $Global:Theme.Surface
 $Global:DiagOutputBox.ForeColor = $Global:Theme.TextMuted
@@ -2018,7 +2041,8 @@ $NiniteApps = @(
 $NinitePanel = New-Object System.Windows.Forms.Panel
 $NinitePanel.Location = New-Object System.Drawing.Point(15, 202)
 $NiniteRows = [math]::Ceiling($NiniteApps.Count / 8)
-$NinitePanel.Size = New-Object System.Drawing.Size(990, ($NiniteRows * 21 + 8))
+$NiniteH = $NiniteRows * 21 + 8
+$NinitePanel.Size = New-Object System.Drawing.Size(990, $NiniteH)
 $NinitePanel.BackColor = $Global:Theme.SurfaceLight
 Set-RoundedRegion -Control $NinitePanel -Radius 6
 $CbScroll.Controls.Add($NinitePanel)
@@ -2092,7 +2116,8 @@ $NinDlBtn.Add_Click({
 $CbScroll.Controls.Add($NinDlBtn)
 # --- Guia rapida (4 pasos) ---
 $CbInfo = New-Object System.Windows.Forms.Panel
-$CbInfo.Location = New-Object System.Drawing.Point(15, ($NinBtnY + 38))
+$CbInfoY = $NinBtnY + 38
+$CbInfo.Location = New-Object System.Drawing.Point(15, $CbInfoY)
 $CbInfo.Size = New-Object System.Drawing.Size(990, 104)
 $CbInfo.BackColor = $Global:Theme.Surface
 Set-RoundedRegion -Control $CbInfo -Radius 6
@@ -2223,11 +2248,11 @@ function Update-PortState {
     if ($srcTxt.Length -gt 50) { $srcTxt = $srcTxt.Substring(0, 47) + "..." }
     $Global:PortLblSrc.Text = $srcTxt
     $Global:PortLblData.Text = $Global:DataDir
-    $verTxt = "v17.1"
+    $verTxt = "v17.2"
     if ($Global:IsExe -and $Global:AppPath -and (Test-Path $Global:AppPath)) {
         try {
             $kb = [math]::Round((Get-Item $Global:AppPath).Length / 1KB, 0)
-            $verTxt = "v17.1  -  ${kb} KB"
+            $verTxt = "v17.2  -  ${kb} KB"
         } catch {}
     }
     $Global:PortLblVer.Text = $verTxt
@@ -2419,7 +2444,7 @@ $Global:PortCopyBtn.Add_Click({
         $leeme = @(
             "SHADOWIEX PORTABLE - USB",
             "========================",
-            "Creado con SHADOWIEX v17.1 el $(Get-Date -Format 'yyyy-MM-dd HH:mm')",
+            "Creado con SHADOWIEX v17.2 el $(Get-Date -Format 'yyyy-MM-dd HH:mm')",
             "",
             "COMO USARLO:",
             "  1. Conecta este USB a cualquier PC con Windows 10 u 11.",
@@ -3102,7 +3127,7 @@ $CreditPanel.Location = New-Object System.Drawing.Point(15, $toolsY)
 $CreditPanel.Size = New-Object System.Drawing.Size(500, 70)
 $CreditPanel.BackColor = $Global:Theme.Surface
 $ConfigScroll.Controls.Add($CreditPanel)
-$CreditPanel.Controls.Add((New-Object System.Windows.Forms.Label -Property @{Text = "SHADOWIEX v17.1 Professional PC Toolkit"; Location = New-Object System.Drawing.Point(15, 10); Size = New-Object System.Drawing.Size(470, 20); Font = $Global:Fonts.Header; ForeColor = $Global:Theme.TextDim}))
+$CreditPanel.Controls.Add((New-Object System.Windows.Forms.Label -Property @{Text = "SHADOWIEX v17.2 Professional PC Toolkit"; Location = New-Object System.Drawing.Point(15, 10); Size = New-Object System.Drawing.Size(470, 20); Font = $Global:Fonts.Header; ForeColor = $Global:Theme.TextDim}))
 $CreditPanel.Controls.Add((New-Object System.Windows.Forms.Label -Property @{Text = "Creado por WDPN (WalterShadow2001)"; Location = New-Object System.Drawing.Point(15, 32); Size = New-Object System.Drawing.Size(470, 16); Font = $Global:Fonts.Small; ForeColor = $Global:Theme.TextMuted}))
 $CreditPanel.Controls.Add((New-Object System.Windows.Forms.Label -Property @{Text = "github.com/WalterShadow2001/shadowiex  |  shadowiex.vercel.app"; Location = New-Object System.Drawing.Point(15, 50); Size = New-Object System.Drawing.Size(470, 16); Font = $Global:Fonts.Small; ForeColor = $Global:Theme.TextDim}))
 
@@ -3157,7 +3182,7 @@ $Global:Form.Controls.Add($StatusStrip)
 # ============================================================================
 #  INICIAR
 # ============================================================================
-Write-Log "SHADOWIEX v17.1 iniciado"
-Update-Status "SHADOWIEX v17.1 Professional - Listo"
+Write-Log "SHADOWIEX v17.2 iniciado"
+Update-Status "SHADOWIEX v17.2 Professional - Listo"
 if ($Global:SplashForm) { try { $Global:SplashForm.Close(); $Global:SplashForm.Dispose() } catch {} }
 [void]$Global:Form.ShowDialog()

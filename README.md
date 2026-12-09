@@ -1,4 +1,4 @@
-# SHADOWIEX v17.1 - Professional PC Toolkit (Portable)
+# SHADOWIEX v17.2 - Professional PC Toolkit (Portable)
 
 Herramienta profesional de mantenimiento para Windows 10/11, en espanol y 100% gratuita.
 Diagnostico, reparacion, instalaciones, activacion, optimizacion, soporte para Chromebooks
@@ -8,8 +8,8 @@ o desde un USB, en cualquier PC.
 ## Descarga
 
 - **Pagina oficial (recomendada):** https://shadowiex.vercel.app
-- Ejecutable portable: [SHADOWIEX.exe (v17.1)](https://github.com/WalterShadow2001/shadowiex/releases/latest/download/SHADOWIEX.exe)
-- Script de PowerShell: [Shadowiex.ps1 (v17.1)](https://github.com/WalterShadow2001/shadowiex/releases/latest/download/Shadowiex.ps1)
+- Ejecutable portable: [SHADOWIEX.exe (v17.2)](https://github.com/WalterShadow2001/shadowiex/releases/latest/download/SHADOWIEX.exe)
+- Script de PowerShell: [Shadowiex.ps1 (v17.2)](https://github.com/WalterShadow2001/shadowiex/releases/latest/download/Shadowiex.ps1)
 
 ### Opcion 1 - Ejecutable portable (recomendada)
 
@@ -64,6 +64,16 @@ en cada release con [ps2exe](https://github.com/MScholtes/ps2exe):
 - Windows 10 u 11
 - Permisos de administrador (se solicitan automaticamente al abrir)
 
+## Novedades de v17.2
+
+- **Corregido: ventanas de error en cadena al abrir el .exe** - ciertos calculos de
+  geometria usaban `New-Object Tipo(a - b, c)` con el parentesis pegado; PowerShell los
+  evalua como operaciones sobre arrays y lanzaban `op_Subtraction`/`op_Division` tras el
+  splash (una ventana "Aceptar" tras otra). Ahora todas esas expresiones se calculan
+  antes, en variables (15 sitios: tarjetas, titulos de seccion, barra de progreso del
+  diagnostico, panel Ninite, guia Chromebook)
+- El .exe ya no muestra ningun cuadro de error al iniciar ni durante el escaneo
+
 ## Novedades de v17.1
 
 - **EXE como programa de verdad**: compilado ahora sin consola (`-noConsole`), abre
@@ -84,7 +94,7 @@ en cada release con [ps2exe](https://github.com/MScholtes/ps2exe):
 ## Estructura del repositorio
 
 ```
-Shadowiex.ps1                  Programa principal (v17.1)
+Shadowiex.ps1                  Programa principal (v17.2)
 SHADOWIEX_LOGO.png / .ico      Logo oficial (icono del exe)
 .github/workflows/build-exe.yml Compila SHADOWIEX.exe en cada release (GUI, sin consola)
 MAS_AIO.cmd                    Microsoft Activation Scripts (activacion offline)
