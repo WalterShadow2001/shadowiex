@@ -1441,6 +1441,396 @@ $OptBtn.Add_Click({
 })
 $OptCard.Controls.Add($OptBtn)
 
+# --- CHROMEBOOK: DRIVERS COOLSTAR + EASY DRIVER ---
+$DlY += 54
+$InstallRightPanel.Controls.Add((New-Object System.Windows.Forms.Panel -Property @{
+    Location = New-Object System.Drawing.Point(15, $DlY)
+    Size = New-Object System.Drawing.Size(470, 1)
+    BackColor = $Global:Theme.Border
+}))
+$DlY += 8
+$InstallRightPanel.Controls.Add((New-SectionTitle -Text "CHROMEBOOK - WINDOWS INSTALADO" -X 15 -Y $DlY -W 400))
+$DlY += 24
+$InstallRightPanel.Controls.Add((New-DescLabel -Text "Para Chromebooks con Windows forzado (metodo coolstar/mrchromebox)" -X 15 -Y $DlY -W 460))
+$DlY += 22
+
+# Codenames soportados por coolstar.org (deteccion automatica de modelo)
+$Global:CbBoards = @("Akali","Akali360","Akemi","Aleena","Ampton","Anahera","Anraggar","Anraggar360","Apel","Astronaut",
+  "Asuka","Atlas","Auron","Babymega","Babytiger","Banjo","Banon","Banshee","Bard","Barla",
+  "Beetley","Berknip","Berknip-rwl","Blacktip","Blipper","Bloog","Blooglet","Blooguard","Blorb","Blue",
+  "Bluebird","Bobba","Bobba360","Bookem","Boten","Botenflex","Bruce","Brya","Bugzzy","Butterfly",
+  "Candy","Careena","Caroline","Casta","Cave","Celes","Chell","Chronicler","Collis","Copano",
+  "Craask","Craaskana","Craaskbowl","Craaskino","Craaskov","Craaskvin","Craasneto","Craaswell","Cret","Crota",
+  "Cyan","Cyan-ref","Dedede","Delbin","Dewatt","Dirinboz","Dochi","Domika","Domilly","Domiso",
+  "Dood","Dorp","Dragonair","Drallion","Dratini","Drawcia","Drawlat","Drawper","Drobit","Droid",
+  "Duffy","Edgar","Ekko","Eldrid","Electro","Elemi","Epaulette","Eve","Ezikinil","Faffy",
+  "Falco","Felwinter","Fizz","Fleex","Foob","Foob360","Frostflow","Galith","Gallida","Gallop",
+  "Galnat","Galtic","Gana","Gandof","Garfour","Garg","Garg360","Gimble","Glados","Glassway",
+  "Glk","Glk360","Gnawty","Gothrax","Grabbiter","Grunt","Gumboz","Guren","Guybrush","Hatch",
+  "Heli","Helios","Hideo","Jax","Jinlon","Joxer","Kaisa","Kanix","Kano","Karis",
+  "Karma","Kasumi","Kefka","Kench","Kindred","Kled","Kohaku","Kracko","Kracko360","Lantis",
+  "Lars","Laser","Laser14","Lava","Leon","Leona","Liara","Lick","Lillipup","Lindar",
+  "Link","Lulu","Lumpy","Madoo","Magister","Maglet","Maglith","Magma","Magneto","Magolor",
+  "Magpie","Marasov","Markarth","Meep","Meliks","Metaknight","Mimrock","Mithrax","Morphius","Morphius-rwl",
+  "Nasher","Nasher360","Nautilus","Nightfury","Nipperkin","Nissa","Nocturne","Noibat","Nospike","Octopus",
+  "Omnigul","Omniknight","Orbatrix","Osiris","Paine","Pantheon","Parrot-ivb","Parrot-snb","Pasara","Peppy",
+  "Phaser","Phaser360","Phaser360s","Pirette","Pirika","Poppy","Primus","Puff","Pujjo","Pujjo1e",
+  "Pujjoflex","Pujjoga","Pujjogatwin","Pujjoniru","Pujjoteen","Pujjoteen15w","Pyro","Quandiso","Quandiso2","Quawks",
+  "Rabbid","Rambi","Redrix","Reef","Reef-ref","Relm","Rex","Riven","Robo","Robo360",
+  "Roric","Rudriks","Ruke","Rull","Rynax","Samus","Sand","Santa","Sasuke","Screebo",
+  "Sentry","Setzer","Shyvana","Sion","Skyrim","Slippy","Snappy","Sona","Soraka","Sparky",
+  "Sparky360","Squawks","Storo","Stout","Sundance","Syndra","Taeko","Taniks","Tarlo","Teemo",
+  "Teliks","Telith","Teltic","Terra","Treeya","Uldren","Uldrenite","Ultima","Vayne","Vell",
+  "Vilboz","Vilboz360","Voema","Volet","Volmar","Volta","Volteer","Vorticon","Vortininja","Voxel",
+  "Whiterun","Whitetip","Wizpig","Wolf","Woomax","Woomax-rwl","Wukong","Wyvern","Xivu","Xivu360",
+  "Xol","Yahiko","Yavijo","Yaviks","Yavilla","Yavilly","Yuna","Zavala","Zork","clapper",
+  "enguarde","glimmer","kip","orco","swanky","winky")
+
+# Card: DRIVERS CHROMEBOOK
+$CbDrvCard = New-Object System.Windows.Forms.Panel
+$CbDrvCard.Location = New-Object System.Drawing.Point(15, $DlY)
+$CbDrvCard.Size = New-Object System.Drawing.Size(470, 42)
+$CbDrvCard.BackColor = $Global:Theme.SurfaceLight
+Set-RoundedRegion -Control $CbDrvCard -Radius 6
+$InstallRightPanel.Controls.Add($CbDrvCard)
+$CbDrvCard.Controls.Add((New-Object System.Windows.Forms.Label -Property @{
+    Text = "Drivers Chromebook (coolstar.org)"; Location = New-Object System.Drawing.Point(10, 3)
+    Size = New-Object System.Drawing.Size(320, 18); Font = $Global:Fonts.Normal; ForeColor = $Global:Theme.TextMain
+}))
+$CbDrvCard.Controls.Add((New-DescLabel -Text "Detecta tu modelo e instala TPM, EC, touchpad y touchscreen" -X 10 -Y 21 -W 320 -H 16))
+
+$CbDrvBtn = New-Btn -Text "INSTALAR" -X 375 -Y 4 -W 88 -H 30 -Color "Warning"
+$CbDrvBtn.Font = $Global:Fonts.Small
+$CbDrvBtn.Add_Click({
+    try {
+        $CS = Get-CimInstance Win32_ComputerSystemProduct -EA 0
+        $Model = if ($CS -and $CS.Name) { "$($CS.Vendor) $($CS.Name)".Trim() } else { "Desconocido" }
+        $Board = if ($CS -and $CS.Name) { ($CS.Name -split '\s+')[-1] } else { "" }
+        $CpuV = try { (Get-CimInstance Win32_Processor -EA 0).Manufacturer } catch { "" }
+        $IsIntel = if ($CpuV -match 'Intel') { "1" } else { "0" }
+        $CpuTxt = if ($IsIntel -eq "1") { "Intel" } elseif ($CpuV) { "AMD" } else { "Desconocida" }
+        $Known = ($Global:CbBoards -contains $Board)
+        $Txt = "Equipo detectado: $Model`nCodename de placa: $Board`nCPU: $CpuTxt`n`n"
+        if ($Known) { $Txt += "Tu Chromebook esta en la lista de modelos de coolstar.org.`n`n" }
+        else { $Txt += "ADVERTENCIA: el equipo no figura como Chromebook soportado.`n`n" }
+        $Txt += "Se instalaran automaticamente en silencio:`n- VC++ Redistributable 2015-2022`n- CR50 TPM Driver`n- Chrome EC Driver`n- Touchpad Driver`n- Touchscreen Driver"
+        if ($IsIntel -eq "1") { $Txt += "`n- Graphics I2C Bus (Intel)`n- Chipset Intel Autoinstall (~88 MB)" }
+        $Txt += "`n`nAl terminar se abrira la guia de coolstar.org con los`ndrivers de AUDIO y GRAFICOS de tu modelo exacto.`n`nContinuar?"
+        $R = [System.Windows.Forms.MessageBox]::Show($Txt, "SHADOWIEX - Drivers Chromebook", 4, [System.Windows.Forms.MessageBoxIcon]::Information)
+        if ($R -ne 6) { return }
+        Update-Status "Preparando instalador de drivers Chromebook..."
+        Write-Log "Drivers Chromebook: $Model / $Board (Intel=$IsIntel)"
+        $CbScript = @'
+param([string]$Board = "", [string]$IsIntel = "1")
+$ErrorActionPreference = 'Continue'
+[Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
+$dir = Join-Path $env:TEMP "SHADOWIEX_CbDrivers"
+New-Item -ItemType Directory -Force -Path $dir | Out-Null
+Write-Host "=== SHADOWIEX - Drivers Chromebook (coolstar.org) ===" -ForegroundColor Cyan
+Write-Host "Codename: $Board  |  Intel: $IsIntel"
+$drivers = @(
+    @{ N = 'VC++ Redistributable 2015-2022'; U = 'https://aka.ms/vs/17/release/vc_redist.x64.exe'; A = '/install /quiet /norestart' },
+    @{ N = 'CR50 TPM Driver';    U = 'https://raw.githubusercontent.com/coolstar/driverinstallers/master/cr50/cr50.1.0.2-installer.exe'; A = '/S' },
+    @{ N = 'Chrome EC Driver';   U = 'https://raw.githubusercontent.com/coolstar/driverinstallers/master/crosec/crosec.2.0.7-installer.exe'; A = '/S' },
+    @{ N = 'Touchpad Driver';    U = 'https://raw.githubusercontent.com/coolstar/driverinstallers/master/crostouchpad/crostouchpad.4.1.6-installer.exe'; A = '/S' },
+    @{ N = 'Touchscreen Driver'; U = 'https://raw.githubusercontent.com/coolstar/driverinstallers/master/crostouchscreen/crostouchscreen.2.9.5-installer.exe'; A = '/S' }
+)
+if ($IsIntel -eq '1') {
+    $drivers += @(
+        @{ N = 'Graphics I2C Bus (Intel)'; U = 'https://raw.githubusercontent.com/coolstar/driverinstallers/master/gmbusi2c/gmbusi2c.1.0-installer.exe'; A = '/S' },
+        @{ N = 'Chipset Intel Autoinstall (~88 MB)'; U = 'https://github.com/vibecoder2001/3rdparty-autoinstall/releases/download/v1.0.1-immutable/3rdpartyautoinstall.1.0.1-installer.exe'; A = '/S' }
+    )
+}
+$ok = 0; $fail = 0; $i = 0
+foreach ($d in $drivers) {
+    $i++
+    $file = Join-Path $dir ((Split-Path $d.U -Leaf) -replace '[^a-zA-Z0-9\._\-]', '_')
+    Write-Host ""
+    Write-Host "[$i/$($drivers.Count)] $($d.N)" -ForegroundColor Yellow
+    try {
+        Write-Host "  Descargando..."
+        $wc = New-Object System.Net.WebClient
+        $wc.DownloadFile($d.U, $file)
+        if ((Test-Path $file) -and (Get-Item $file).Length -gt 100KB) {
+            Write-Host "  Instalando ($([math]::Round((Get-Item $file).Length/1MB,1)) MB)..."
+            Start-Process $file -ArgumentList $d.A -Wait | Out-Null
+            Write-Host "  OK" -ForegroundColor Green
+            $ok++
+        } else { throw "descarga incompleta" }
+    } catch {
+        Write-Host "  ERROR: $($_.Exception.Message)" -ForegroundColor Red
+        $fail++
+    }
+}
+Write-Host ""
+Write-Host "=== Completado: $ok OK / $fail errores ===" -ForegroundColor Cyan
+if ($Board) {
+    Write-Host "Abriendo guia de tu modelo en coolstar.org..."
+    Start-Process "https://www.coolstar.org/chromebook/windows-install.html?device=$Board"
+    Write-Host "En esa pagina instala los drivers de AUDIO y GRAFICOS de tu modelo." -ForegroundColor Yellow
+} else {
+    Start-Process "https://www.coolstar.org/chromebook/windows.html"
+    Write-Host "Abre la lista de modelos para encontrar tus drivers." -ForegroundColor Yellow
+}
+Write-Host ""
+Write-Host "Presiona Enter para cerrar..."
+Read-Host | Out-Null
+'@
+        $CbTmp = Join-Path $env:TEMP "SHADOWIEX_CbDrivers.ps1"
+        $CbScript | Out-File $CbTmp -Encoding UTF8 -Force
+        Start-Process powershell.exe -ArgumentList "-NoProfile","-ExecutionPolicy","Bypass","-File","`"$CbTmp`"","-Board","`"$Board`"","-IsIntel","`"$IsIntel`"" -Verb RunAs
+        Update-Status "Instalador de drivers Chromebook iniciado" "success"
+    } catch {
+        Update-Status "Error drivers Chromebook: $($_.Exception.Message)" "error"
+    }
+})
+$CbDrvCard.Controls.Add($CbDrvBtn)
+
+# Card: EASY DRIVER PRO (ZDESCARGAS)
+$DlY += 52
+$EdCard = New-Object System.Windows.Forms.Panel
+$EdCard.Location = New-Object System.Drawing.Point(15, $DlY)
+$EdCard.Size = New-Object System.Drawing.Size(470, 42)
+$EdCard.BackColor = $Global:Theme.SurfaceLight
+Set-RoundedRegion -Control $EdCard -Radius 6
+$InstallRightPanel.Controls.Add($EdCard)
+$EdCard.Controls.Add((New-Object System.Windows.Forms.Label -Property @{
+    Text = "Easy Driver Pro + Medicina (zdescargas.org)"; Location = New-Object System.Drawing.Point(10, 3)
+    Size = New-Object System.Drawing.Size(320, 18); Font = $Global:Fonts.Normal; ForeColor = $Global:Theme.TextMain
+}))
+$EdCard.Controls.Add((New-DescLabel -Text "Descarga, instala, aplica medicina y ejecuta - 1 click" -X 10 -Y 21 -W 320 -H 16))
+
+$EdBtn = New-Btn -Text "1-CLICK" -X 375 -Y 4 -W 88 -H 30 -Color "Accent"
+$EdBtn.Font = $Global:Fonts.Small
+$EdBtn.Add_Click({
+    $R = [System.Windows.Forms.MessageBox]::Show("Se descargara e instalara Easy Driver Pro desde zdescargas.org.`nSe aplicara la medicina automaticamente y quedara listo para usar.`n`nContinuar?", "SHADOWIEX - Easy Driver", 4, [System.Windows.Forms.MessageBoxIcon]::Information)
+    if ($R -ne 6) { return }
+    Update-Status "Preparando Easy Driver Pro (1-click)..."
+    Write-Log "Easy Driver Pro 1-click iniciado"
+    $EdScript = @'
+$ErrorActionPreference = 'Continue'
+[Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
+Write-Host "=== SHADOWIEX - Easy Driver Pro (zdescargas.org) ===" -ForegroundColor Cyan
+$work = Join-Path $env:TEMP "SHADOWIEX_EasyDriver"
+New-Item -ItemType Directory -Force -Path $work | Out-Null
+$rar = Join-Path $work "EasyDriverPro.rar"
+
+Write-Host "[1/6] Descargando Easy Driver Pro (4.6 MB)..."
+$dlOk = $true
+try {
+    $wc = New-Object System.Net.WebClient
+    $wc.Headers.Add('User-Agent', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64)')
+    $wc.DownloadFile('https://drive.usercontent.google.com/download?id=1jNUNFvCDJftiZLgMoO--HGVxSELd_osI&export=download&confirm=t', $rar)
+    if (-not (Test-Path $rar) -or (Get-Item $rar).Length -lt 1MB) { throw "archivo invalido" }
+    Write-Host "  OK ($([math]::Round((Get-Item $rar).Length/1MB,1)) MB)" -ForegroundColor Green
+} catch {
+    Write-Host "  ERROR: $($_.Exception.Message)" -ForegroundColor Red
+    $dlOk = $false
+}
+if (-not $dlOk) {
+    Write-Host "Abriendo zdescargas.org para descarga manual..." -ForegroundColor Yellow
+    Start-Process "https://www.zdescargas.org/driver-easy-pro-2026-full-espanol"
+    Write-Host "Contrasena del RAR (si la pide): www.zdescargas.org"
+    Read-Host "Presiona Enter para cerrar" | Out-Null
+    exit
+}
+
+$exDir = Join-Path $work "extraido"
+New-Item -ItemType Directory -Force -Path $exDir | Out-Null
+Write-Host "[2/6] Extrayendo RAR..."
+$extracted = $false
+$7z = "C:\Program Files\7-Zip\7z.exe"
+if (-not (Test-Path $7z)) {
+    Write-Host "  7-Zip no encontrado - instalando..."
+    try { Start-Process winget -ArgumentList "install","--id","7zip.7zip","-e","--silent","--accept-source-agreements","--accept-package-agreements" -Wait -WindowStyle Hidden } catch {}
+    try { Start-Process choco -ArgumentList "install","7zip","-y","-f" -Wait -WindowStyle Hidden } catch {}
+}
+if (Test-Path $7z) {
+    & $7z x -y "-pwww.zdescargas.org" "-o$exDir" $rar | Out-Null
+    $extracted = $true
+    Write-Host "  OK (7-Zip)" -ForegroundColor Green
+} else {
+    $unrar = "C:\Program Files\WinRAR\UnRAR.exe"
+    if (Test-Path $unrar) {
+        & $unrar x -y "-pwww.zdescargas.org" $rar "$($exDir)\" | Out-Null
+        $extracted = $true
+        Write-Host "  OK (WinRAR)" -ForegroundColor Green
+    } else {
+        Write-Host "  Probando tar.exe (Windows 11)..."
+        & tar.exe -xf $rar -C $exDir 2>$null
+        if ($LASTEXITCODE -eq 0) { $extracted = $true; Write-Host "  OK (tar)" -ForegroundColor Green }
+    }
+}
+if (-not $extracted) {
+    Write-Host "  No se pudo extraer automaticamente." -ForegroundColor Red
+    Write-Host "  Carpeta abierta: extrae el RAR con contrasena www.zdescargas.org"
+    Start-Process $work
+    Read-Host "Presiona Enter para cerrar" | Out-Null
+    exit
+}
+
+$setup = Get-ChildItem $exDir -Recurse -Filter "DriverEasy_Setup.exe" -EA 0 | Select-Object -First 1
+if (-not $setup) {
+    Write-Host "  No se encontro DriverEasy_Setup.exe" -ForegroundColor Red
+    Start-Process $exDir
+    Read-Host "Presiona Enter para cerrar" | Out-Null
+    exit
+}
+
+Write-Host "[3/6] Instalando Easy Driver Pro (silencioso)..."
+Stop-Process -Name "DriverEasy" -Force -EA 0
+$p = Start-Process $setup.FullName -ArgumentList '/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART' -Wait -PassThru
+Write-Host "  OK (codigo $($p.ExitCode))" -ForegroundColor Green
+
+Write-Host "[4/6] Detectando carpeta de instalacion..."
+$inst = $null
+foreach ($k in @("HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall","HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall")) {
+    Get-ChildItem $k -EA 0 | ForEach-Object {
+        $ip = Get-ItemProperty $_.PSPath -EA 0
+        if ($ip.DisplayName -like '*Driver Easy*' -and $ip.InstallLocation) { $inst = $ip.InstallLocation }
+    }
+    if ($inst) { break }
+}
+if (-not $inst) {
+    foreach ($p2 in @("C:\Program Files\Easeware\DriverEasy","C:\Program Files (x86)\Easeware\DriverEasy")) {
+        if (Test-Path $p2) { $inst = $p2; break }
+    }
+}
+if (-not $inst) { Write-Host "  ADVERTENCIA: no se detecto la carpeta" -ForegroundColor Yellow }
+else { Write-Host "  $inst" -ForegroundColor Green }
+
+$med = Get-ChildItem $exDir -Recurse -Directory -Filter "Medicina" -EA 0 | Select-Object -First 1
+if ($med -and $inst) {
+    Write-Host "[5/6] Aplicando medicina..."
+    Copy-Item "$($med.FullName)\*" $inst -Recurse -Force
+    Write-Host "  OK" -ForegroundColor Green
+} else {
+    Write-Host "[5/6] Medicina no encontrada - copia manual:" -ForegroundColor Yellow
+    if ($med) { Write-Host "  $($med.FullName) -> $inst" }
+}
+
+$deExe = if ($inst) { Join-Path $inst "DriverEasy.exe" } else { $null }
+Write-Host "[6/6] Iniciando Easy Driver..."
+if ($deExe -and (Test-Path $deExe)) { Start-Process $deExe; Write-Host "  Listo - Easy Driver Pro activo" -ForegroundColor Green }
+else { Write-Host "  Inicia Easy Driver desde el menu Inicio" -ForegroundColor Yellow }
+
+Write-Host ""
+Write-Host "=== COMPLETADO ===" -ForegroundColor Cyan
+Read-Host "Presiona Enter para cerrar" | Out-Null
+'@
+    $EdTmp = Join-Path $env:TEMP "SHADOWIEX_EasyDriver.ps1"
+    $EdScript | Out-File $EdTmp -Encoding UTF8 -Force
+    Start-Process powershell.exe -ArgumentList "-NoProfile","-ExecutionPolicy","Bypass","-File","`"$EdTmp`"" -Verb RunAs
+    Update-Status "Easy Driver Pro iniciado (1-click)" "success"
+})
+$EdCard.Controls.Add($EdBtn)
+
+# --- NINITE: INSTALADOR MULTIPLE ---
+$DlY += 52
+$InstallRightPanel.Controls.Add((New-Object System.Windows.Forms.Panel -Property @{
+    Location = New-Object System.Drawing.Point(15, $DlY)
+    Size = New-Object System.Drawing.Size(470, 1)
+    BackColor = $Global:Theme.Border
+}))
+$DlY += 8
+$InstallRightPanel.Controls.Add((New-SectionTitle -Text "NINITE - INSTALADOR MULTIPLE" -X 15 -Y $DlY -W 400))
+$DlY += 24
+$InstallRightPanel.Controls.Add((New-DescLabel -Text "Marca programas - se genera 1 solo instalador automatico (ninite.com)" -X 15 -Y $DlY -W 460))
+$DlY += 22
+
+$NiniteApps = @(
+    @{ID="chrome";N="Chrome"},@{ID="firefox";N="Firefox"},@{ID="edge";N="Edge"},@{ID="brave";N="Brave"},@{ID="vivaldi";N="Vivaldi"},
+    @{ID="whatsapp";N="WhatsApp"},@{ID="zoom";N="Zoom"},@{ID="discord";N="Discord"},@{ID="telegram";N="Telegram"},@{ID="teams";N="Teams"},@{ID="slack";N="Slack"},
+    @{ID="vlc";N="VLC"},@{ID="spotify";N="Spotify"},@{ID="itunes";N="iTunes"},@{ID="klitecodecs";N="K-Lite"},@{ID="audacity";N="Audacity"},@{ID="handbrake";N="HandBrake"},@{ID="obsstudio";N="OBS"},@{ID="shotcut";N="Shotcut"},
+    @{ID="gimp";N="GIMP"},@{ID="paint.net";N="Paint.NET"},@{ID="irfanview";N="IrfanView"},@{ID="krita";N="Krita"},@{ID="sharex";N="ShareX"},
+    @{ID="libreoffice";N="LibreOffice"},@{ID="foxit";N="Foxit PDF"},@{ID="sumatrapdf";N="SumatraPDF"},@{ID="pdf24creator";N="PDF24"},@{ID="openoffice";N="OpenOffice"},
+    @{ID="malwarebytes";N="Malwarebytes"},@{ID="avast";N="Avast"},@{ID="avg";N="AVG"},@{ID="avira";N="Avira"},
+    @{ID="dropbox";N="Dropbox"},@{ID="googledrivefordesktop";N="G-Drive"},@{ID="onedrive";N="OneDrive"},
+    @{ID="7zip";N="7-Zip"},@{ID="winrar";N="WinRAR"},@{ID="everything";N="Everything"},@{ID="powertoys";N="PowerToys"},@{ID="teracopy";N="TeraCopy"},@{ID="ccleaner";N="CCleaner"},@{ID="revo";N="Revo"},@{ID="wiztree";N="WizTree"},
+    @{ID="anydesk";N="AnyDesk"},@{ID="teamviewer15";N="TeamViewer"},@{ID="rustdesk";N="RustDesk"},
+    @{ID="vscode";N="VS Code"},@{ID="notepadplusplus";N="Notepad++"},@{ID="python3";N="Python 3"},@{ID="git";N="Git"},@{ID="filezilla";N="FileZilla"},@{ID="putty";N="PuTTY"},@{ID="winscp";N="WinSCP"},
+    @{ID="steam";N="Steam"},@{ID="epic";N="Epic Games"},
+    @{ID="chatgpt";N="ChatGPT"},@{ID="claude";N="Claude"}
+)
+
+$NinitePanel = New-Object System.Windows.Forms.Panel
+$NinitePanel.Location = New-Object System.Drawing.Point(15, $DlY)
+$NiniteRows = [math]::Ceiling($NiniteApps.Count / 4)
+$NinitePanel.Size = New-Object System.Drawing.Size(470, ($NiniteRows * 21 + 10))
+$NinitePanel.BackColor = $Global:Theme.SurfaceLight
+Set-RoundedRegion -Control $NinitePanel -Radius 6
+$InstallRightPanel.Controls.Add($NinitePanel)
+
+$Global:NiniteChecks = @()
+$NcbX = 8; $NcbY = 6; $NcbCol = 0
+foreach ($App in $NiniteApps) {
+    $NCb = New-Object System.Windows.Forms.CheckBox
+    $NCb.Text = $App.N
+    $NCb.Tag = $App.ID
+    $NCb.Location = New-Object System.Drawing.Point($NcbX, $NcbY)
+    $NCb.Size = New-Object System.Drawing.Size(112, 20)
+    $NCb.Font = $Global:Fonts.Small
+    $NCb.ForeColor = $Global:Theme.TextMain
+    $NCb.BackColor = [System.Drawing.Color]::Transparent
+    $NinitePanel.Controls.Add($NCb)
+    $Global:NiniteChecks += $NCb
+    $NcbCol++
+    if ($NcbCol -ge 4) { $NcbCol = 0; $NcbX = 8; $NcbY += 21 } else { $NcbX += 115 }
+}
+
+$DlY += $NinitePanel.Height + 8
+
+$NinAllBtn = New-Btn -Text "MARCAR TODO" -X 15 -Y $DlY -W 110 -H 30 -Color "Secondary"
+$NinAllBtn.Font = $Global:Fonts.Small
+$NinAllBtn.Add_Click({
+    foreach ($c in $Global:NiniteChecks) { $c.Checked = $true }
+    Update-Status "Ninite: todos marcados"
+})
+$InstallRightPanel.Controls.Add($NinAllBtn)
+
+$NinNoneBtn = New-Btn -Text "LIMPIAR" -X 132 -Y $DlY -W 90 -H 30 -Color "Secondary"
+$NinNoneBtn.Font = $Global:Fonts.Small
+$NinNoneBtn.Add_Click({
+    foreach ($c in $Global:NiniteChecks) { $c.Checked = $false }
+    Update-Status "Ninite: seleccion limpia"
+})
+$InstallRightPanel.Controls.Add($NinNoneBtn)
+
+$NinDlBtn = New-Btn -Text "DESCARGAR E INSTALAR" -X 231 -Y $DlY -W 232 -H 30 -Color "Accent"
+$NinDlBtn.Font = $Global:Fonts.Small
+$NinDlBtn.Add_Click({
+    $Sel = @()
+    foreach ($c in $Global:NiniteChecks) { if ($c.Checked) { $Sel += [string]$c.Tag } }
+    if ($Sel.Count -eq 0) {
+        [System.Windows.Forms.MessageBox]::Show("Marca al menos un programa de la lista Ninite.", "SHADOWIEX - Ninite")
+        return
+    }
+    $Ids = $Sel -join "-"
+    $NinUrl = "https://ninite.com/$Ids/ninite.exe"
+    $NinDest = Join-Path $Global:DownloadPath "Ninite-Instalador.exe"
+    Update-Status "Descargando instalador Ninite ($($Sel.Count) programas)..."
+    Write-Log "Ninite: $($Sel.Count) programas"
+    try {
+        [System.Net.ServicePointManager]::SecurityProtocol = [System.Net.SecurityProtocolType]::Tls12
+        $WC = New-Object System.Net.WebClient
+        $WC.Headers.Add('User-Agent', 'Mozilla/5.0')
+        $WC.DownloadFile($NinUrl, $NinDest)
+        if ((Test-Path $NinDest) -and (Get-Item $NinDest).Length -gt 200KB) {
+            Update-Status "Ninite descargado - ejecutando instalador..." "success"
+            Write-Log "Ejecutando Ninite: $NinDest"
+            Start-Process $NinDest
+        } else {
+            throw "descarga incompleta"
+        }
+    } catch {
+        Update-Status "Error descargando Ninite - abriendo web" "error"
+        Write-Log "Error Ninite: $($_.Exception.Message)"
+        Start-Process "https://ninite.com"
+    }
+})
+$InstallRightPanel.Controls.Add($NinDlBtn)
+$DlY += 38
+
 # ============================================================================
 #  ACTIVAR TAB
 # ============================================================================
