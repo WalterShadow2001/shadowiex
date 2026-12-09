@@ -5,7 +5,7 @@
     Herramienta profesional de diagnostico, reparacion, instalacion y activacion.
     Integracion completa con MAS (iex online + offline).
     Descargas directas Office C2R (es-MX) y herramientas.
-    6 pestanas: DIAGNOSTICO, REPARAR, INSTALAR, ACTIVAR, OPTIMIZAR, CONFIG
+    7 pestanas: DIAGNOSTICO, REPARAR, INSTALAR, CHROMEBOOK, ACTIVAR, OPTIMIZAR, CONFIG
 .NOTES
     Autor: WDPN (WalterShadow2001)
     Repositorio: github.com/WalterShadow2001/shadowiex
@@ -523,8 +523,9 @@ $TabInstall = New-Object System.Windows.Forms.TabPage; $TabInstall.Text = "INSTA
 $TabAct     = New-Object System.Windows.Forms.TabPage; $TabAct.Text = "ACTIVAR";      $TabAct.BackColor = $Global:Theme.BG; $TabAct.Padding = New-Object System.Windows.Forms.Padding(20)
 $TabTweaks  = New-Object System.Windows.Forms.TabPage; $TabTweaks.Text = "OPTIMIZAR";   $TabTweaks.BackColor = $Global:Theme.BG; $TabTweaks.Padding = New-Object System.Windows.Forms.Padding(20)
 $TabConfig  = New-Object System.Windows.Forms.TabPage; $TabConfig.Text = "CONFIG";       $TabConfig.BackColor = $Global:Theme.BG; $TabConfig.Padding = New-Object System.Windows.Forms.Padding(20)
+$TabChromebook = New-Object System.Windows.Forms.TabPage; $TabChromebook.Text = "CHROMEBOOK"; $TabChromebook.BackColor = $Global:Theme.BG; $TabChromebook.Padding = New-Object System.Windows.Forms.Padding(20)
 
-$TabControl.Controls.AddRange(@($TabDiag, $TabRepair, $TabInstall, $TabAct, $TabTweaks, $TabConfig))
+$TabControl.Controls.AddRange(@($TabDiag, $TabRepair, $TabInstall, $TabChromebook, $TabAct, $TabTweaks, $TabConfig))
 $Global:Form.Controls.Add($TabControl)
 
 # ============================================================================
@@ -1441,18 +1442,18 @@ $OptBtn.Add_Click({
 })
 $OptCard.Controls.Add($OptBtn)
 
-# --- CHROMEBOOK: DRIVERS COOLSTAR + EASY DRIVER ---
-$DlY += 54
-$InstallRightPanel.Controls.Add((New-Object System.Windows.Forms.Panel -Property @{
-    Location = New-Object System.Drawing.Point(15, $DlY)
-    Size = New-Object System.Drawing.Size(470, 1)
-    BackColor = $Global:Theme.Border
-}))
-$DlY += 8
-$InstallRightPanel.Controls.Add((New-SectionTitle -Text "CHROMEBOOK - WINDOWS INSTALADO" -X 15 -Y $DlY -W 400))
-$DlY += 24
-$InstallRightPanel.Controls.Add((New-DescLabel -Text "Para Chromebooks con Windows forzado (metodo coolstar/mrchromebox)" -X 15 -Y $DlY -W 460))
-$DlY += 22
+
+# ============================================================================
+#  CHROMEBOOK TAB (drivers coolstar + Easy Driver + Ninite)
+# ============================================================================
+$CbScroll = New-Object System.Windows.Forms.Panel
+$CbScroll.Dock = [System.Windows.Forms.DockStyle]::Fill
+$CbScroll.AutoScroll = $true
+$CbScroll.BackColor = $Global:Theme.BG
+$TabChromebook.Controls.Add($CbScroll)
+
+$CbScroll.Controls.Add((New-SectionTitle -Text "CHROMEBOOK - WINDOWS INSTALADO" -X 15 -Y 10 -W 500))
+$CbScroll.Controls.Add((New-DescLabel -Text "Para Chromebooks con Windows forzado (metodo coolstar/mrchromebox)" -X 15 -Y 38 -W 560 -H 18))
 
 # Codenames soportados por coolstar.org (deteccion automatica de modelo)
 $Global:CbBoards = @("Akali","Akali360","Akemi","Aleena","Ampton","Anahera","Anraggar","Anraggar360","Apel","Astronaut",
@@ -1486,21 +1487,19 @@ $Global:CbBoards = @("Akali","Akali360","Akemi","Aleena","Ampton","Anahera","Anr
   "Xol","Yahiko","Yavijo","Yaviks","Yavilla","Yavilly","Yuna","Zavala","Zork","clapper",
   "enguarde","glimmer","kip","orco","swanky","winky")
 
-# Card: DRIVERS CHROMEBOOK
+# --- Card: DRIVERS CHROMEBOOK (coolstar.org) ---
 $CbDrvCard = New-Object System.Windows.Forms.Panel
-$CbDrvCard.Location = New-Object System.Drawing.Point(15, $DlY)
-$CbDrvCard.Size = New-Object System.Drawing.Size(470, 42)
+$CbDrvCard.Location = New-Object System.Drawing.Point(15, 62)
+$CbDrvCard.Size = New-Object System.Drawing.Size(500, 66)
 $CbDrvCard.BackColor = $Global:Theme.SurfaceLight
 Set-RoundedRegion -Control $CbDrvCard -Radius 6
-$InstallRightPanel.Controls.Add($CbDrvCard)
+$CbScroll.Controls.Add($CbDrvCard)
 $CbDrvCard.Controls.Add((New-Object System.Windows.Forms.Label -Property @{
-    Text = "Drivers Chromebook (coolstar.org)"; Location = New-Object System.Drawing.Point(10, 3)
-    Size = New-Object System.Drawing.Size(320, 18); Font = $Global:Fonts.Normal; ForeColor = $Global:Theme.TextMain
+    Text = "Drivers Chromebook (coolstar.org)"; Location = New-Object System.Drawing.Point(10, 8)
+    Size = New-Object System.Drawing.Size(380, 18); Font = $Global:Fonts.Normal; ForeColor = $Global:Theme.TextMain
 }))
-$CbDrvCard.Controls.Add((New-DescLabel -Text "Detecta tu modelo e instala TPM, EC, touchpad y touchscreen" -X 10 -Y 21 -W 320 -H 16))
-
-$CbDrvBtn = New-Btn -Text "INSTALAR" -X 375 -Y 4 -W 88 -H 30 -Color "Warning"
-$CbDrvBtn.Font = $Global:Fonts.Small
+$CbDrvCard.Controls.Add((New-DescLabel -Text "Detecta tu modelo e instala TPM, EC, touchpad y touchscreen" -X 10 -Y 32 -W 380 -H 28))
+$CbDrvBtn = New-Btn -Text "INSTALAR" -X 398 -Y 13 -W 92 -H 40 -Color "Warning"
 $CbDrvBtn.Add_Click({
     try {
         $CS = Get-CimInstance Win32_ComputerSystemProduct -EA 0
@@ -1586,22 +1585,19 @@ Read-Host | Out-Null
 })
 $CbDrvCard.Controls.Add($CbDrvBtn)
 
-# Card: EASY DRIVER PRO (ZDESCARGAS)
-$DlY += 52
+# --- Card: EASY DRIVER PRO (ZDESCARGAS) ---
 $EdCard = New-Object System.Windows.Forms.Panel
-$EdCard.Location = New-Object System.Drawing.Point(15, $DlY)
-$EdCard.Size = New-Object System.Drawing.Size(470, 42)
+$EdCard.Location = New-Object System.Drawing.Point(525, 62)
+$EdCard.Size = New-Object System.Drawing.Size(500, 66)
 $EdCard.BackColor = $Global:Theme.SurfaceLight
 Set-RoundedRegion -Control $EdCard -Radius 6
-$InstallRightPanel.Controls.Add($EdCard)
+$CbScroll.Controls.Add($EdCard)
 $EdCard.Controls.Add((New-Object System.Windows.Forms.Label -Property @{
-    Text = "Easy Driver Pro + Medicina (zdescargas.org)"; Location = New-Object System.Drawing.Point(10, 3)
-    Size = New-Object System.Drawing.Size(320, 18); Font = $Global:Fonts.Normal; ForeColor = $Global:Theme.TextMain
+    Text = "Easy Driver Pro + Medicina (zdescargas.org)"; Location = New-Object System.Drawing.Point(10, 8)
+    Size = New-Object System.Drawing.Size(380, 18); Font = $Global:Fonts.Normal; ForeColor = $Global:Theme.TextMain
 }))
-$EdCard.Controls.Add((New-DescLabel -Text "Descarga, instala, aplica medicina y ejecuta - 1 click" -X 10 -Y 21 -W 320 -H 16))
-
-$EdBtn = New-Btn -Text "1-CLICK" -X 375 -Y 4 -W 88 -H 30 -Color "Accent"
-$EdBtn.Font = $Global:Fonts.Small
+$EdCard.Controls.Add((New-DescLabel -Text "Descarga, instala, aplica medicina y ejecuta - 1 click" -X 10 -Y 32 -W 380 -H 28))
+$EdBtn = New-Btn -Text "1-CLICK" -X 398 -Y 13 -W 92 -H 40 -Color "Accent"
 $EdBtn.Add_Click({
     $R = [System.Windows.Forms.MessageBox]::Show("Se descargara e instalara Easy Driver Pro desde zdescargas.org.`nSe aplicara la medicina automaticamente y quedara listo para usar.`n`nContinuar?", "SHADOWIEX - Easy Driver", 4, [System.Windows.Forms.MessageBoxIcon]::Information)
     if ($R -ne 6) { return }
@@ -1724,19 +1720,14 @@ Read-Host "Presiona Enter para cerrar" | Out-Null
     Update-Status "Easy Driver Pro iniciado (1-click)" "success"
 })
 $EdCard.Controls.Add($EdBtn)
-
 # --- NINITE: INSTALADOR MULTIPLE ---
-$DlY += 52
-$InstallRightPanel.Controls.Add((New-Object System.Windows.Forms.Panel -Property @{
-    Location = New-Object System.Drawing.Point(15, $DlY)
-    Size = New-Object System.Drawing.Size(470, 1)
+$CbScroll.Controls.Add((New-Object System.Windows.Forms.Panel -Property @{
+    Location = New-Object System.Drawing.Point(15, 142)
+    Size = New-Object System.Drawing.Size(990, 1)
     BackColor = $Global:Theme.Border
 }))
-$DlY += 8
-$InstallRightPanel.Controls.Add((New-SectionTitle -Text "NINITE - INSTALADOR MULTIPLE" -X 15 -Y $DlY -W 400))
-$DlY += 24
-$InstallRightPanel.Controls.Add((New-DescLabel -Text "Marca programas - se genera 1 solo instalador automatico (ninite.com)" -X 15 -Y $DlY -W 460))
-$DlY += 22
+$CbScroll.Controls.Add((New-SectionTitle -Text "NINITE - INSTALADOR MULTIPLE" -X 15 -Y 152 -W 400))
+$CbScroll.Controls.Add((New-DescLabel -Text "Marca programas - se genera 1 solo instalador automatico (ninite.com)" -X 15 -Y 180 -W 560 -H 18))
 
 $NiniteApps = @(
     @{ID="chrome";N="Chrome"},@{ID="firefox";N="Firefox"},@{ID="edge";N="Edge"},@{ID="brave";N="Brave"},@{ID="vivaldi";N="Vivaldi"},
@@ -1754,49 +1745,48 @@ $NiniteApps = @(
 )
 
 $NinitePanel = New-Object System.Windows.Forms.Panel
-$NinitePanel.Location = New-Object System.Drawing.Point(15, $DlY)
-$NiniteRows = [math]::Ceiling($NiniteApps.Count / 4)
-$NinitePanel.Size = New-Object System.Drawing.Size(470, ($NiniteRows * 21 + 10))
+$NinitePanel.Location = New-Object System.Drawing.Point(15, 202)
+$NiniteRows = [math]::Ceiling($NiniteApps.Count / 8)
+$NinitePanel.Size = New-Object System.Drawing.Size(990, ($NiniteRows * 21 + 8))
 $NinitePanel.BackColor = $Global:Theme.SurfaceLight
 Set-RoundedRegion -Control $NinitePanel -Radius 6
-$InstallRightPanel.Controls.Add($NinitePanel)
+$CbScroll.Controls.Add($NinitePanel)
 
 $Global:NiniteChecks = @()
-$NcbX = 8; $NcbY = 6; $NcbCol = 0
+$NcbX = 6; $NcbY = 5; $NcbCol = 0
 foreach ($App in $NiniteApps) {
     $NCb = New-Object System.Windows.Forms.CheckBox
     $NCb.Text = $App.N
     $NCb.Tag = $App.ID
     $NCb.Location = New-Object System.Drawing.Point($NcbX, $NcbY)
-    $NCb.Size = New-Object System.Drawing.Size(112, 20)
+    $NCb.Size = New-Object System.Drawing.Size(118, 20)
     $NCb.Font = $Global:Fonts.Small
     $NCb.ForeColor = $Global:Theme.TextMain
     $NCb.BackColor = [System.Drawing.Color]::Transparent
     $NinitePanel.Controls.Add($NCb)
     $Global:NiniteChecks += $NCb
     $NcbCol++
-    if ($NcbCol -ge 4) { $NcbCol = 0; $NcbX = 8; $NcbY += 21 } else { $NcbX += 115 }
+    if ($NcbCol -ge 8) { $NcbCol = 0; $NcbX = 6; $NcbY += 21 } else { $NcbX += 123 }
 }
 
-$DlY += $NinitePanel.Height + 8
-
-$NinAllBtn = New-Btn -Text "MARCAR TODO" -X 15 -Y $DlY -W 110 -H 30 -Color "Secondary"
+$NinBtnY = 202 + $NinitePanel.Height + 8
+$NinAllBtn = New-Btn -Text "MARCAR TODO" -X 15 -Y $NinBtnY -W 130 -H 30 -Color "Secondary"
 $NinAllBtn.Font = $Global:Fonts.Small
 $NinAllBtn.Add_Click({
     foreach ($c in $Global:NiniteChecks) { $c.Checked = $true }
     Update-Status "Ninite: todos marcados"
 })
-$InstallRightPanel.Controls.Add($NinAllBtn)
+$CbScroll.Controls.Add($NinAllBtn)
 
-$NinNoneBtn = New-Btn -Text "LIMPIAR" -X 132 -Y $DlY -W 90 -H 30 -Color "Secondary"
+$NinNoneBtn = New-Btn -Text "LIMPIAR" -X 152 -Y $NinBtnY -W 100 -H 30 -Color "Secondary"
 $NinNoneBtn.Font = $Global:Fonts.Small
 $NinNoneBtn.Add_Click({
     foreach ($c in $Global:NiniteChecks) { $c.Checked = $false }
     Update-Status "Ninite: seleccion limpia"
 })
-$InstallRightPanel.Controls.Add($NinNoneBtn)
+$CbScroll.Controls.Add($NinNoneBtn)
 
-$NinDlBtn = New-Btn -Text "DESCARGAR E INSTALAR" -X 231 -Y $DlY -W 232 -H 30 -Color "Accent"
+$NinDlBtn = New-Btn -Text "DESCARGAR E INSTALAR" -X 261 -Y $NinBtnY -W 260 -H 30 -Color "Accent"
 $NinDlBtn.Font = $Global:Fonts.Small
 $NinDlBtn.Add_Click({
     $Sel = @()
@@ -1828,8 +1818,32 @@ $NinDlBtn.Add_Click({
         Start-Process "https://ninite.com"
     }
 })
-$InstallRightPanel.Controls.Add($NinDlBtn)
-$DlY += 38
+$CbScroll.Controls.Add($NinDlBtn)
+# --- Guia rapida (4 pasos) ---
+$CbInfo = New-Object System.Windows.Forms.Panel
+$CbInfo.Location = New-Object System.Drawing.Point(15, ($NinBtnY + 38))
+$CbInfo.Size = New-Object System.Drawing.Size(990, 104)
+$CbInfo.BackColor = $Global:Theme.Surface
+Set-RoundedRegion -Control $CbInfo -Radius 6
+$CbScroll.Controls.Add($CbInfo)
+$CbInfo.Controls.Add((New-Object System.Windows.Forms.Label -Property @{
+    Text = "GUIA RAPIDA - TODO EN ESTA PESTANA"; Location = New-Object System.Drawing.Point(12, 8)
+    Size = New-Object System.Drawing.Size(960, 18); Font = $Global:Fonts.Header; ForeColor = $Global:Theme.Highlight
+}))
+$CbSteps = @(
+    "PASO 1 - DRIVERS BASE:      el boton INSTALAR detecta tu Chromebook e instala TPM, EC, touchpad y touchscreen.",
+    "PASO 2 - AUDIO Y GRAFICOS:  al terminar se abre coolstar.org con la guia de drivers de tu modelo exacto.",
+    "PASO 3 - EASY DRIVER:       1-CLICK instala y parcha Easy Driver Pro para buscar cualquier driver restante.",
+    "PASO 4 - PROGRAMAS:         marca en Ninite y pulsa DESCARGAR E INSTALAR para dejar el equipo listo."
+)
+$CbStepY = 32
+foreach ($CbStep in $CbSteps) {
+    $CbInfo.Controls.Add((New-Object System.Windows.Forms.Label -Property @{
+        Text = $CbStep; Location = New-Object System.Drawing.Point(12, $CbStepY)
+        Size = New-Object System.Drawing.Size(966, 16); Font = $Global:Fonts.Small; ForeColor = $Global:Theme.TextMuted
+    }))
+    $CbStepY += 18
+}
 
 # ============================================================================
 #  ACTIVAR TAB
