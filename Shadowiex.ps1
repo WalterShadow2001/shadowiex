@@ -1,12 +1,12 @@
 <#
 .SYNOPSIS
-    SHADOWIEX v16.0 - Professional PC Toolkit
+    SHADOWIEX v17.0 - Professional PC Toolkit
 .DESCRIPTION
     Herramienta profesional de diagnostico, reparacion, instalacion y activacion.
     Integracion completa con MAS (iex online + offline).
     Descargas directas Office C2R (es-MX) y herramientas.
-    Creacion de WINDOWS TO GO (Windows portatil en USB).
-    8 pestanas: DIAGNOSTICO, REPARAR, INSTALAR, WIN TO GO, CHROMEBOOK, ACTIVAR, OPTIMIZAR, CONFIG
+    Modo PORTABLE: SHADOWIEX.exe en un solo archivo, sin instalacion (USB o disco).
+    8 pestanas: DIAGNOSTICO, REPARAR, INSTALAR, PORTABLE, CHROMEBOOK, ACTIVAR, OPTIMIZAR, CONFIG
 .NOTES
     Autor: WDPN (WalterShadow2001)
     Repositorio: github.com/WalterShadow2001/shadowiex
@@ -41,8 +41,8 @@ foreach ($line in $SplashLines) {
 }
 Write-Host ""
 Write-Host "  +===================================================+" -ForegroundColor DarkCyan
-Write-Host "  |            S H A D O W I E X   v16.0              |" -ForegroundColor Cyan
-Write-Host "  |    Professional PC Toolkit  +  Windows To Go       |" -ForegroundColor Gray
+Write-Host "  |            S H A D O W I E X   v17.0              |" -ForegroundColor Cyan
+Write-Host "  |    Professional PC Toolkit  +  MODO PORTABLE      |" -ForegroundColor Gray
 Write-Host "  +===================================================+" -ForegroundColor DarkCyan
 Write-Host ""
 
@@ -51,7 +51,7 @@ $LoadSteps = @(
     @{Text = "  [2/7] Cargando ensamblados de interfaz...";             Color = "Cyan"},
     @{Text = "  [3/7] Detectando hardware del sistema...";              Color = "Cyan"},
     @{Text = "  [4/7] Cargando enlaces de descarga...";                 Color = "Cyan"},
-    @{Text = "  [5/7] Inicializando modulo WINDOWS TO GO...";           Color = "Cyan"},
+    @{Text = "  [5/7] Activando modo PORTABLE...";                     Color = "Cyan"},
     @{Text = "  [6/7] Buscando MAS_AIO.cmd...";                         Color = "Cyan"},
     @{Text = "  [7/7] Iniciando interfaz grafica...";                   Color = "Cyan"}
 )
@@ -75,11 +75,18 @@ Write-Host ""
 # ============================================================================
 $isAdmin = ([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)
 if (-not $isAdmin) {
-    $scriptPath = $MyInvocation.MyCommand.Path
-    if ($scriptPath) {
-        Start-Process powershell.exe "-NoProfile -ExecutionPolicy Bypass -File `"$scriptPath`"" -Verb RunAs
+    $exePath = $null
+    try { if ($ExecutablePath) { $exePath = $ExecutablePath } } catch {}
+    if ($exePath) {
+        # Ejecutable portable: relanzar el mismo .exe con privilegios
+        Start-Process $exePath -Verb RunAs
     } else {
-        Start-Process powershell.exe "-NoProfile -ExecutionPolicy Bypass -Command `"irm n9.cl/shadowiex | iex`"" -Verb RunAs
+        $scriptPath = $MyInvocation.MyCommand.Path
+        if ($scriptPath) {
+            Start-Process powershell.exe "-NoProfile -ExecutionPolicy Bypass -File `"$scriptPath`"" -Verb RunAs
+        } else {
+            Start-Process powershell.exe "-NoProfile -ExecutionPolicy Bypass -Command `"irm n9.cl/shadowiex | iex`"" -Verb RunAs
+        }
     }
     exit
 }
@@ -124,15 +131,34 @@ $Global:Fonts = @{
 # ============================================================================
 #  DIRECTORIOS Y UTILIDADES
 # ============================================================================
-$Global:ScriptDir = $null
-try { $Global:ScriptDir = Split-Path -Parent $MyInvocation.MyCommand.Path } catch {}
-if (-not $Global:ScriptDir) { $Global:ScriptDir = (Get-Location).Path }
+# --- Modo portable: detectar ejecutable (.exe) o script (.ps1) ---
+$Global:AppPath = $null
+$Global:IsExe   = $false
+try { if ($ExecutablePath) { $Global:AppPath = $ExecutablePath; $Global:IsExe = $true } } catch {}
+if (-not $Global:AppPath) { try { $Global:AppPath = $MyInvocation.MyCommand.Path } catch {} }
+if ($Global:AppPath) { $Global:ScriptDir = Split-Path -Parent $Global:AppPath } else { $Global:ScriptDir = (Get-Location).Path }
 
-$Global:LogFile = Join-Path $env:TEMP "SHADOWIEX_log.txt"
+# Detectar si el programa vive en una unidad USB extraible
+$Global:OnUSB = $false
+try {
+    $rootLtr = $Global:ScriptDir.Substring(0, 2)
+    $ldisk = Get-CimInstance Win32_LogicalDisk -Filter "DeviceID='$rootLtr'" -EA Stop
+    if ($ldisk -and $ldisk.DriveType -eq 2) { $Global:OnUSB = $true }
+} catch {}
+
+# Modo portable: exe, unidad USB o marcador SHADOWIEX.portable junto al programa
+$portMarker = Join-Path $Global:ScriptDir "SHADOWIEX.portable"
+$Global:PortableMode = ($Global:IsExe -or $Global:OnUSB -or (Test-Path $portMarker))
+
+# Carpeta de datos: junto al programa en modo portable; LOCALAPPDATA en modo normal
+$Global:DataDir = if ($Global:PortableMode) { Join-Path $Global:ScriptDir "SHADOWIEX_DATA" } else { Join-Path $env:LOCALAPPDATA "SHADOWIEX" }
+try { New-Item -ItemType Directory -Path $Global:DataDir -Force | Out-Null } catch {}
+
+$Global:LogFile = Join-Path $Global:DataDir "SHADOWIEX_log.txt"
 
 # Icono ICO (el splash ya lo extrajo a TEMP)
 $Global:IconPath = $null
-$cachedIco = Join-Path $env:TEMP "SHADOWIEX_LOGO.ico"
+$cachedIco = if ($Global:PortableMode) { Join-Path $Global:DataDir "SHADOWIEX_LOGO.ico" } else { Join-Path $env:TEMP "SHADOWIEX_LOGO.ico" }
 $localIco = Join-Path $Global:ScriptDir "SHADOWIEX_LOGO.ico"
 if (Test-Path $localIco) {
     $Global:IconPath = $localIco
@@ -143,7 +169,7 @@ if (Test-Path $localIco) {
 # Logo PNG - descargar desde GitHub si no existe (cache en TEMP)
 $Global:LogoPath = $null
 $localLogo = Join-Path $Global:ScriptDir "SHADOWIEX_LOGO.png"
-$cachedLogo = Join-Path $env:TEMP "SHADOWIEX_LOGO.png"
+$cachedLogo = if ($Global:PortableMode) { Join-Path $Global:DataDir "SHADOWIEX_LOGO.png" } else { Join-Path $env:TEMP "SHADOWIEX_LOGO.png" }
 if (Test-Path $localLogo) {
     $Global:LogoPath = $localLogo
 } elseif (Test-Path $cachedLogo) {
@@ -189,6 +215,7 @@ function Find-MAS {
     $searchPaths += ".\MAS_AIO.cmd"
     try { $searchPaths += Join-Path ([Environment]::GetFolderPath("Desktop")) "MAS_AIO.cmd" } catch {}
     try { $searchPaths += Join-Path $env:USERPROFILE "Downloads\MAS_AIO.cmd" } catch {}
+    try { $searchPaths += Join-Path $Global:DataDir "MAS_AIO.cmd" } catch {}
     foreach ($p in $searchPaths) {
         if ($p -and (Test-Path $p) -and (Get-Item $p).Length -gt 1KB) { $Global:MAS_File = $p; return $p }
     }
@@ -206,7 +233,7 @@ function Deploy-MAS {
         Update-Status "Descargando MAS..."
         try {
             $url = "https://raw.githubusercontent.com/massgravel/Microsoft-Activation-Scripts/master/MAS/Separate-Files-Version/Activators/MAS_AIO.cmd"
-            $dest = Join-Path $env:TEMP "SHADOWIEX_MAS.cmd"
+            $dest = if ($Global:PortableMode) { Join-Path $Global:DataDir "MAS_AIO.cmd" } else { Join-Path $env:TEMP "SHADOWIEX_MAS.cmd" }
             # Borrar archivo viejo si existe (evita usar archivo corrupto cacheado)
             if (Test-Path $dest) { Remove-Item -Force $dest }
             [Net.ServicePointManager]::SecurityProtocol = 3072
@@ -483,7 +510,7 @@ function Test-IsStoreID($AppID) {
 #  FORMULARIO PRINCIPAL
 # ============================================================================
 $Global:Form = New-Object System.Windows.Forms.Form
-$Global:Form.Text = "SHADOWIEX v16.0"
+$Global:Form.Text = "SHADOWIEX v17.0"
 $Global:Form.Size = New-Object System.Drawing.Size(1100, 750)
 $Global:Form.StartPosition = "CenterScreen"
 $Global:Form.BackColor = $Global:Theme.BG
@@ -540,19 +567,19 @@ $VersionChip.BackColor = $Global:Theme.Primary
 Set-RoundedRegion -Control $VersionChip -Radius 12
 $HeaderPanel.Controls.Add($VersionChip)
 $VersionChip.Controls.Add((New-Object System.Windows.Forms.Label -Property @{
-    Text = "v16.0 PRO"; Location = New-Object System.Drawing.Point(0, 4); Size = New-Object System.Drawing.Size(106, 16)
+    Text = "v17.0 PRO"; Location = New-Object System.Drawing.Point(0, 4); Size = New-Object System.Drawing.Size(106, 16)
     Font = $Global:Fonts.Small; ForeColor = [System.Drawing.Color]::White; TextAlign = [System.Drawing.ContentAlignment]::TopCenter
 }))
 
-# Chip Windows To Go
-$WtgChip = New-Object System.Windows.Forms.Panel
-$WtgChip.Location = New-Object System.Drawing.Point(412, 22)
-$WtgChip.Size = New-Object System.Drawing.Size(152, 24)
-$WtgChip.BackColor = $Global:Theme.SurfaceLight
-Set-RoundedRegion -Control $WtgChip -Radius 12
-$HeaderPanel.Controls.Add($WtgChip)
-$WtgChip.Controls.Add((New-Object System.Windows.Forms.Label -Property @{
-    Text = "+ WINDOWS TO GO"; Location = New-Object System.Drawing.Point(0, 4); Size = New-Object System.Drawing.Size(152, 16)
+# Chip modo portable
+$PortChip = New-Object System.Windows.Forms.Panel
+$PortChip.Location = New-Object System.Drawing.Point(412, 22)
+$PortChip.Size = New-Object System.Drawing.Size(152, 24)
+$PortChip.BackColor = $Global:Theme.SurfaceLight
+Set-RoundedRegion -Control $PortChip -Radius 12
+$HeaderPanel.Controls.Add($PortChip)
+$PortChip.Controls.Add((New-Object System.Windows.Forms.Label -Property @{
+    Text = "MODO PORTABLE"; Location = New-Object System.Drawing.Point(0, 4); Size = New-Object System.Drawing.Size(152, 16)
     Font = $Global:Fonts.Small; ForeColor = $Global:Theme.Accent; TextAlign = [System.Drawing.ContentAlignment]::TopCenter
 }))
 
@@ -595,13 +622,13 @@ $TabControl.Padding = New-Object System.Drawing.Point(10, 4)
 $TabDiag    = New-Object System.Windows.Forms.TabPage; $TabDiag.Text = "DIAGNOSTICO";  $TabDiag.BackColor = $Global:Theme.BG; $TabDiag.Padding = New-Object System.Windows.Forms.Padding(20)
 $TabRepair  = New-Object System.Windows.Forms.TabPage; $TabRepair.Text = "REPARAR";     $TabRepair.BackColor = $Global:Theme.BG; $TabRepair.Padding = New-Object System.Windows.Forms.Padding(20)
 $TabInstall = New-Object System.Windows.Forms.TabPage; $TabInstall.Text = "INSTALAR";    $TabInstall.BackColor = $Global:Theme.BG; $TabInstall.Padding = New-Object System.Windows.Forms.Padding(20)
-$TabWTG     = New-Object System.Windows.Forms.TabPage; $TabWTG.Text = "WIN TO GO";      $TabWTG.BackColor = $Global:Theme.BG; $TabWTG.Padding = New-Object System.Windows.Forms.Padding(20)
+$TabPort    = New-Object System.Windows.Forms.TabPage; $TabPort.Text = "PORTABLE";     $TabPort.BackColor = $Global:Theme.BG; $TabPort.Padding = New-Object System.Windows.Forms.Padding(20)
 $TabAct     = New-Object System.Windows.Forms.TabPage; $TabAct.Text = "ACTIVAR";      $TabAct.BackColor = $Global:Theme.BG; $TabAct.Padding = New-Object System.Windows.Forms.Padding(20)
 $TabTweaks  = New-Object System.Windows.Forms.TabPage; $TabTweaks.Text = "OPTIMIZAR";   $TabTweaks.BackColor = $Global:Theme.BG; $TabTweaks.Padding = New-Object System.Windows.Forms.Padding(20)
 $TabConfig  = New-Object System.Windows.Forms.TabPage; $TabConfig.Text = "CONFIG";       $TabConfig.BackColor = $Global:Theme.BG; $TabConfig.Padding = New-Object System.Windows.Forms.Padding(20)
 $TabChromebook = New-Object System.Windows.Forms.TabPage; $TabChromebook.Text = "CHROMEBOOK"; $TabChromebook.BackColor = $Global:Theme.BG; $TabChromebook.Padding = New-Object System.Windows.Forms.Padding(20)
 
-$TabControl.Controls.AddRange(@($TabDiag, $TabRepair, $TabInstall, $TabWTG, $TabChromebook, $TabAct, $TabTweaks, $TabConfig))
+$TabControl.Controls.AddRange(@($TabDiag, $TabRepair, $TabInstall, $TabPort, $TabChromebook, $TabAct, $TabTweaks, $TabConfig))
 $Global:Form.Controls.Add($TabControl)
 
 # Pestanas dibujadas a mano (estilo pastilla con hover y subrayado de acento)
@@ -1966,19 +1993,14 @@ foreach ($CbStep in $CbSteps) {
 }
 
 # ============================================================================
-#  WINDOWS TO GO TAB (creador de Windows portatil en USB)
+#  PORTABLE TAB (SHADOWIEX portable: un solo exe, sin instalacion)
 # ============================================================================
 
-# --- Estado global del modulo WTG ---
-$Global:WtgDisks       = @()
-$Global:WtgEditions    = @()
-$Global:WtgWimPath     = $null
-$Global:WtgMountedIso  = $null
-$Global:WtgMountLetter = $null
-$Global:WtgBusy        = $false
+# --- Estado global del modulo portable ---
+$Global:PortBusy = $false
 
-# --- Log en el cuadro de registro WTG ---
-function Write-WtgLog {
+# --- Log en el cuadro de registro portable ---
+function Write-PortLog {
     param([string]$Text, [string]$Type = "info")
     $c = switch ($Type) {
         "ok"    { $Global:Theme.Success }
@@ -1987,579 +2009,351 @@ function Write-WtgLog {
         "step"  { $Global:Theme.Accent }
         default { $Global:Theme.TextMuted }
     }
-    if ($Global:WtgLogBox) {
-        $Global:WtgLogBox.SelectionStart = $Global:WtgLogBox.TextLength
-        $Global:WtgLogBox.SelectionLength = 0
-        $Global:WtgLogBox.SelectionColor = $c
-        $Global:WtgLogBox.AppendText(("[{0}] {1}`r`n" -f (Get-Date -Format "HH:mm:ss"), $Text))
-        $Global:WtgLogBox.ScrollToCaret()
+    if ($Global:PortLogBox) {
+        $Global:PortLogBox.SelectionStart = $Global:PortLogBox.TextLength
+        $Global:PortLogBox.SelectionLength = 0
+        $Global:PortLogBox.SelectionColor = $c
+        $Global:PortLogBox.AppendText(("[{0}] {1}`r`n" -f (Get-Date -Format "HH:mm:ss"), $Text))
+        $Global:PortLogBox.ScrollToCaret()
     }
     [System.Windows.Forms.Application]::DoEvents()
-    Write-Log "WTG: $Text"
+    Write-Log "PORTABLE: $Text"
 }
 
-# --- Barra de progreso WTG ---
-function Set-WtgProgress {
-    param([int]$Percent, [string]$Label)
-    if ($Global:WtgProgBar) {
-        if ($Percent -lt 0) {
-            $Global:WtgProgBar.Style = [System.Windows.Forms.ProgressBarStyle]::Marquee
+# --- Barra de progreso: marquesina mientras hay operaciones activas ---
+function Set-PortBusy {
+    param([bool]$Busy)
+    if ($Global:PortProgBar) {
+        if ($Busy) {
+            $Global:PortProgBar.Style = [System.Windows.Forms.ProgressBarStyle]::Marquee
+            $Global:PortProgBar.MarqueeAnimationSpeed = 30
         } else {
-            $Global:WtgProgBar.Style = [System.Windows.Forms.ProgressBarStyle]::Continuous
-            $Global:WtgProgBar.Value = [int][math]::Min(100, [math]::Max(0, $Percent))
+            $Global:PortProgBar.Style = [System.Windows.Forms.ProgressBarStyle]::Blocks
+            $Global:PortProgBar.Value = 0
         }
     }
-    if ($Label -and $Global:WtgProgLabel) { $Global:WtgProgLabel.Text = $Label }
-    [System.Windows.Forms.Application]::DoEvents()
 }
 
-# --- Letras de unidad libres (preferidas: Y, X, W...) ---
-function Get-WtgFreeLetters {
-    $used = @()
-    try { $used += ([System.IO.DriveInfo]::GetDrives() | ForEach-Object { $_.Name.Substring(0, 1) }) } catch {}
-    try { $used += (Get-PSDrive -PSProvider FileSystem | ForEach-Object { [string]$_.Name }) } catch {}
-    $prefer = @('Y','X','W','V','U','T','S','R','Q','P','O','N','M','L','K','J','I','H','G','F')
-    return @($prefer | Where-Object { $used -notcontains $_ })
-}
-
-# --- Detectar unidades USB conectadas ---
-function Update-WtgUsbList {
-    $Global:WtgUsbCombo.Items.Clear()
-    $Global:WtgDisks = @()
+# --- Obtener SHADOWIEX.exe portable (copia propia o descarga del release) ---
+function Get-PortExe {
+    param([string]$DestDir)
+    if ($Global:IsExe -and $Global:AppPath -and (Test-Path $Global:AppPath)) {
+        Write-PortLog "Usando el propio ejecutable en ejecucion" "ok"
+        return $Global:AppPath
+    }
+    if (-not (Test-Path $DestDir)) { New-Item -ItemType Directory -Path $DestDir -Force | Out-Null }
+    $dest = Join-Path $DestDir "SHADOWIEX.exe"
+    if (Test-Path $dest) { Remove-Item -Force $dest -EA SilentlyContinue }
+    Write-PortLog "Descargando SHADOWIEX.exe desde GitHub..." "step"
+    Set-PortBusy $true
     try {
-        $Global:WtgDisks = @(Get-Disk | Where-Object { $_.BusType -eq 'USB' } | Sort-Object Number)
+        [Net.ServicePointManager]::SecurityProtocol = 3072
+        $wc = New-Object System.Net.WebClient
+        $wc.Headers.Add("User-Agent", "SHADOWIEX-Portable")
+        $wc.DownloadFile("https://github.com/WalterShadow2001/shadowiex/releases/latest/download/SHADOWIEX.exe", $dest)
+        if ((Test-Path $dest) -and ((Get-Item $dest).Length -gt 100KB)) {
+            $kb = [math]::Round((Get-Item $dest).Length / 1KB, 0)
+            Write-PortLog "Descarga completa (${kb} KB)" "ok"
+            return $dest
+        }
+        throw "La descarga esta incompleta"
     } catch {
-        try {
-            $Global:WtgDisks = @(Get-CimInstance Win32_DiskDrive | Where-Object { $_.InterfaceType -eq 'USB' } | Sort-Object Index | ForEach-Object {
-                [pscustomobject]@{ Number = [int]$_.Index; FriendlyName = [string]$_.Model; Size = [long]$_.Size; IsBoot = $false; IsSystem = $false }
-            })
-        } catch {}
+        Write-PortLog "ERROR descargando SHADOWIEX.exe: $_" "err"
+        if (Test-Path $dest) { Remove-Item -Force $dest -EA SilentlyContinue }
+        return $null
+    } finally {
+        Set-PortBusy $false
     }
-    foreach ($d in $Global:WtgDisks) {
-        $sz = [math]::Round($d.Size / 1GB, 1)
-        $Global:WtgUsbCombo.Items.Add(("{0} - {1} ({2} GB)" -f $d.Number, $d.FriendlyName, $sz)) | Out-Null
+}
+
+# --- Listar unidades USB extraibles en el combo ---
+function Update-PortUsbList {
+    $Global:PortUsbCombo.Items.Clear()
+    $disks = @()
+    try { $disks = @(Get-CimInstance Win32_LogicalDisk -Filter "DriveType=2" | Sort-Object DeviceID) } catch {}
+    foreach ($d in $disks) {
+        $sizeGB = if ($d.Size) { [math]::Round($d.Size / 1GB, 1) } else { 0 }
+        $freeGB = if ($d.FreeSpace) { [math]::Round($d.FreeSpace / 1GB, 1) } else { 0 }
+        $vol = if ($d.VolumeName) { $d.VolumeName } else { "USB" }
+        $Global:PortUsbCombo.Items.Add(("$($d.DeviceID) $vol - ${freeGB} GB libres de ${sizeGB} GB"))
     }
-    if ($Global:WtgDisks.Count -eq 0) {
-        $Global:WtgUsbInfo.Text = "No se detectaron unidades USB. Conecta un USB y pulsa ACTUALIZAR."
-        $Global:WtgUsbInfo.ForeColor = $Global:Theme.Warning
+    if ($Global:PortUsbCombo.Items.Count -gt 0) {
+        $Global:PortUsbCombo.SelectedIndex = 0
+        if ($Global:PortCopyBtn) { $Global:PortCopyBtn.Enabled = $true }
+        Write-PortLog "$($Global:PortUsbCombo.Items.Count) unidad(es) USB extraibles detectadas" "ok"
     } else {
-        $Global:WtgUsbCombo.SelectedIndex = 0
+        if ($Global:PortCopyBtn) { $Global:PortCopyBtn.Enabled = $false }
+        Write-PortLog "No hay unidades USB extraibles conectadas" "warn"
     }
 }
 
-# --- Montar ISO y devolver letra de unidad ---
-function Invoke-WtgMountIso {
-    param([string]$IsoPath)
-    if ($Global:WtgMountedIso -and $Global:WtgMountedIso -eq $IsoPath -and $Global:WtgMountLetter) { return $Global:WtgMountLetter }
-    if ($Global:WtgMountedIso) {
-        try { Dismount-DiskImage -ImagePath $Global:WtgMountedIso -EA Stop | Out-Null } catch {}
-    }
-    $Global:WtgMountedIso = $null
-    $Global:WtgMountLetter = $null
-    try {
-        $mounted = $false
+# --- Refrescar la tarjeta de estado del modo portable ---
+function Update-PortState {
+    if (-not $Global:PortLblMode) { return }
+    $Global:PortLblMode.Text = if ($Global:IsExe) { "EJECUTABLE PORTABLE (.exe)" } else { "SCRIPT DE POWERSHELL (.ps1)" }
+    $Global:PortLblMode.ForeColor = if ($Global:IsExe) { $Global:Theme.Success } else { $Global:Theme.Info }
+    $Global:PortLblLoc.Text = if ($Global:OnUSB) { "UNIDAD USB EXTRAIBLE" } else { "DISCO LOCAL" }
+    $Global:PortLblLoc.ForeColor = if ($Global:OnUSB) { $Global:Theme.Warning } else { $Global:Theme.TextMain }
+    $srcTxt = "irm n9.cl/shadowiex (ejecucion online)"
+    if ($Global:AppPath) { $srcTxt = $Global:AppPath }
+    if ($srcTxt.Length -gt 50) { $srcTxt = $srcTxt.Substring(0, 47) + "..." }
+    $Global:PortLblSrc.Text = $srcTxt
+    $Global:PortLblData.Text = $Global:DataDir
+    $verTxt = "v17.0"
+    if ($Global:IsExe -and $Global:AppPath -and (Test-Path $Global:AppPath)) {
         try {
-            $img = Get-DiskImage -ImagePath $IsoPath -EA Stop
-            if ($img -and $img.Attached) { $mounted = $true }
-        } catch {}
-        if (-not $mounted) { Mount-DiskImage -ImagePath $IsoPath -Access ReadOnly -EA Stop | Out-Null }
-        $vol = Get-DiskImage -ImagePath $IsoPath | Get-Volume | Where-Object { $_.DriveLetter } | Select-Object -First 1
-        if ($vol -and $vol.DriveLetter) {
-            $Global:WtgMountedIso = $IsoPath
-            $Global:WtgMountLetter = [string]$vol.DriveLetter
-            return $Global:WtgMountLetter
-        }
-    } catch {}
-    return $null
-}
-
-# --- Listar ediciones dentro del WIM/ESD ---
-function Get-WtgImageIndexes {
-    param([string]$WimPath)
-    $list = @()
-    try {
-        $imgs = Get-WindowsImage -Path $WimPath -EA Stop
-        foreach ($i in $imgs) {
-            $list += [pscustomobject]@{ Index = [int]$i.ImageIndex; Name = [string]$i.ImageName }
-        }
-    } catch {
-        try {
-            $tmp = Join-Path $env:TEMP "shdw_wtg_wiminfo.txt"
-            if (Test-Path $tmp) { Remove-Item $tmp -Force -EA 0 }
-            Start-Process -FilePath "dism.exe" -ArgumentList "/Get-WimInfo /WimFile:`"$WimPath`"" -WindowStyle Hidden -RedirectStandardOutput $tmp -Wait | Out-Null
-            $curIdx = 0
-            foreach ($ln in (Get-Content $tmp -EA SilentlyContinue)) {
-                if ($ln -match '^\s*\S*(?:ndex|ndice)\S*\s*:\s*(\d+)') { $curIdx = [int]$Matches[1] }
-                elseif ($ln -match '^\s*(?:Name|Nombre)\s*:\s*(.+?)\s*$' -and $curIdx -gt 0) {
-                    $list += [pscustomobject]@{ Index = $curIdx; Name = $Matches[1] }
-                    $curIdx = 0
-                }
-            }
+            $kb = [math]::Round((Get-Item $Global:AppPath).Length / 1KB, 0)
+            $verTxt = "v17.0  -  ${kb} KB"
         } catch {}
     }
-    return ,@($list)
+    $Global:PortLblVer.Text = $verTxt
+    $Global:PortLblVer.ForeColor = $Global:Theme.Accent
 }
 
-# --- Montar la ISO elegida y llenar el combo de ediciones ---
-function Invoke-WtgLoadEditions {
-    $Global:WtgEditionCombo.Items.Clear()
-    $Global:WtgEditions = @()
-    $Global:WtgWimPath = $null
-    $iso = $Global:WtgIsoBox.Text.Trim()
-    if (-not $iso -or -not (Test-Path $iso)) {
-        $Global:WtgIsoStatus.Text = "Selecciona un archivo ISO de Windows 10/11 con el boton EXAMINAR."
-        $Global:WtgIsoStatus.ForeColor = $Global:Theme.TextMuted
-        return
-    }
-    $Global:WtgIsoStatus.Text = "Montando ISO y leyendo ediciones..."
-    $Global:WtgIsoStatus.ForeColor = $Global:Theme.Info
-    [System.Windows.Forms.Application]::DoEvents()
-    $ltr = Invoke-WtgMountIso -IsoPath $iso
-    if (-not $ltr) {
-        $Global:WtgIsoStatus.Text = "No se pudo montar la ISO. Verifica que sea una ISO valida de Windows."
-        $Global:WtgIsoStatus.ForeColor = $Global:Theme.Danger
-        return
-    }
-    $wim = "$ltr`:\sources\install.wim"
-    if (-not (Test-Path $wim)) { $wim = "$ltr`:\sources\install.esd" }
-    if (-not (Test-Path $wim)) {
-        $Global:WtgIsoStatus.Text = "La ISO no contiene sources\install.wim ni install.esd (no parece una ISO de Windows)."
-        $Global:WtgIsoStatus.ForeColor = $Global:Theme.Danger
-        return
-    }
-    $Global:WtgWimPath = $wim
-    $Global:WtgEditions = Get-WtgImageIndexes -WimPath $wim
-    if ($Global:WtgEditions.Count -eq 0) {
-        $Global:WtgIsoStatus.Text = "No se pudieron leer las ediciones del WIM/ESD."
-        $Global:WtgIsoStatus.ForeColor = $Global:Theme.Danger
-        return
-    }
-    foreach ($ed in $Global:WtgEditions) {
-        $Global:WtgEditionCombo.Items.Add(("{0} - {1}" -f $ed.Index, $ed.Name)) | Out-Null
-    }
-    # Preseleccionar la edicion Pro si existe
-    $sel = 0
-    for ($k = 0; $k -lt $Global:WtgEditions.Count; $k++) {
-        if ($Global:WtgEditions[$k].Name -match '\bPro\b|\bPro ') { $sel = $k; break }
-    }
-    $Global:WtgEditionCombo.SelectedIndex = $sel
-    $Global:WtgIsoStatus.Text = "ISO lista: $($Global:WtgEditions.Count) ediciones encontradas."
-    $Global:WtgIsoStatus.ForeColor = $Global:Theme.Success
-    Update-Status "ISO lista para Windows To Go ($($Global:WtgEditions.Count) ediciones)" "success"
-}
+$PortScroll = New-Object System.Windows.Forms.Panel
+$PortScroll.Dock = [System.Windows.Forms.DockStyle]::Fill
+$PortScroll.AutoScroll = $true
+$PortScroll.BackColor = $Global:Theme.BG
+$TabPort.Controls.Add($PortScroll)
 
-# --- Panel con scroll de la pestana ---
-$WtgScroll = New-Object System.Windows.Forms.Panel
-$WtgScroll.Dock = [System.Windows.Forms.DockStyle]::Fill
-$WtgScroll.AutoScroll = $true
-$WtgScroll.BackColor = $Global:Theme.BG
-$TabWTG.Controls.Add($WtgScroll)
+$PortScroll.Controls.Add((New-SectionTitle -Text "SHADOWIEX PORTABLE - UN SOLO EXE, SIN INSTALACION" -X 15 -Y 10))
+$PortScroll.Controls.Add((New-DescLabel -Text "El mismo programa que ya conoces, como ejecutable portable: copialo a un USB y usalo en cualquier PC sin instalar nada." -X 15 -Y 38 -W 700 -H 18))
 
-$WtgScroll.Controls.Add((New-SectionTitle -Text "WINDOWS TO GO - WINDOWS PORTATIL EN USB" -X 15 -Y 10 -W 700))
-$WtgScroll.Controls.Add((New-DescLabel -Text "Crea un Windows 10/11 completo que arranca desde tu USB y corre en cualquier PC. Todo queda guardado en el USB." -X 15 -Y 38 -W 940 -H 18))
-
-# ================= CARD 1: UNIDAD USB =================
-$WtgUsbCard = New-Card -X 15 -Y 64 -W 522 -H 148 -Accent "Warning"
-$WtgScroll.Controls.Add($WtgUsbCard)
-$WtgUsbCard.Controls.Add((New-Object System.Windows.Forms.Label -Property @{
-    Text = "1 - UNIDAD USB DESTINO"; Location = New-Object System.Drawing.Point(12, 10)
-    Size = New-Object System.Drawing.Size(300, 18); Font = $Global:Fonts.Header; ForeColor = $Global:Theme.Highlight
+# ================= CARD 1: ESTADO DEL MODO PORTABLE =================
+$PortStateCard = New-Card -X 15 -Y 64 -W 522 -H 196 -Accent "Accent"
+$PortScroll.Controls.Add($PortStateCard)
+$PortStateCard.Controls.Add((New-Object System.Windows.Forms.Label -Property @{
+    Text = "1 - ESTADO DEL MODO PORTABLE"; Location = New-Object System.Drawing.Point(12, 10)
+    Size = New-Object System.Drawing.Size(300, 16); Font = $Global:Fonts.Small; ForeColor = $Global:Theme.TextMuted
 }))
-$Global:WtgUsbCombo = New-Object System.Windows.Forms.ComboBox
-$Global:WtgUsbCombo.DropDownStyle = [System.Windows.Forms.ComboBoxStyle]::DropDownList
-$Global:WtgUsbCombo.Location = New-Object System.Drawing.Point(12, 34)
-$Global:WtgUsbCombo.Size = New-Object System.Drawing.Size(400, 26)
-$Global:WtgUsbCombo.BackColor = $Global:Theme.SurfaceLight
-$Global:WtgUsbCombo.ForeColor = $Global:Theme.TextMain
-$Global:WtgUsbCombo.FlatStyle = [System.Windows.Forms.FlatStyle]::Flat
-$Global:WtgUsbCombo.Font = $Global:Fonts.Normal
-$WtgUsbCard.Controls.Add($Global:WtgUsbCombo)
-$WtgRefreshBtn = New-Btn -Text "ACTUALIZAR" -X 420 -Y 33 -W 90 -H 28 -Color "Secondary" -Tooltip "Volver a detectar las unidades USB conectadas"
-$WtgRefreshBtn.Add_Click({ Update-WtgUsbList })
-$WtgUsbCard.Controls.Add($WtgRefreshBtn)
-$WtgUsbCard.Controls.Add((New-Object System.Windows.Forms.Label -Property @{
-    Text = "ADVERTENCIA: la unidad seleccionada se BORRARA por completo."; Location = New-Object System.Drawing.Point(12, 70)
-    Size = New-Object System.Drawing.Size(500, 16); Font = $Global:Fonts.Small; ForeColor = $Global:Theme.Danger
-}))
-$Global:WtgUsbInfo = New-Object System.Windows.Forms.Label
-$Global:WtgUsbInfo.Location = New-Object System.Drawing.Point(12, 92)
-$Global:WtgUsbInfo.Size = New-Object System.Drawing.Size(500, 16)
-$Global:WtgUsbInfo.Font = $Global:Fonts.Small
-$Global:WtgUsbInfo.ForeColor = $Global:Theme.TextMuted
-$WtgUsbCard.Controls.Add($Global:WtgUsbInfo)
-$WtgUsbCard.Controls.Add((New-DescLabel -Text "Requisito: USB de 32 GB o mas (se recomienda USB 3.0 para mejor velocidad)." -X 12 -Y 118 -W 500 -H 16))
-
-# ================= CARD 2: ISO =================
-$WtgIsoCard = New-Card -X 15 -Y 224 -W 522 -H 178 -Accent "Info"
-$WtgScroll.Controls.Add($WtgIsoCard)
-$WtgIsoCard.Controls.Add((New-Object System.Windows.Forms.Label -Property @{
-    Text = "2 - IMAGEN WINDOWS (ISO)"; Location = New-Object System.Drawing.Point(12, 10)
-    Size = New-Object System.Drawing.Size(300, 18); Font = $Global:Fonts.Header; ForeColor = $Global:Theme.Highlight
-}))
-$Global:WtgIsoBox = New-Object System.Windows.Forms.TextBox
-$Global:WtgIsoBox.Location = New-Object System.Drawing.Point(12, 34)
-$Global:WtgIsoBox.Size = New-Object System.Drawing.Size(400, 24)
-$Global:WtgIsoBox.ReadOnly = $true
-$Global:WtgIsoBox.BackColor = $Global:Theme.SurfaceLight
-$Global:WtgIsoBox.ForeColor = $Global:Theme.TextMain
-$Global:WtgIsoBox.BorderStyle = [System.Windows.Forms.BorderStyle]::FixedSingle
-$WtgIsoCard.Controls.Add($Global:WtgIsoBox)
-$WtgBrowseBtn = New-Btn -Text "EXAMINAR" -X 420 -Y 33 -W 90 -H 28 -Color "Secondary" -Tooltip "Buscar un archivo ISO de Windows 10/11 en tu PC"
-$WtgBrowseBtn.Add_Click({
-    $dlg = New-Object System.Windows.Forms.OpenFileDialog
-    $dlg.Filter = "Imagen ISO (*.iso)|*.iso|Todos los archivos (*.*)|*.*"
-    $dlg.Title = "Selecciona la ISO de Windows"
-    if ($dlg.ShowDialog() -eq [System.Windows.Forms.DialogResult]::OK) {
-        $Global:WtgIsoBox.Text = $dlg.FileName
-        Invoke-WtgLoadEditions
-    }
-})
-$WtgIsoCard.Controls.Add($WtgBrowseBtn)
-$WtgFidoBtn = New-Btn -Text "DESCARGAR ISO OFICIAL" -X 12 -Y 70 -W 220 -H 28 -Color "Info" -Tooltip "Abre Fido (de Rufus) para descargar una ISO oficial de Windows 10/11 desde los servidores de Microsoft"
-$WtgFidoBtn.Add_Click({
-    Update-Status "Abriendo Fido para descargar la ISO oficial de Microsoft..."
-    Write-Log "WTG: abriendo Fido (descarga de ISO)"
-    try {
-        Start-Process powershell.exe -ArgumentList '-NoProfile -ExecutionPolicy Bypass -Command "irm https://github.com/pbatard/Fido/raw/master/Fido.ps1 | iex"'
-        Update-Status "Fido abierto: descarga la ISO y luego pulsa EXAMINAR" "success"
-        [System.Windows.Forms.MessageBox]::Show("Se abrio Fido (de Rufus) en una ventana nueva.`n`n1. Elige la version de Windows (10 u 11).`n2. Descarga la ISO a tu PC.`n3. Cuando termine, pulsa EXAMINAR y selecciona la ISO descargada.", "SHADOWIEX - Descargar ISO oficial", 0, 64) | Out-Null
-    } catch { Update-Status "Error abriendo Fido" "error" }
-})
-$WtgIsoCard.Controls.Add($WtgFidoBtn)
-$WtgIsoCard.Controls.Add((New-DescLabel -Text "Fido = ISOs oficiales de Microsoft (Win 10/11)." -X 240 -Y 76 -W 270 -H 16))
-$WtgIsoCard.Controls.Add((New-DescLabel -Text "EDICION A INSTALAR:" -X 12 -Y 108 -W 140 -H 16))
-$Global:WtgEditionCombo = New-Object System.Windows.Forms.ComboBox
-$Global:WtgEditionCombo.DropDownStyle = [System.Windows.Forms.ComboBoxStyle]::DropDownList
-$Global:WtgEditionCombo.Location = New-Object System.Drawing.Point(156, 106)
-$Global:WtgEditionCombo.Size = New-Object System.Drawing.Size(256, 24)
-$Global:WtgEditionCombo.BackColor = $Global:Theme.SurfaceLight
-$Global:WtgEditionCombo.ForeColor = $Global:Theme.TextMain
-$Global:WtgEditionCombo.FlatStyle = [System.Windows.Forms.FlatStyle]::Flat
-$Global:WtgEditionCombo.Font = $Global:Fonts.Normal
-$WtgIsoCard.Controls.Add($Global:WtgEditionCombo)
-$Global:WtgIsoStatus = New-Object System.Windows.Forms.Label
-$Global:WtgIsoStatus.Location = New-Object System.Drawing.Point(12, 138)
-$Global:WtgIsoStatus.Size = New-Object System.Drawing.Size(498, 16)
-$Global:WtgIsoStatus.Font = $Global:Fonts.Small
-$Global:WtgIsoStatus.ForeColor = $Global:Theme.TextMuted
-$Global:WtgIsoStatus.Text = "Selecciona una ISO de Windows 10/11."
-$WtgIsoCard.Controls.Add($Global:WtgIsoStatus)
-
-# ================= CARD 3: OPCIONES =================
-$WtgOptCard = New-Card -X 15 -Y 414 -W 522 -H 148 -Accent "Secondary"
-$WtgScroll.Controls.Add($WtgOptCard)
-$WtgOptCard.Controls.Add((New-Object System.Windows.Forms.Label -Property @{
-    Text = "3 - OPCIONES DE ARRANQUE"; Location = New-Object System.Drawing.Point(12, 10)
-    Size = New-Object System.Drawing.Size(300, 18); Font = $Global:Fonts.Header; ForeColor = $Global:Theme.Highlight
-}))
-$Global:WtgRadioUEFI = New-Object System.Windows.Forms.RadioButton
-$Global:WtgRadioUEFI.Text = "UEFI - GPT  (recomendado, PCs modernos)"
-$Global:WtgRadioUEFI.Location = New-Object System.Drawing.Point(12, 36)
-$Global:WtgRadioUEFI.Size = New-Object System.Drawing.Size(400, 20)
-$Global:WtgRadioUEFI.ForeColor = $Global:Theme.TextMain
-$Global:WtgRadioUEFI.BackColor = [System.Drawing.Color]::Transparent
-$WtgOptCard.Controls.Add($Global:WtgRadioUEFI)
-$Global:WtgRadioBIOS = New-Object System.Windows.Forms.RadioButton
-$Global:WtgRadioBIOS.Text = "BIOS - MBR  (heredado, PCs antiguos)"
-$Global:WtgRadioBIOS.Location = New-Object System.Drawing.Point(12, 60)
-$Global:WtgRadioBIOS.Size = New-Object System.Drawing.Size(400, 20)
-$Global:WtgRadioBIOS.ForeColor = $Global:Theme.TextMain
-$Global:WtgRadioBIOS.BackColor = [System.Drawing.Color]::Transparent
-$WtgOptCard.Controls.Add($Global:WtgRadioBIOS)
-$Global:WtgChkPortable = New-Object System.Windows.Forms.CheckBox
-$Global:WtgChkPortable.Text = "Marcar como Windows To Go (PortableOperatingSystem)"
-$Global:WtgChkPortable.Location = New-Object System.Drawing.Point(12, 90)
-$Global:WtgChkPortable.Size = New-Object System.Drawing.Size(500, 20)
-$Global:WtgChkPortable.Checked = $true
-$Global:WtgChkPortable.ForeColor = $Global:Theme.TextMain
-$Global:WtgChkPortable.BackColor = [System.Drawing.Color]::Transparent
-$WtgOptCard.Controls.Add($Global:WtgChkPortable)
-$Global:WtgChkHiber = New-Object System.Windows.Forms.CheckBox
-$Global:WtgChkHiber.Text = "Desactivar hibernacion dentro del USB"
-$Global:WtgChkHiber.Location = New-Object System.Drawing.Point(12, 114)
-$Global:WtgChkHiber.Size = New-Object System.Drawing.Size(500, 20)
-$Global:WtgChkHiber.Checked = $true
-$Global:WtgChkHiber.ForeColor = $Global:Theme.TextMain
-$Global:WtgChkHiber.BackColor = [System.Drawing.Color]::Transparent
-$WtgOptCard.Controls.Add($Global:WtgChkHiber)
-$Global:WtgRadioUEFI.Checked = $true
-
-# ================= CARD 4: CREAR =================
-$WtgRunCard = New-Card -X 15 -Y 574 -W 522 -H 108 -Accent "Primary"
-$WtgScroll.Controls.Add($WtgRunCard)
-$WtgRunCard.Controls.Add((New-Object System.Windows.Forms.Label -Property @{
-    Text = "4 - CREAR"; Location = New-Object System.Drawing.Point(12, 10)
-    Size = New-Object System.Drawing.Size(300, 18); Font = $Global:Fonts.Header; ForeColor = $Global:Theme.Highlight
-}))
-$Global:WtgCreateBtn = New-Btn -Text "CREAR WINDOWS TO GO" -X 12 -Y 34 -W 498 -H 44 -Color "Primary" -Tooltip "Particiona el USB, aplica la imagen de Windows y crea los archivos de arranque"
-$Global:WtgCreateBtn.Font = New-Object System.Drawing.Font("Segoe UI", 11, [System.Drawing.FontStyle]::Bold)
-$WtgRunCard.Controls.Add($Global:WtgCreateBtn)
-$WtgRunCard.Controls.Add((New-DescLabel -Text "Duracion estimada: 10 a 30 minutos segun la velocidad del USB. No desconectes el USB durante el proceso." -X 12 -Y 86 -W 500 -H 16))
-
-# ================= CARD 5: PROGRESO Y REGISTRO =================
-$WtgProgCard = New-Card -X 553 -Y 64 -W 522 -H 330 -Accent "Accent"
-$WtgScroll.Controls.Add($WtgProgCard)
-$WtgProgCard.Controls.Add((New-Object System.Windows.Forms.Label -Property @{
-    Text = "PROGRESO Y REGISTRO"; Location = New-Object System.Drawing.Point(12, 10)
-    Size = New-Object System.Drawing.Size(300, 18); Font = $Global:Fonts.Header; ForeColor = $Global:Theme.Highlight
-}))
-$Global:WtgLogBox = New-Object System.Windows.Forms.RichTextBox
-$Global:WtgLogBox.Location = New-Object System.Drawing.Point(12, 34)
-$Global:WtgLogBox.Size = New-Object System.Drawing.Size(498, 240)
-$Global:WtgLogBox.ReadOnly = $true
-$Global:WtgLogBox.BackColor = $Global:Theme.BG
-$Global:WtgLogBox.ForeColor = $Global:Theme.TextMain
-$Global:WtgLogBox.Font = $Global:Fonts.Mono
-$Global:WtgLogBox.BorderStyle = [System.Windows.Forms.BorderStyle]::FixedSingle
-$Global:WtgLogBox.DetectUrls = $false
-$WtgProgCard.Controls.Add($Global:WtgLogBox)
-$Global:WtgProgBar = New-Object System.Windows.Forms.ProgressBar
-$Global:WtgProgBar.Location = New-Object System.Drawing.Point(12, 284)
-$Global:WtgProgBar.Size = New-Object System.Drawing.Size(498, 18)
-$WtgProgCard.Controls.Add($Global:WtgProgBar)
-$Global:WtgProgLabel = New-Object System.Windows.Forms.Label
-$Global:WtgProgLabel.Location = New-Object System.Drawing.Point(12, 308)
-$Global:WtgProgLabel.Size = New-Object System.Drawing.Size(498, 16)
-$Global:WtgProgLabel.Font = $Global:Fonts.Small
-$Global:WtgProgLabel.ForeColor = $Global:Theme.TextMuted
-$Global:WtgProgLabel.Text = "En espera."
-$WtgProgCard.Controls.Add($Global:WtgProgLabel)
-
-# ================= CARD 6: GUIA DE USO =================
-$WtgInfoCard = New-Card -X 553 -Y 406 -W 522 -H 230 -Accent "Success"
-$WtgScroll.Controls.Add($WtgInfoCard)
-$WtgInfoCard.Controls.Add((New-Object System.Windows.Forms.Label -Property @{
-    Text = "COMO SE USA"; Location = New-Object System.Drawing.Point(12, 10)
-    Size = New-Object System.Drawing.Size(300, 18); Font = $Global:Fonts.Header; ForeColor = $Global:Theme.Highlight
-}))
-$WtgSteps = @(
-    "1. Conecta el USB, elige la unidad y tu ISO de Windows 10/11.",
-    "2. Pulsa CREAR WINDOWS TO GO y espera a que termine el proceso.",
-    "3. Conecta el USB a la PC de destino y enciendela.",
-    "4. Entra al menu de arranque (F12, F9, F8 o ESC segun la marca) y elige el USB.",
-    "5. La primera vez, Windows configura el equipo; todo queda en el USB.",
-    "6. El modo UEFI-GPT funciona con Secure Boot activado en la mayoria de PCs.",
-    "",
-    "El mismo USB sirve para varias PCs sin instalarles nada."
+$stateRows = @(
+    @{L = "Modo de ejecucion:"; K = "Mode"},
+    @{L = "Ubicacion:";         K = "Loc"},
+    @{L = "Origen:";            K = "Src"},
+    @{L = "Carpeta de datos:";  K = "Data"},
+    @{L = "Version:";           K = "Ver"}
 )
-$WtgStepY = 34
-foreach ($WtgStep in $WtgSteps) {
-    $WtgInfoCard.Controls.Add((New-Object System.Windows.Forms.Label -Property @{
-        Text = $WtgStep; Location = New-Object System.Drawing.Point(12, $WtgStepY)
+$stateY = 34
+foreach ($sr in $stateRows) {
+    $PortStateCard.Controls.Add((New-Object System.Windows.Forms.Label -Property @{
+        Text = $sr.L; Location = New-Object System.Drawing.Point(12, $stateY)
+        Size = New-Object System.Drawing.Size(130, 18); Font = $Global:Fonts.Small; ForeColor = $Global:Theme.TextMuted
+    }))
+    $vLbl = New-Object System.Windows.Forms.Label
+    $vLbl.Location = New-Object System.Drawing.Point(146, $stateY)
+    $vLbl.Size = New-Object System.Drawing.Size(360, 18)
+    $vLbl.Font = $Global:Fonts.Small
+    $vLbl.ForeColor = $Global:Theme.TextMain
+    $PortStateCard.Controls.Add($vLbl)
+    Set-Variable -Name ("Global:PortLbl" + $sr.K) -Value $vLbl
+    $stateY += 24
+}
+$PortStateCard.Controls.Add((New-Btn -Text "REFRESCAR" -X 12 -Y 154 -W 170 -H 30 -Color "Secondary" -Tooltip "Volver a detectar el modo de ejecucion y las unidades USB" -Action { Update-PortState; Update-PortUsbList }))
+$PortStateCard.Controls.Add((New-Btn -Text "ABRIR CARPETA DE DATOS" -X 192 -Y 154 -W 190 -H 30 -Color "Info" -Tooltip "Abrir la carpeta donde SHADOWIEX guarda registro y descargas" -Action {
+    try {
+        if (-not (Test-Path $Global:DataDir)) { New-Item -ItemType Directory -Path $Global:DataDir -Force | Out-Null }
+        Start-Process explorer.exe $Global:DataDir
+        Write-PortLog "Carpeta de datos abierta: $($Global:DataDir)" "ok"
+    } catch { Write-PortLog "ERROR abriendo la carpeta: $_" "err" }
+}))
+
+# ================= CARD 2: CREAR USB PORTABLE =================
+$PortUsbCard = New-Card -X 15 -Y 272 -W 522 -H 200 -Accent "Warning"
+$PortScroll.Controls.Add($PortUsbCard)
+$PortUsbCard.Controls.Add((New-Object System.Windows.Forms.Label -Property @{
+    Text = "2 - CREAR USB PORTABLE"; Location = New-Object System.Drawing.Point(12, 10)
+    Size = New-Object System.Drawing.Size(300, 16); Font = $Global:Fonts.Small; ForeColor = $Global:Theme.TextMuted
+}))
+$PortUsbCard.Controls.Add((New-DescLabel -Text "Copia SHADOWIEX.exe y una guia LEEME a la unidad USB que elijas. Listo para usar en cualquier PC." -X 12 -Y 30 -W 495 -H 16))
+$Global:PortUsbCombo = New-Object System.Windows.Forms.ComboBox
+$Global:PortUsbCombo.Location = New-Object System.Drawing.Point(12, 52)
+$Global:PortUsbCombo.Size = New-Object System.Drawing.Size(330, 24)
+$Global:PortUsbCombo.DropDownStyle = [System.Windows.Forms.ComboBoxStyle]::DropDownList
+$Global:PortUsbCombo.FlatStyle = [System.Windows.Forms.FlatStyle]::Flat
+$Global:PortUsbCombo.BackColor = $Global:Theme.BG
+$Global:PortUsbCombo.ForeColor = $Global:Theme.TextMain
+$Global:PortUsbCombo.Font = $Global:Fonts.Small
+$PortUsbCard.Controls.Add($Global:PortUsbCombo)
+$PortUsbCard.Controls.Add((New-Btn -Text "ACTUALIZAR" -X 350 -Y 52 -W 80 -H 24 -Color "Secondary" -Tooltip "Volver a detectar unidades USB conectadas" -Action { Update-PortUsbList }))
+$Global:PortCopyBtn = New-Btn -Text "COPIAR .EXE AL USB" -X 12 -Y 92 -W 240 -H 34 -Color "Primary" -Tooltip "Copia el ejecutable portable y el LEEME al USB seleccionado"
+$PortUsbCard.Controls.Add($Global:PortCopyBtn)
+$PortUsbCard.Controls.Add((New-DescLabel -Text "No se formatea ni se borra nada: solo se agregan SHADOWIEX.exe y LEEME_SHADOWIEX.txt." -X 12 -Y 138 -W 495 -H 16))
+$PortUsbCard.Controls.Add((New-DescLabel -Text "Si ejecutas SHADOWIEX como script, el .exe se descarga del release oficial en GitHub." -X 12 -Y 156 -W 495 -H 16))
+$PortUsbCard.Controls.Add((New-DescLabel -Text "Requisito: USB con al menos 64 MB de espacio libre." -X 12 -Y 174 -W 495 -H 16))
+
+# ================= CARD 3: DESCARGAR EJECUTABLE =================
+$PortDlCard = New-Card -X 15 -Y 484 -W 522 -H 116 -Accent "Success"
+$PortScroll.Controls.Add($PortDlCard)
+$PortDlCard.Controls.Add((New-Object System.Windows.Forms.Label -Property @{
+    Text = "3 - DESCARGAR EJECUTABLE PORTABLE"; Location = New-Object System.Drawing.Point(12, 10)
+    Size = New-Object System.Drawing.Size(320, 16); Font = $Global:Fonts.Small; ForeColor = $Global:Theme.TextMuted
+}))
+$PortDlCard.Controls.Add((New-DescLabel -Text "Ultima version compilada (.exe) desde el release oficial de GitHub, directo al Escritorio." -X 12 -Y 30 -W 500 -H 16))
+$Global:PortDlBtn = New-Btn -Text "DESCARGAR AL ESCRITORIO" -X 12 -Y 56 -W 240 -H 34 -Color "Success" -Tooltip "Descargar SHADOWIEX.exe del ultimo release al Escritorio"
+$PortDlCard.Controls.Add($Global:PortDlBtn)
+$PortDlCard.Controls.Add((New-Btn -Text "VER EN GITHUB" -X 262 -Y 56 -W 140 -H 34 -Color "Secondary" -Tooltip "Abrir la pagina de releases en GitHub" -Action { Start-Process "https://github.com/WalterShadow2001/shadowiex/releases/latest" }))
+
+# ================= CARD 4: REGISTRO =================
+$PortLogCard = New-Card -X 553 -Y 64 -W 522 -H 252 -Accent "Accent"
+$PortScroll.Controls.Add($PortLogCard)
+$PortLogCard.Controls.Add((New-Object System.Windows.Forms.Label -Property @{
+    Text = "REGISTRO DE OPERACIONES"; Location = New-Object System.Drawing.Point(12, 10)
+    Size = New-Object System.Drawing.Size(300, 16); Font = $Global:Fonts.Small; ForeColor = $Global:Theme.TextMuted
+}))
+$Global:PortLogBox = New-Object System.Windows.Forms.RichTextBox
+$Global:PortLogBox.Location = New-Object System.Drawing.Point(12, 34)
+$Global:PortLogBox.Size = New-Object System.Drawing.Size(498, 180)
+$Global:PortLogBox.ReadOnly = $true
+$Global:PortLogBox.BackColor = $Global:Theme.BG
+$Global:PortLogBox.ForeColor = $Global:Theme.TextMain
+$Global:PortLogBox.Font = $Global:Fonts.Mono
+$Global:PortLogBox.BorderStyle = [System.Windows.Forms.BorderStyle]::FixedSingle
+$Global:PortLogBox.DetectUrls = $false
+$PortLogCard.Controls.Add($Global:PortLogBox)
+$Global:PortProgBar = New-Object System.Windows.Forms.ProgressBar
+$Global:PortProgBar.Location = New-Object System.Drawing.Point(12, 222)
+$Global:PortProgBar.Size = New-Object System.Drawing.Size(498, 16)
+$PortLogCard.Controls.Add($Global:PortProgBar)
+
+# ================= CARD 5: VENTAJAS =================
+$PortAdvCard = New-Card -X 553 -Y 328 -W 522 -H 160 -Accent "Primary"
+$PortScroll.Controls.Add($PortAdvCard)
+$PortAdvCard.Controls.Add((New-Object System.Windows.Forms.Label -Property @{
+    Text = "VENTAJAS DEL MODO PORTABLE"; Location = New-Object System.Drawing.Point(12, 10)
+    Size = New-Object System.Drawing.Size(300, 16); Font = $Global:Fonts.Small; ForeColor = $Global:Theme.TextMuted
+}))
+$PortAdvantages = @(
+    "Sin instalacion: un solo archivo .exe listo para usar.",
+    "Portable de verdad: llevatelo en un USB a cualquier PC.",
+    "Cero rastros: todo se guarda en la carpeta SHADOWIEX_DATA.",
+    "Sin permisos permanentes: solo pide administrador al abrir (UAC).",
+    "Autocontenido: icono propio, splash y los modulos completos dentro.",
+    "Cada release de GitHub compila el .exe automaticamente."
+)
+$advY = 32
+foreach ($adv in $PortAdvantages) {
+    $PortAdvCard.Controls.Add((New-Object System.Windows.Forms.Label -Property @{
+        Text = "+  $adv"; Location = New-Object System.Drawing.Point(12, $advY)
+        Size = New-Object System.Drawing.Size(498, 18); Font = $Global:Fonts.Small; ForeColor = $Global:Theme.TextMuted
+    }))
+    $advY += 20
+}
+
+# ================= CARD 6: COMO USARLO =================
+$PortHowCard = New-Card -X 553 -Y 500 -W 522 -H 100 -Accent "Success"
+$PortScroll.Controls.Add($PortHowCard)
+$PortHowCard.Controls.Add((New-Object System.Windows.Forms.Label -Property @{
+    Text = "COMO SE USA"; Location = New-Object System.Drawing.Point(12, 10)
+    Size = New-Object System.Drawing.Size(300, 16); Font = $Global:Fonts.Small; ForeColor = $Global:Theme.TextMuted
+}))
+$PortHowSteps = @(
+    "1. Descarga SHADOWIEX.exe desde la web oficial o GitHub.",
+    "2. Opcional: prepara tu USB con la tarjeta 2 - CREAR USB PORTABLE.",
+    "3. Ejecuta SHADOWIEX.exe en cualquier PC y acepta el UAC.",
+    "4. Listo: todas las herramientas sin instalar nada en el equipo."
+)
+$howY = 26
+foreach ($hs in $PortHowSteps) {
+    $PortHowCard.Controls.Add((New-Object System.Windows.Forms.Label -Property @{
+        Text = $hs; Location = New-Object System.Drawing.Point(12, $howY)
         Size = New-Object System.Drawing.Size(498, 16); Font = $Global:Fonts.Small; ForeColor = $Global:Theme.TextMuted
     }))
-    $WtgStepY += 20
+    $howY += 18
 }
 
-# --- Evento: al cambiar el USB seleccionado, mostrar info ---
-$Global:WtgUsbCombo.Add_SelectedIndexChanged({
-    $i = $Global:WtgUsbCombo.SelectedIndex
-    if ($i -ge 0 -and $i -lt $Global:WtgDisks.Count) {
-        $d = $Global:WtgDisks[$i]
-        $sz = [math]::Round($d.Size / 1GB, 1)
-        $rec = if ($d.Size -ge 32GB) { "capacidad OK" } else { "MENOR a 32 GB - puede no ser suficiente" }
-        $Global:WtgUsbInfo.Text = "Disco $($d.Number): $($d.FriendlyName) - $sz GB - $rec"
-        $Global:WtgUsbInfo.ForeColor = if ($d.Size -ge 32GB) { $Global:Theme.Success } else { $Global:Theme.Warning }
-    }
-})
-
-# --- Evento: CREAR WINDOWS TO GO ---
-$Global:WtgCreateBtn.Add_Click({
-    if ($Global:WtgBusy) { return }
-
-    # Validaciones
-    if (-not $Global:WtgDisks -or $Global:WtgDisks.Count -eq 0 -or $Global:WtgUsbCombo.SelectedIndex -lt 0) {
-        [System.Windows.Forms.MessageBox]::Show("Selecciona primero una unidad USB.", "SHADOWIEX - Windows To Go", 0, 48) | Out-Null
+# --- Evento: CREAR USB PORTABLE ---
+$Global:PortCopyBtn.Add_Click({
+    if ($Global:PortBusy) { return }
+    $sel = $Global:PortUsbCombo.SelectedItem
+    if (-not $sel) {
+        [System.Windows.Forms.MessageBox]::Show("Selecciona primero una unidad USB.", "SHADOWIEX - Portable", 0, 48) | Out-Null
         return
     }
-    if (-not $Global:WtgWimPath -or -not (Test-Path $Global:WtgWimPath)) {
-        [System.Windows.Forms.MessageBox]::Show("Selecciona una ISO valida de Windows y espera a que se carguen las ediciones.", "SHADOWIEX - Windows To Go", 0, 48) | Out-Null
+    $drive = ($sel -split " ")[0]
+    if (-not ($drive -match "^[A-Z]:$")) {
+        [System.Windows.Forms.MessageBox]::Show("No se pudo leer la letra de la unidad seleccionada.", "SHADOWIEX - Portable", 0, 16) | Out-Null
         return
     }
-    if ($Global:WtgEditionCombo.SelectedIndex -lt 0) {
-        [System.Windows.Forms.MessageBox]::Show("Selecciona la edicion de Windows a instalar.", "SHADOWIEX - Windows To Go", 0, 48) | Out-Null
-        return
-    }
-    $disk = $Global:WtgDisks[$Global:WtgUsbCombo.SelectedIndex]
-    $imgIdx = $Global:WtgEditions[$Global:WtgEditionCombo.SelectedIndex].Index
-    $imgName = $Global:WtgEditions[$Global:WtgEditionCombo.SelectedIndex].Name
-    if ($disk.IsBoot -or $disk.IsSystem) {
-        [System.Windows.Forms.MessageBox]::Show("La unidad seleccionada parece ser el disco del sistema. Operacion cancelada por seguridad.", "SHADOWIEX - Windows To Go", 0, 16) | Out-Null
-        return
-    }
-
-    # Confirmacion destructiva
-    $sz = [math]::Round($disk.Size / 1GB, 1)
-    $modoTxt = if ($Global:WtgRadioUEFI.Checked) { "UEFI - GPT" } else { "BIOS - MBR" }
-    $confirm = "Se va a BORRAR POR COMPLETO esta unidad USB:`n`n   Disco $($disk.Number): $($disk.FriendlyName)`n   Capacidad: $sz GB`n`nEdicion a instalar: $imgName`nModo de arranque: $modoTxt`n`nEsta operacion NO se puede deshacer. Continuar?"
-    $r = [System.Windows.Forms.MessageBox]::Show($confirm, "SHADOWIEX - Confirmar Windows To Go", 4, 48)
-    if ($r -ne [System.Windows.Forms.MessageBoxButtons]::Yes) {
-        Update-Status "Creacion de Windows To Go cancelada" "warning"
-        return
-    }
-
-    $Global:WtgBusy = $true
-    $Global:WtgCreateBtn.Enabled = $false
-    $Global:WtgLogBox.Clear()
-    Set-WtgProgress 0 "Iniciando..."
+    $Global:PortBusy = $true
+    $Global:PortCopyBtn.Enabled = $false
     try {
-        Write-WtgLog "Iniciando creacion de Windows To Go" "step"
-        Write-WtgLog "USB: Disco $($disk.Number) - $($disk.FriendlyName) ($sz GB)"
-        Write-WtgLog "Imagen: $($Global:WtgWimPath)"
-        Write-WtgLog "Edicion: [$imgIdx] $imgName"
-        Write-WtgLog "Modo: $modoTxt"
-
-        # ===== PASO 1: PARTICIONAR =====
-        Update-Status "Windows To Go: 1/5 particionando USB..."
-        $letters = Get-WtgFreeLetters
-        if (-not $letters -or $letters.Count -lt 1) { throw "No hay letras de unidad libres" }
-        $uefi = $Global:WtgRadioUEFI.Checked
-        if ($uefi) {
-            if ($letters.Count -lt 2) { throw "Se necesitan 2 letras de unidad libres (hay $($letters.Count))" }
-            $bootLtr = $letters[0]
-            $winLtr = $letters[1]
-        } else {
-            $winLtr = $letters[0]
-            $bootLtr = $null
-        }
-        $dpFile = Join-Path $env:TEMP "shdw_wtg_diskpart.txt"
-        $dpLines = @("select disk $($disk.Number)", "clean")
-        if ($uefi) {
-            $dpLines += @(
-                "convert gpt",
-                "create partition efi size=300",
-                "format quick fs=fat32 label=SHADOWIEX_BOOT",
-                "assign letter=$bootLtr",
-                "create partition primary",
-                "format quick fs=ntfs label=WindowsToGo",
-                "assign letter=$winLtr"
-            )
-        } else {
-            $dpLines += @(
-                "convert mbr",
-                "create partition primary",
-                "format quick fs=ntfs label=WindowsToGo",
-                "assign letter=$winLtr",
-                "active"
-            )
-        }
-        $dpLines | Out-File $dpFile -Encoding ASCII -Force
-        $dpOut = Join-Path $env:TEMP "shdw_wtg_diskpart_out.txt"
-        if (Test-Path $dpOut) { Remove-Item $dpOut -Force -EA 0 }
-        $p = Start-Process -FilePath "diskpart.exe" -ArgumentList "/s `"$dpFile`"" -WindowStyle Hidden -RedirectStandardOutput $dpOut -PassThru -Wait
-        if (-not (Test-Path "$winLtr`:\")) { throw "diskpart fallo al preparar el USB (codigo $($p.ExitCode)). Verifica que el USB no este en uso." }
-        if ($uefi -and -not (Test-Path "$bootLtr`:\")) { throw "No se creo la particion EFI ($bootLtr`:)" }
-        Write-WtgLog "USB particionado correctamente ($winLtr`: = Windows$(if ($uefi) { ", $bootLtr`: = EFI" }))" "ok"
-        Set-WtgProgress 5 "Particionado completado"
-
-        # ===== PASO 2: APLICAR IMAGEN =====
-        Update-Status "Windows To Go: 2/5 aplicando imagen de Windows (10-30 min)..."
-        Set-WtgProgress 5 "Aplicando imagen de Windows... 0%"
-        Write-WtgLog "Aplicando imagen al USB. Esto tardara entre 10 y 30 minutos..." "step"
-        $dismOut = Join-Path $env:TEMP "shdw_wtg_dism.txt"
-        if (Test-Path $dismOut) { Remove-Item $dismOut -Force -EA 0 }
-        $dismArgs = "/Apply-Image /ImageFile:`"$($Global:WtgWimPath)`" /Index:$imgIdx /ApplyDir:$winLtr`:\"
-        $p = Start-Process -FilePath "dism.exe" -ArgumentList $dismArgs -WindowStyle Hidden -RedirectStandardOutput $dismOut -PassThru
-        $lastPct = -1
-        while (-not $p.HasExited) {
-            $txt = $null
-            try {
-                if (Test-Path $dismOut) {
-                    $fs = [System.IO.File]::Open($dismOut, 'Open', 'Read', 'ReadWrite')
-                    $sr = New-Object System.IO.StreamReader($fs)
-                    $txt = $sr.ReadToEnd()
-                    $sr.Close()
-                }
-            } catch { $txt = $null }
-            if ($txt) {
-                $ms = [regex]::Matches($txt, '(\d{1,3})(?:[.,]\d)?\s*%')
-                if ($ms.Count -gt 0) {
-                    $pct = [int]$ms[$ms.Count - 1].Groups[1].Value
-                    if ($pct -ne $lastPct) {
-                        $lastPct = $pct
-                        $shown = 5 + [int][math]::Floor($pct * 0.85)
-                        Set-WtgProgress $shown "Aplicando imagen de Windows... $pct%"
-                    }
-                }
+        Write-PortLog "Preparando USB portable en $drive ..." "step"
+        $destExe = Join-Path $drive "SHADOWIEX.exe"
+        if (Test-Path $destExe) {
+            $r = [System.Windows.Forms.MessageBox]::Show("Ya existe SHADOWIEX.exe en $drive`n`nReemplazarlo con la version actual?", "SHADOWIEX - Portable", 4, 32)
+            if ($r -ne [System.Windows.Forms.MessageBoxButtons]::Yes) {
+                Write-PortLog "Operacion cancelada por el usuario" "warn"
+                return
             }
-            [System.Windows.Forms.Application]::DoEvents()
-            Start-Sleep -Milliseconds 300
         }
-        if ($p.ExitCode -ne 0) {
-            $errTxt = ""
-            try { $errTxt = (Get-Content $dismOut -Raw -EA SilentlyContinue) } catch {}
-            throw "DISM fallo (codigo $($p.ExitCode)). $errTxt"
-        }
-        Set-WtgProgress 90 "Imagen aplicada"
-        Write-WtgLog "Imagen de Windows aplicada correctamente" "ok"
-
-        # ===== PASO 3: ARCHIVOS DE ARRANQUE =====
-        Update-Status "Windows To Go: 3/5 creando archivos de arranque..."
-        if ($uefi) {
-            $bbArgs = "$winLtr`:\Windows /s $bootLtr`: /f UEFI"
-        } else {
-            $bbArgs = "$winLtr`:\Windows /s $winLtr`: /f BIOS"
-        }
-        $bb = Start-Process -FilePath "bcdboot.exe" -ArgumentList $bbArgs -WindowStyle Hidden -PassThru -Wait
-        if ($bb.ExitCode -ne 0) { throw "bcdboot fallo (codigo $($bb.ExitCode))" }
-        Set-WtgProgress 93 "Arranque creado"
-        Write-WtgLog "Archivos de arranque creados (bcdboot $(if ($uefi) { 'UEFI' } else { 'BIOS' }))" "ok"
-
-        # ===== PASO 4: AJUSTES WINDOWS TO GO =====
-        Update-Status "Windows To Go: 4/5 aplicando ajustes..."
-        if ($Global:WtgChkPortable.Checked) {
-            try {
-                reg load "HKLM\SHDW_WTG" "$winLtr`:\Windows\System32\config\SYSTEM" | Out-Null
-                reg add "HKLM\SHDW_WTG\ControlSet001\Control" /v PortableOperatingSystem /t REG_DWORD /d 1 /f | Out-Null
-                reg unload "HKLM\SHDW_WTG" | Out-Null
-                Write-WtgLog "Marcado como Windows To Go (PortableOperatingSystem=1)" "ok"
-            } catch { Write-WtgLog "No se pudo aplicar PortableOperatingSystem" "warn" }
-        }
-        if ($Global:WtgChkHiber.Checked) {
-            try {
-                reg load "HKLM\SHDW_WTG" "$winLtr`:\Windows\System32\config\SYSTEM" | Out-Null
-                reg add "HKLM\SHDW_WTG\ControlSet001\Control\Power" /v HibernateEnabled /t REG_DWORD /d 0 /f | Out-Null
-                reg unload "HKLM\SHDW_WTG" | Out-Null
-                Write-WtgLog "Hibernacion desactivada dentro del USB" "ok"
-            } catch { Write-WtgLog "No se pudo desactivar la hibernacion" "warn" }
-        }
+        Set-PortBusy $true
+        $src = Get-PortExe -DestDir $Global:DataDir
+        if (-not $src) { throw "No se pudo obtener SHADOWIEX.exe" }
+        Copy-Item -Path $src -Destination $destExe -Force
+        $kb = [math]::Round((Get-Item $destExe).Length / 1KB, 0)
+        Write-PortLog "SHADOWIEX.exe copiado a $drive (${kb} KB)" "ok"
+        $leeme = @(
+            "SHADOWIEX PORTABLE - USB",
+            "========================",
+            "Creado con SHADOWIEX v17.0 el $(Get-Date -Format 'yyyy-MM-dd HH:mm')",
+            "",
+            "COMO USARLO:",
+            "  1. Conecta este USB a cualquier PC con Windows 10 u 11.",
+            "  2. Ejecuta SHADOWIEX.exe (doble clic).",
+            "  3. Acepta el aviso de administrador (UAC). No se instala nada.",
+            "",
+            "CARACTERISTICAS:",
+            "  - Un solo archivo: no requiere instalacion ni dependencias.",
+            "  - No deja rastros: lo que genera va a la carpeta SHADOWIEX_DATA.",
+            "  - Diagnostico, reparacion, instalaciones, activacion y optimizacion.",
+            "",
+            "Web:    shadowiex.vercel.app",
+            "GitHub: github.com/WalterShadow2001/shadowiex"
+        ) -join "`r`n"
+        $leeme | Out-File (Join-Path $drive "LEEME_SHADOWIEX.txt") -Encoding UTF8 -Force
+        Write-PortLog "LEEME_SHADOWIEX.txt creado en $drive" "ok"
         try {
-            "Windows To Go creado con SHADOWIEX v16.0 el $(Get-Date -Format 'yyyy-MM-dd HH:mm')`r`nEdicion: $imgName`r`nModo: $modoTxt`r`nRepositorio: github.com/WalterShadow2001/shadowiex`r`nPagina: shadowiex.vercel.app" | Out-File "$winLtr`:\LEEME_SHADOWIEX_WTG.txt" -Encoding UTF8 -Force
+            $hash = (Get-FileHash $destExe -Algorithm SHA256).Hash
+            Write-PortLog "SHA-256 del exe: $hash" "info"
         } catch {}
-
-        # ===== PASO 5: FINALIZAR =====
-        Update-Status "Windows To Go: 5/5 finalizando..."
-        if ($Global:WtgMountedIso) {
-            try { Dismount-DiskImage -ImagePath $Global:WtgMountedIso -EA Stop | Out-Null; Write-WtgLog "ISO desmontada" } catch {}
-        }
-        $Global:WtgMountedIso = $null
-        $Global:WtgMountLetter = $null
-        Set-WtgProgress 100 "Windows To Go creado correctamente"
-        Write-WtgLog "===== WINDOWS TO GO CREADO CON EXITO =====" "ok"
-        Write-WtgLog "Conecta el USB a cualquier PC y arranca desde el (menu F12/F9/ESC)."
-        Update-Status "Windows To Go creado correctamente" "success"
-        [System.Windows.Forms.MessageBox]::Show("Windows To Go creado con exito.`n`nArranca cualquier PC desde el USB (menu de arranque: F12, F9 o ESC).`nLa primera vez, Windows configurara el equipo.", "SHADOWIEX - Windows To Go", 0, 64) | Out-Null
+        Update-Status "USB portable creado en $drive" "success"
+        [System.Windows.Forms.MessageBox]::Show("USB portable listo.`n`nConecta el USB a cualquier PC y ejecuta SHADOWIEX.exe directamente. No necesita instalacion.", "SHADOWIEX - Portable", 0, 64) | Out-Null
     } catch {
-        Write-WtgLog "ERROR: $_" "err"
-        Update-Status "Error creando Windows To Go: $_" "error"
-        Set-WtgProgress 0 "Error: $_"
-        [System.Windows.Forms.MessageBox]::Show("Ocurrio un error:`n`n$_", "SHADOWIEX - Windows To Go", 0, 16) | Out-Null
+        Write-PortLog "ERROR: $_" "err"
+        Update-Status "Error creando el USB portable: $_" "error"
     } finally {
-        $Global:WtgBusy = $false
-        $Global:WtgCreateBtn.Enabled = $true
+        Set-PortBusy $false
+        $Global:PortBusy = $false
+        $Global:PortCopyBtn.Enabled = $true
     }
 })
 
-# --- Desmontar ISO al cerrar la aplicacion ---
-$Global:Form.Add_FormClosing({
-    if ($Global:WtgMountedIso) {
-        try { Dismount-DiskImage -ImagePath $Global:WtgMountedIso -EA Stop | Out-Null } catch {}
+# --- Evento: DESCARGAR AL ESCRITORIO ---
+$Global:PortDlBtn.Add_Click({
+    if ($Global:PortBusy) { return }
+    $Global:PortBusy = $true
+    $Global:PortDlBtn.Enabled = $false
+    try {
+        $desk = [Environment]::GetFolderPath("Desktop")
+        $exe = Get-PortExe -DestDir $desk
+        if (-not $exe) { throw "La descarga fallo" }
+        try { Write-PortLog ("SHA-256: " + (Get-FileHash $exe -Algorithm SHA256).Hash) "info" } catch {}
+        Update-Status "SHADOWIEX.exe portable descargado al Escritorio" "success"
+        [System.Windows.Forms.MessageBox]::Show("SHADOWIEX.exe descargado al Escritorio.`n`nEjecutalo directamente en cualquier PC: no necesita instalacion.", "SHADOWIEX - Portable", 0, 64) | Out-Null
+    } catch {
+        Write-PortLog "ERROR: $_" "err"
+        Update-Status "Error descargando SHADOWIEX.exe" "error"
+    } finally {
+        Set-PortBusy $false
+        $Global:PortBusy = $false
+        $Global:PortDlBtn.Enabled = $true
     }
 })
 
-# --- Inicializar la lista de USB y mensaje inicial ---
-Update-WtgUsbList
-Write-WtgLog "Modulo Windows To Go listo. Selecciona un USB y una ISO para comenzar." "step"
+# --- Inicializar el modulo portable ---
+Update-PortState
+Update-PortUsbList
+Write-PortLog "Modulo portable listo: SHADOWIEX funciona sin instalacion." "step"
 
 # ============================================================================
 #  ACTIVAR TAB
@@ -3184,7 +2978,7 @@ $CreditPanel.Location = New-Object System.Drawing.Point(15, $toolsY)
 $CreditPanel.Size = New-Object System.Drawing.Size(500, 70)
 $CreditPanel.BackColor = $Global:Theme.Surface
 $ConfigScroll.Controls.Add($CreditPanel)
-$CreditPanel.Controls.Add((New-Object System.Windows.Forms.Label -Property @{Text = "SHADOWIEX v16.0 Professional PC Toolkit"; Location = New-Object System.Drawing.Point(15, 10); Size = New-Object System.Drawing.Size(470, 20); Font = $Global:Fonts.Header; ForeColor = $Global:Theme.TextDim}))
+$CreditPanel.Controls.Add((New-Object System.Windows.Forms.Label -Property @{Text = "SHADOWIEX v17.0 Professional PC Toolkit"; Location = New-Object System.Drawing.Point(15, 10); Size = New-Object System.Drawing.Size(470, 20); Font = $Global:Fonts.Header; ForeColor = $Global:Theme.TextDim}))
 $CreditPanel.Controls.Add((New-Object System.Windows.Forms.Label -Property @{Text = "Creado por WDPN (WalterShadow2001)"; Location = New-Object System.Drawing.Point(15, 32); Size = New-Object System.Drawing.Size(470, 16); Font = $Global:Fonts.Small; ForeColor = $Global:Theme.TextMuted}))
 $CreditPanel.Controls.Add((New-Object System.Windows.Forms.Label -Property @{Text = "github.com/WalterShadow2001/shadowiex  |  shadowiex.vercel.app"; Location = New-Object System.Drawing.Point(15, 50); Size = New-Object System.Drawing.Size(470, 16); Font = $Global:Fonts.Small; ForeColor = $Global:Theme.TextDim}))
 
@@ -3217,6 +3011,11 @@ $MASStatusBar = New-Object System.Windows.Forms.ToolStripStatusLabel
 $MASStatusBar.Text = "  MAS: $(if($masFound){'OK'}else{'--'})"; $MASStatusBar.ForeColor = if($masFound){$Global:Theme.Success}else{$Global:Theme.Warning}
 $StatusStrip.Items.Add($MASStatusBar)
 
+$PortStatusBar = New-Object System.Windows.Forms.ToolStripStatusLabel
+$PortStatusBar.Text = "  Portable: $(if($Global:PortableMode){'SI'}else{'NO'})"
+$PortStatusBar.ForeColor = if($Global:PortableMode){$Global:Theme.Accent}else{$Global:Theme.TextDim}
+$StatusStrip.Items.Add($PortStatusBar)
+
 # Leyenda derecha - Creado por
 $CreditSpring = New-Object System.Windows.Forms.ToolStripStatusLabel
 $CreditSpring.Spring = $true
@@ -3234,6 +3033,6 @@ $Global:Form.Controls.Add($StatusStrip)
 # ============================================================================
 #  INICIAR
 # ============================================================================
-Write-Log "SHADOWIEX v16.0 iniciado"
-Update-Status "SHADOWIEX v16.0 Professional - Listo"
+Write-Log "SHADOWIEX v17.0 iniciado"
+Update-Status "SHADOWIEX v17.0 Professional - Listo"
 [void]$Global:Form.ShowDialog()

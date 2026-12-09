@@ -1,15 +1,22 @@
-# SHADOWIEX v16.0 - Professional PC Toolkit + Windows To Go
+# SHADOWIEX v17.0 - Professional PC Toolkit (Portable)
 
 Herramienta profesional de mantenimiento para Windows 10/11, en espanol y 100% gratuita.
 Diagnostico, reparacion, instalaciones, activacion, optimizacion, soporte para Chromebooks
-y ahora tambien crea **Windows To Go**: un Windows completo que arranca desde un USB.
+y ahora con **modo PORTABLE**: un solo `.exe` que funciona sin instalarse, desde el disco
+o desde un USB, en cualquier PC.
 
 ## Descarga
 
 - **Pagina oficial (recomendada):** https://shadowiex.vercel.app
-- Release directo: [Shadowiex.ps1 (v16.0)](https://github.com/WalterShadow2001/shadowiex/releases/latest/download/Shadowiex.ps1)
+- Ejecutable portable: [SHADOWIEX.exe (v17.0)](https://github.com/WalterShadow2001/shadowiex/releases/latest/download/SHADOWIEX.exe)
+- Script de PowerShell: [Shadowiex.ps1 (v17.0)](https://github.com/WalterShadow2001/shadowiex/releases/latest/download/Shadowiex.ps1)
 
-### Instalacion con una sola linea (PowerShell)
+### Opcion 1 - Ejecutable portable (recomendada)
+
+Descarga `SHADOWIEX.exe` y ejecutalo directamente: **no necesita instalacion**.
+Copialo a un USB y llevatelo a cualquier PC con Windows 10 u 11.
+
+### Opcion 2 - Instalacion con una sola linea (PowerShell)
 
 ```powershell
 powershell -ExecutionPolicy Bypass -Command "irm https://shadowiex.vercel.app/api/ps1 | iex"
@@ -18,6 +25,18 @@ powershell -ExecutionPolicy Bypass -Command "irm https://shadowiex.vercel.app/ap
 O descarga `Shadowiex.ps1`, click derecho -> **Ejecutar con PowerShell** y acepta el permiso
 de administrador (el programa se eleva solo).
 
+## Modo portable (novedad v17.0)
+
+SHADOWIEX ahora existe como **un solo ejecutable portable** compilado automaticamente
+en cada release con [ps2exe](https://github.com/MScholtes/ps2exe):
+
+- Sin instalacion: doble clic y listo, en cualquier PC
+- Llevatelo en un USB: el propio programa incluye **CREAR USB PORTABLE**
+- Cero rastros: registro y descargas van a la carpeta `SHADOWIEX_DATA` junto al exe
+- Sin permisos permanentes: solo pide administrador al abrir (UAC)
+- Icono propio y splash original
+- Descarga del exe y creacion del USB directamente desde la pestana PORTABLE
+
 ## Modulos (8 pestanas)
 
 | Pestana | Funcion |
@@ -25,45 +44,31 @@ de administrador (el programa se eleva solo).
 | DIAGNOSTICO | Escaneo completo de hardware, temperatura, discos, red |
 | REPARAR | SFC, DISM, CHKDSK, restablecer red, reparar Windows Update |
 | INSTALAR | Programas via Winget/Chocolatey + Office C2R es-MX directo de Microsoft |
-| WIN TO GO | **NUEVO v16.0**: crea Windows To Go en un USB (UEFI-GPT o BIOS-MBR) |
+| PORTABLE | **NUEVO v17.0**: estado del modo portable, crear USB portable, descargar .exe |
 | CHROMEBOOK | Drivers coolstar.org, Easy Driver y Ninite para Chromebooks con Windows |
 | ACTIVAR | MAS integrado: HWID, TSforge, Ohook, KMS (Windows y Office) |
 | OPTIMIZAR | Tweaks de rendimiento, Chris Titus WinUtil, Optimizer |
 | CONFIG | Herramientas de Windows, registro del programa, sitio oficial |
 
-## Windows To Go (novedad v16.0)
-
-El nuevo modulo WIN TO GO convierte un USB en un Windows 10/11 arrancable:
-
-1. Conecta un USB de 32 GB o mas (USB 3.0 recomendado)
-2. Selecciona tu ISO de Windows 10/11 (o descargala con Fido, servidores oficiales de Microsoft)
-3. Un clic en CREAR: particiona, aplica la imagen con DISM (progreso real en %),
-   crea el arranque con bcdboot y aplica ajustes de Windows To Go
-   (PortableOperatingSystem + hibernacion desactivada)
-4. Arranca cualquier PC desde el USB (menu F12/F9/ESC)
-
-Compatible con Secure Boot en modo UEFI-GPT. Tambien ofrece modo BIOS-MBR para PCs antiguas.
-
 ## Requisitos
 
-- Windows 10 u 11 (el Windows To Go creado corre en cualquier PC)
-- Permisos de administrador (se solicitan automaticamente)
-- Para Windows To Go: USB de 32 GB o mas + ISO de Windows 10/11
+- Windows 10 u 11
+- Permisos de administrador (se solicitan automaticamente al abrir)
 
-## Novedades de v16.0
+## Novedades de v17.0
 
-- Nueva pestana **WINDOWS TO GO** completa
-- Rediseno visual: tema oscuro indigo/cian, pestanas tipo pastilla, header con chips,
-  tarjetas con acentos, botones con variantes de color
-- Tarjeta SITIO OFICIAL en CONFIG (pagina web + GitHub)
-- Pagina oficial de descargas con contador en tiempo real (Vercel + Turso):
-  https://shadowiex.vercel.app
+- **Modo PORTABLE**: SHADOWIEX.exe en un solo archivo, sin instalacion
+- El .exe se compila automaticamente en cada release (GitHub Actions + ps2exe)
+- Nueva pestana PORTABLE: estado, crear USB portable, descarga del ejecutable
+- Carpeta de datos propia (`SHADOWIEX_DATA`): cero rastros en el equipo
+- Descarga tambien disponible como script `Shadowiex.ps1` (sin cambios)
 
 ## Estructura del repositorio
 
 ```
-Shadowiex.ps1                  Programa principal (v16.0)
-SHADOWIEX_LOGO.png / .ico      Logo oficial
+Shadowiex.ps1                  Programa principal (v17.0)
+SHADOWIEX_LOGO.png / .ico      Logo oficial (icono del exe)
+.github/workflows/build-exe.yml Compila SHADOWIEX.exe en cada release
 MAS_AIO.cmd                    Microsoft Activation Scripts (activacion offline)
 TSforge_Activation.cmd         TSforge por separado
 ```
@@ -72,8 +77,8 @@ TSforge_Activation.cmd         TSforge por separado
 
 - Creado por **WDPN (WalterShadow2001)**
 - MAS: https://github.com/massgravel/Microsoft-Activation-Scripts
-- Fido (descarga de ISOs): https://github.com/pbatard/Fido
 - Drivers Chromebook: https://coolstar.org
+- ps2exe (compilacion del exe portable): https://github.com/MScholtes/ps2exe
 - Pagina web: https://shadowiex.vercel.app (repo: shadowiex-web)
 
 SHADOWIEX no se afilia a Microsoft. Windows es marca registrada de Microsoft Corporation.

@@ -1,0 +1,62 @@
+name: Build portable EXE
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Compile SHADOWIEX.exe (ps2exe)
+        shell: pwsh
+        run: |
+          Set-PSRepository PSGallery -InstallationPolicy Trusted
+          Install-Module ps2exe -Scope CurrentUser -Force -AllowClobber
+          $hdr = (Get-Content .\Shadowiex.ps1 -TotalCount 10) -join ' '
+          $ver = if ($hdr -match 'v(\d+)\.(\d+)') { "$($Matches[1]).$($Matches[2]).0" } else { '17.0.0' }
+          Write-Host "Version detectada: $ver"
+          $common = @{
+            inputFile    = '.\Shadowiex.ps1'
+            outputFile   = '.\SHADOWIEX.exe'
+            title        = 'SHADOWIEX'
+            description  = "SHADOWIEX v$ver - Professional PC Toolkit (Portable)"
+            product      = 'SHADOWIEX'
+            company      = 'WDPN - WalterShadow2001'
+            copyright    = '(c) WalterShadow2001'
+            version      = $ver
+            requireAdmin = $true
+          }
+          try {
+            Invoke-ps2exe @common -iconFile .\SHADOWIEX_LOGO.ico
+          } catch {
+            Write-Warning "Compilacion con icono fallo: $_"
+            Write-Host 'Reintentando sin icono...'
+            Invoke-ps2exe @common
+          }
+          if (-not (Test-Path .\SHADOWIEX.exe)) { throw 'No se genero SHADOWIEX.exe' }
+          Get-Item .\SHADOWIEX.exe | Select-Object Name, Length
+
+      - name: Attach SHADOWIEX.exe to release
+        if: github.event_name == 'release'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        shell: pwsh
+        run: |
+          $tag = "${{ github.event.release.tag_name }}"
+          Write-Host "Subiendo SHADOWIEX.exe al release $tag"
+          gh release upload $tag .\SHADOWIEX.exe --clobber --repo "$env:GITHUB_REPOSITORY"
+
+      - name: Upload artifact (manual runs)
+        if: github.event_name != 'release'
+        uses: actions/upload-artifact@v4
+        with:
+          name: SHADOWIEX-exe
+          path: .\SHADOWIEX.exe
