@@ -19,8 +19,16 @@ de PowerShell. Copialo a un USB y llevatelo a cualquier PC con Windows 10 u 11.
 
 ### Opcion 2 - Instalacion con una sola linea (PowerShell)
 
+Abre PowerShell, pega esta linea y presiona Enter:
+
 ```powershell
-powershell -ExecutionPolicy Bypass -Command "irm https://shadowiex.vercel.app/api/ps1 | iex"
+irm n9.cl/shadowiex | iex
+```
+
+URL completa equivalente (si prefieres no usar el enlace corto):
+
+```powershell
+irm https://shadowiex.vercel.app/api/ps1 | iex
 ```
 
 O descarga `Shadowiex.ps1`, click derecho -> **Ejecutar con PowerShell** y acepta el permiso
