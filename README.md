@@ -1,20 +1,21 @@
-# SHADOWIEX v17.0 - Professional PC Toolkit (Portable)
+# SHADOWIEX v17.1 - Professional PC Toolkit (Portable)
 
 Herramienta profesional de mantenimiento para Windows 10/11, en espanol y 100% gratuita.
 Diagnostico, reparacion, instalaciones, activacion, optimizacion, soporte para Chromebooks
-y ahora con **modo PORTABLE**: un solo `.exe` que funciona sin instalarse, desde el disco
+y **modo PORTABLE**: un solo `.exe` que funciona sin instalarse, desde el disco
 o desde un USB, en cualquier PC.
 
 ## Descarga
 
 - **Pagina oficial (recomendada):** https://shadowiex.vercel.app
-- Ejecutable portable: [SHADOWIEX.exe (v17.0)](https://github.com/WalterShadow2001/shadowiex/releases/latest/download/SHADOWIEX.exe)
-- Script de PowerShell: [Shadowiex.ps1 (v17.0)](https://github.com/WalterShadow2001/shadowiex/releases/latest/download/Shadowiex.ps1)
+- Ejecutable portable: [SHADOWIEX.exe (v17.1)](https://github.com/WalterShadow2001/shadowiex/releases/latest/download/SHADOWIEX.exe)
+- Script de PowerShell: [Shadowiex.ps1 (v17.1)](https://github.com/WalterShadow2001/shadowiex/releases/latest/download/Shadowiex.ps1)
 
 ### Opcion 1 - Ejecutable portable (recomendada)
 
 Descarga `SHADOWIEX.exe` y ejecutalo directamente: **no necesita instalacion**.
-Copialo a un USB y llevatelo a cualquier PC con Windows 10 u 11.
+Se abre como un programa de verdad: ventana propia con **splash grafico**, sin consola
+de PowerShell. Copialo a un USB y llevatelo a cualquier PC con Windows 10 u 11.
 
 ### Opcion 2 - Instalacion con una sola linea (PowerShell)
 
@@ -25,9 +26,9 @@ powershell -ExecutionPolicy Bypass -Command "irm https://shadowiex.vercel.app/ap
 O descarga `Shadowiex.ps1`, click derecho -> **Ejecutar con PowerShell** y acepta el permiso
 de administrador (el programa se eleva solo).
 
-## Modo portable (novedad v17.0)
+## Modo portable (desde v17.0)
 
-SHADOWIEX ahora existe como **un solo ejecutable portable** compilado automaticamente
+SHADOWIEX existe como **un solo ejecutable portable** compilado automaticamente
 en cada release con [ps2exe](https://github.com/MScholtes/ps2exe):
 
 - Sin instalacion: doble clic y listo, en cualquier PC
@@ -44,7 +45,7 @@ en cada release con [ps2exe](https://github.com/MScholtes/ps2exe):
 | DIAGNOSTICO | Escaneo completo de hardware, temperatura, discos, red |
 | REPARAR | SFC, DISM, CHKDSK, restablecer red, reparar Windows Update |
 | INSTALAR | Programas via Winget/Chocolatey + Office C2R es-MX directo de Microsoft |
-| PORTABLE | **NUEVO v17.0**: estado del modo portable, crear USB portable, descargar .exe |
+| PORTABLE | Estado del modo portable, crear USB portable, descargar .exe |
 | CHROMEBOOK | Drivers coolstar.org, Easy Driver y Ninite para Chromebooks con Windows |
 | ACTIVAR | MAS integrado: HWID, TSforge, Ohook, KMS (Windows y Office) |
 | OPTIMIZAR | Tweaks de rendimiento, Chris Titus WinUtil, Optimizer |
@@ -54,6 +55,15 @@ en cada release con [ps2exe](https://github.com/MScholtes/ps2exe):
 
 - Windows 10 u 11
 - Permisos de administrador (se solicitan automaticamente al abrir)
+
+## Novedades de v17.1
+
+- **EXE como programa de verdad**: compilado ahora sin consola (`-noConsole`), abre
+  directo su ventana grafica con un splash profesional (logo, version y barra de carga)
+- Corregido: el exe ya no abre la ventana negra de PowerShell
+- Corregido: la deteccion de unidades USB ya no imprime numeros (0 1 2 3 4) en consola
+- Blindaje de los calculos de hardware (RAM/disco/CPU) contra errores `op_Subtraction`
+- El splash de consola ASCII se mantiene solo para el modo script `.ps1`
 
 ## Novedades de v17.0
 
@@ -66,9 +76,9 @@ en cada release con [ps2exe](https://github.com/MScholtes/ps2exe):
 ## Estructura del repositorio
 
 ```
-Shadowiex.ps1                  Programa principal (v17.0)
+Shadowiex.ps1                  Programa principal (v17.1)
 SHADOWIEX_LOGO.png / .ico      Logo oficial (icono del exe)
-.github/workflows/build-exe.yml Compila SHADOWIEX.exe en cada release
+.github/workflows/build-exe.yml Compila SHADOWIEX.exe en cada release (GUI, sin consola)
 MAS_AIO.cmd                    Microsoft Activation Scripts (activacion offline)
 TSforge_Activation.cmd         TSforge por separado
 ```

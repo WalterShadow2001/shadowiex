@@ -15,13 +15,13 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Compile SHADOWIEX.exe (ps2exe)
+      - name: Compile SHADOWIEX.exe (ps2exe, GUI sin consola)
         shell: pwsh
         run: |
           Set-PSRepository PSGallery -InstallationPolicy Trusted
           Install-Module ps2exe -Scope CurrentUser -Force -AllowClobber
           $hdr = (Get-Content .\Shadowiex.ps1 -TotalCount 10) -join ' '
-          $ver = if ($hdr -match 'v(\d+)\.(\d+)') { "$($Matches[1]).$($Matches[2]).0" } else { '17.0.0' }
+          $ver = if ($hdr -match 'v(\d+)\.(\d+)') { "$($Matches[1]).$($Matches[2]).0" } else { '17.1.0' }
           Write-Host "Version detectada: $ver"
           $common = @{
             inputFile    = '.\Shadowiex.ps1'
@@ -33,6 +33,7 @@ jobs:
             copyright    = '(c) WalterShadow2001'
             version      = $ver
             requireAdmin = $true
+            noConsole    = $true
           }
           try {
             Invoke-ps2exe @common -iconFile .\SHADOWIEX_LOGO.ico
