@@ -1,6 +1,6 @@
 <#
 .SYNOPSIS
-    SHADOWIEX v17.4 - Professional PC Toolkit
+    SHADOWIEX v17.5 - Professional PC Toolkit
 .DESCRIPTION
     Herramienta profesional de diagnostico, reparacion, instalacion y activacion.
     Integracion completa con MAS (iex online + offline).
@@ -85,7 +85,7 @@ foreach ($line in $SplashLines) {
 }
 Write-Host ""
 Write-Host "  +===================================================+" -ForegroundColor DarkCyan
-Write-Host "  |            S H A D O W I E X   v17.4              |" -ForegroundColor Cyan
+Write-Host "  |            S H A D O W I E X   v17.5              |" -ForegroundColor Cyan
 Write-Host "  |    Professional PC Toolkit  +  MODO PORTABLE      |" -ForegroundColor Gray
 Write-Host "  +===================================================+" -ForegroundColor DarkCyan
 Write-Host ""
@@ -96,7 +96,7 @@ $LoadSteps = @(
     @{Text = "  [3/7] Detectando hardware del sistema...";              Color = "Cyan"},
     @{Text = "  [4/7] Cargando enlaces de descarga...";                 Color = "Cyan"},
     @{Text = "  [5/7] Activando modo PORTABLE...";                     Color = "Cyan"},
-    @{Text = "  [6/7] Buscando MAS_AIO.cmd...";                         Color = "Cyan"},
+    @{Text = "  [6/7] Auto-actualizando MAS_AIO.cmd...";                Color = "Cyan"},
     @{Text = "  [7/7] Iniciando interfaz grafica...";                   Color = "Cyan"}
 )
 
@@ -249,9 +249,18 @@ function Write-Log {
 }
 
 # ============================================================================
-#  MAS - BUSQUEDA Y DESPLIEGUE
+#  MAS - BUSQUEDA, AUTO-ACTUALIZACION Y DESPLIEGUE (massgrave)
 # ============================================================================
-$Global:MAS_File = $null
+$Global:MAS_File         = $null
+$Global:MAS_Downloading  = $false
+$Global:MAS_Version      = ""
+$Global:MAS_Dest         = Join-Path $Global:DataDir "MAS_AIO.cmd"
+
+# URL oficial: master = ultima version publicada de MAS_AIO.cmd (hoy v3.14).
+# OJO: el repo cambio de estructura; la URL vieja
+# (Separate-Files-Version/Activators/MAS_AIO.cmd) YA NO EXISTE (404) y era la
+# causa de que fallara la activacion. Ruta correcta desde 2025:
+$Global:MAS_Url = "https://raw.githubusercontent.com/massgravel/Microsoft-Activation-Scripts/master/MAS/All-In-One-Version-KL/MAS_AIO.cmd"
 
 function Find-MAS {
     if ($Global:MAS_File -and (Test-Path $Global:MAS_File) -and (Get-Item $Global:MAS_File).Length -gt 1KB) { return $Global:MAS_File }
@@ -260,7 +269,7 @@ function Find-MAS {
         $sd = $Global:ScriptDir
         if ($sd) {
             $searchPaths += Join-Path $sd "MAS_AIO.cmd"
-            $searchPaths += Join-Path $sd "Microsoft-Activation-Scripts-master\MAS\Separate-Files-Version\Activators\MAS_AIO.cmd"
+            $searchPaths += Join-Path $sd "Microsoft-Activation-Scripts-master\MAS\All-In-One-Version-KL\MAS_AIO.cmd"
         }
     } catch {}
     $searchPaths += ".\MAS_AIO.cmd"
@@ -273,67 +282,180 @@ function Find-MAS {
     return $null
 }
 
-function Deploy-MAS {
-    $masPath = Find-MAS
-    if ($masPath) { Update-Status "MAS encontrado: $(Split-Path $masPath -Leaf)" "success"; return $masPath }
-    $R = [System.Windows.Forms.MessageBox]::Show(
-        "No se encontro MAS_AIO.cmd`n`nDeseas descargarlo desde GitHub?`n(Requiere conexion a internet)",
-        "SHADOWIEX", [System.Windows.Forms.MessageBoxButtons]::YesNo, [System.Windows.Forms.MessageBoxIcon]::Question
-    )
-    if ($R -eq [System.Windows.Forms.MessageBoxButtons]::Yes) {
-        Update-Status "Descargando MAS..."
-        try {
-            $url = "https://raw.githubusercontent.com/massgravel/Microsoft-Activation-Scripts/master/MAS/Separate-Files-Version/Activators/MAS_AIO.cmd"
-            $dest = if ($Global:PortableMode) { Join-Path $Global:DataDir "MAS_AIO.cmd" } else { Join-Path $env:TEMP "SHADOWIEX_MAS.cmd" }
-            # Borrar archivo viejo si existe (evita usar archivo corrupto cacheado)
-            if (Test-Path $dest) { Remove-Item -Force $dest }
-            [Net.ServicePointManager]::SecurityProtocol = 3072
-            (New-Object System.Net.WebClient).DownloadFile($url, $dest)
-            # Verificar que el archivo se descargo correctamente (>1KB)
-            if ((Test-Path $dest) -and (Get-Item $dest).Length -gt 1KB) {
-                $Global:MAS_File = $dest
-                Update-Status "MAS descargado ($( [math]::Round((Get-Item $dest).Length/1KB, 1) ) KB)" "success"
-                Write-Log "MAS descargado a $dest"
-                return $dest
+# Validar que un archivo sea un MAS_AIO.cmd autentico (no un HTML de error 404)
+function Test-MASFile {
+    param([string]$Path)
+    try {
+        if ($Path -and (Test-Path $Path -PathType Leaf) -and (Get-Item $Path).Length -gt 300KB) {
+            $head = @(Get-Content -Path $Path -TotalCount 15 -EA 0) -join "`n"
+            if ($head -match 'set\s+masver\s*=') { return $true }
+        }
+    } catch {}
+    return $false
+}
+
+# Leer la version del propio archivo (ej. 3.14)
+function Get-MASVersion {
+    param([string]$Path)
+    try {
+        foreach ($ln in @(Get-Content -Path $Path -TotalCount 15 -EA 0)) {
+            if ($ln -match 'set\s+masver\s*=\s*([\d\.]+)') { return $Matches[1] }
+        }
+    } catch {}
+    return "?"
+}
+
+# AUTO-ACTUALIZACION: al abrir SHADOWIEX se descarga SOLA la ultima version de
+# MAS_AIO.cmd en segundo plano, con % de progreso en la barra de estado.
+function Start-MASAutoUpdate {
+    try {
+        if ($Global:MAS_Downloading) { return }
+        $Global:MAS_Downloading = $true
+        Write-Log "Auto-actualizacion de MAS: descargando ultima version"
+        $tmp = "$Global:MAS_Dest.new"
+        if (Test-Path $tmp) { Remove-Item -Force $tmp -EA 0 }
+        if ($Global:BusyBar) { $Global:BusyBar.Visible = $true }
+        $Global:MAS_WC = New-Object System.Net.WebClient
+        $Global:MAS_WC.add_DownloadProgressChanged({
+            param($s, $e)
+            try {
+                if ($Global:StatusLabel) {
+                    $Global:StatusLabel.Text = "  Auto-actualizando MAS_AIO.cmd (ultima version) ... $($e.ProgressPercentage)%"
+                    $Global:StatusLabel.ForeColor = $Global:Theme.Warning
+                }
+                [System.Windows.Forms.Application]::DoEvents()
+            } catch {}
+        })
+        $Global:MAS_WC.add_DownloadFileCompleted({
+            param($s, $e)
+            $ok = $false
+            try {
+                $tmp = "$Global:MAS_Dest.new"
+                if (-not $e.Error) {
+                    if (Test-MASFile $tmp) {
+                        if (Test-Path $Global:MAS_Dest) { Remove-Item -Force $Global:MAS_Dest -EA 0 }
+                        Move-Item -Force $tmp $Global:MAS_Dest
+                        $Global:MAS_File = $Global:MAS_Dest
+                        $ok = $true
+                    }
+                } else { Write-Log "MAS auto-update error de red: $($e.Error.Message)" }
+            } catch { Write-Log "MAS auto-update fallo: $_" }
+            try { if (Test-Path "$Global:MAS_Dest.new") { Remove-Item -Force "$Global:MAS_Dest.new" -EA 0 } } catch {}
+            $Global:MAS_Downloading = $false
+            if ($Global:BusyBar -and $Global:BusyCount -eq 0) { $Global:BusyBar.Visible = $false }
+            if ($ok) {
+                $v = Get-MASVersion $Global:MAS_Dest
+                $Global:MAS_Version = $v
+                if ($Global:MASStatusBar) {
+                    $Global:MASStatusBar.Text = "  MAS: v$v OK"
+                    $Global:MASStatusBar.ForeColor = $Global:Theme.Success
+                }
+                if ($Global:MasInfoLbl) { $Global:MasInfoLbl.Text = "MAS actualizado automaticamente a v$v - SHADOWIEX siempre lo mantiene al dia" }
+                Update-Status "MAS actualizado a v$v (auto-actualizacion)" "success"
+                Show-Toast "MAS_AIO.cmd actualizado automaticamente a la version v$v" "success"
+                Write-Log "MAS auto-actualizado a v$v en $Global:MAS_Dest"
             } else {
-                Update-Status "Error: descarga incompleta o fallida" "error"
-                Write-Log "Error: MAS descarga incompleta"
-                if (Test-Path $dest) { Remove-Item -Force $dest }
-                return $null
+                $local = Find-MAS
+                if ($local) {
+                    $Global:MAS_File = $local
+                    $v = Get-MASVersion $local
+                    if ($Global:MASStatusBar) { $Global:MASStatusBar.Text = "  MAS: v$v local"; $Global:MASStatusBar.ForeColor = $Global:Theme.Warning }
+                    Update-Status "Sin internet para auto-actualizar MAS - usando copia local v$v" "warning"
+                } else {
+                    if ($Global:MASStatusBar) { $Global:MASStatusBar.Text = "  MAS: se descargara al activar"; $Global:MASStatusBar.ForeColor = $Global:Theme.Warning }
+                    Update-Status "MAS: sin conexion (se descargara al pulsar un activador)" "warning"
+                }
             }
-        } catch { Update-Status "Error descargando MAS: $_" "error"; return $null }
+        })
+        [Net.ServicePointManager]::SecurityProtocol = 3072
+        $Global:MAS_WC.DownloadFileAsync((New-Object System.Uri($Global:MAS_Url)), "$Global:MAS_Dest.new")
+    } catch {
+        $Global:MAS_Downloading = $false
+        if ($Global:BusyBar -and $Global:BusyCount -eq 0) { $Global:BusyBar.Visible = $false }
+        Write-Log "Start-MASAutoUpdate fallo: $_"
     }
+}
+
+# Asegurar MAS: usa la copia auto-actualizada, espera la descarga en curso,
+# reintenta la descarga y como ultimo recurso cae a copia local o al modo ONLINE.
+function Ensure-MAS {
+    if ($Global:MAS_Downloading) {
+        Update-Status "Esperando descarga de la ultima version de MAS..." "warning"
+        $wait = 0
+        while ($Global:MAS_Downloading -and $wait -lt 600) {
+            [System.Windows.Forms.Application]::DoEvents()
+            Start-Sleep -Milliseconds 100
+            $wait++
+        }
+    }
+    if ($Global:MAS_File -and (Test-Path $Global:MAS_File)) { return $Global:MAS_File }
+    try {
+        [Net.ServicePointManager]::SecurityProtocol = 3072
+        $tmp = "$Global:MAS_Dest.new"
+        if (Test-Path $tmp) { Remove-Item -Force $tmp -EA 0 }
+        Update-Status "Descargando ultima version de MAS_AIO.cmd..."
+        $wc = New-Object System.Net.WebClient
+        $wc.DownloadFile($Global:MAS_Url, $tmp)
+        if (Test-MASFile $tmp) {
+            if (Test-Path $Global:MAS_Dest) { Remove-Item -Force $Global:MAS_Dest -EA 0 }
+            Move-Item -Force $tmp $Global:MAS_Dest
+            $Global:MAS_File = $Global:MAS_Dest
+            $v = Get-MASVersion $Global:MAS_Dest
+            Update-Status "MAS v$v descargado" "success"
+            Write-Log "MAS v$v descargado a $Global:MAS_Dest"
+            return $Global:MAS_Dest
+        }
+        try { Remove-Item -Force $tmp -EA 0 } catch {}
+    } catch { Write-Log "Ensure-MAS: descarga fallo: $_" }
+    $local = Find-MAS
+    if ($local) {
+        $v = Get-MASVersion $local
+        Update-Status "Usando copia local de MAS (v$v)" "warning"
+        return $local
+    }
+    $r = [System.Windows.Forms.MessageBox]::Show(
+        "No se pudo descargar MAS_AIO.cmd y no hay copia local.`n`nDeseas abrir MAS ONLINE ahora?`n(requiere internet, no descarga archivo)`n`nSi no tienes internet, cierra este aviso y coloca MAS_AIO.cmd`njunto a SHADOWIEX o en tu carpeta de Descargas.",
+        "SHADOWIEX - MAS", [System.Windows.Forms.MessageBoxButtons]::YesNo, [System.Windows.Forms.MessageBoxIcon]::Question
+    )
+    if ($r -eq [System.Windows.Forms.MessageBoxButtons]::Yes) { Invoke-MAS_iex; return $null }
+    Update-Status "MAS no disponible" "error"
     return $null
 }
 
-function Invoke-MASInteractive { $f = Deploy-MAS; if ($f) { Start-Process "cmd.exe" -ArgumentList "/c `"$f`"" -Verb RunAs } }
-function Invoke-MAS_HWID      { $f = Deploy-MAS; if ($f) {
+# Lanzar MAS_AIO.cmd en ventana elevada. OJO: desde la v3 de MAS los switches
+# CAMBIARON: TSforge ahora es /Z- y KMS ahora es /K- (los viejos /TSforge y
+# /KMS ya no hacen NADA en la v3). Se mapean solos si la copia local es v2.x.
+function Invoke-MASRunner {
+    param([string]$MasFile, [string]$Switch)
+    $v = Get-MASVersion $MasFile
+    $sw = $Switch
+    if ($v -match '^2\.') {
+        if ($Switch -eq "/Z-") { $sw = "/TSforge" }
+        if ($Switch -eq "/K-") { $sw = "/KMS" }
+    }
+    $swArg = if ($sw) { " $sw" } else { "" }
     $tmpScript = Join-Path $env:TEMP "SHADOWIEX_RunMAS.cmd"
-    "@echo off & chcp 65001 >nul & call `"$f`" /HWID & pause" | Out-File $tmpScript -Encoding ASCII -Force
+    "@echo off & chcp 65001 >nul & title SHADOWIEX - MAS $sw & call `"$MasFile`"$swArg & echo. & echo ============ FIN DEL PROCESO ============ & pause" | Out-File $tmpScript -Encoding ASCII -Force
     Start-Process "cmd.exe" -ArgumentList "/c `"$tmpScript`"" -Verb RunAs
-}}
-function Invoke-MAS_TSforge   { $f = Deploy-MAS; if ($f) {
-    $tmpScript = Join-Path $env:TEMP "SHADOWIEX_RunMAS.cmd"
-    "@echo off & chcp 65001 >nul & call `"$f`" /TSforge & pause" | Out-File $tmpScript -Encoding ASCII -Force
-    Start-Process "cmd.exe" -ArgumentList "/c `"$tmpScript`"" -Verb RunAs
-}}
-function Invoke-MAS_Ohook     { $f = Deploy-MAS; if ($f) {
-    $tmpScript = Join-Path $env:TEMP "SHADOWIEX_RunMAS.cmd"
-    "@echo off & chcp 65001 >nul & call `"$f`" /Ohook & pause" | Out-File $tmpScript -Encoding ASCII -Force
-    Start-Process "cmd.exe" -ArgumentList "/c `"$tmpScript`"" -Verb RunAs
-}}
-function Invoke-MAS_KMS       { $f = Deploy-MAS; if ($f) {
-    $tmpScript = Join-Path $env:TEMP "SHADOWIEX_RunMAS.cmd"
-    "@echo off & chcp 65001 >nul & call `"$f`" /KMS & pause" | Out-File $tmpScript -Encoding ASCII -Force
-    Start-Process "cmd.exe" -ArgumentList "/c `"$tmpScript`"" -Verb RunAs
-}}
+    $lbl = if ($sw) { "MAS $sw (v$v) lanzado - sigue la ventana" } else { "MAS INTERACTIVO (v$v) lanzado" }
+    Update-Status $lbl "success"
+    Write-Log "MAS lanzado: switch='$sw' archivo v$v"
+}
+
+function Invoke-MASInteractive { $f = Ensure-MAS; if ($f) { Invoke-MASRunner $f "" } else { Update-Status "MAS no disponible" "error" } }
+function Invoke-MAS_HWID    { $f = Ensure-MAS; if ($f) { Invoke-MASRunner $f "/HWID" } }
+function Invoke-MAS_TSforge { $f = Ensure-MAS; if ($f) { Invoke-MASRunner $f "/Z-" } }
+function Invoke-MAS_Ohook   { $f = Ensure-MAS; if ($f) { Invoke-MASRunner $f "/Ohook" } }
+function Invoke-MAS_KMS     { $f = Ensure-MAS; if ($f) { Invoke-MASRunner $f "/K-" } }
 
 function Invoke-MAS_iex {
-    Update-Status "Ejecutando MAS via iex (online)..."
+    Update-Status "Abriendo MAS ONLINE (iex) en ventana elevada..."
     try {
-        Start-Process powershell.exe -ArgumentList '-NoProfile -ExecutionPolicy Bypass -Command "irm https://get.activated.win | iex"' -Verb RunAs
-        Update-Status "MAS iex lanzado" "success"
-    } catch { Update-Status "Error lanzando MAS iex" "error" }
+        $cmd = 'try { irm https://get.activated.win | iex } catch { irm https://massgrave.dev/get | iex }'
+        Start-Process powershell.exe -ArgumentList "-NoProfile -ExecutionPolicy Bypass -Command `"$cmd`"" -Verb RunAs
+        Update-Status "MAS ONLINE lanzado" "success"
+        Write-Log "MAS ONLINE (iex) lanzado"
+    } catch { Update-Status "Error lanzando MAS ONLINE: $_" "error" }
 }
 
 # ============================================================================
@@ -387,7 +509,10 @@ function New-Btn {
     $Btn.FlatAppearance.MouseOverBackColor = [System.Windows.Forms.ControlPaint]::Light($c, 0.12)
     $Btn.FlatAppearance.MouseDownBackColor = [System.Windows.Forms.ControlPaint]::Dark($c, 0.05)
     if ($Tooltip -ne "") { $Global:ToolTip.SetToolTip($Btn, $Tooltip) }
-    if ($Action) { $Btn.Add_Click($Action) }
+    if ($Action) {
+        $Btn.Tag = $Action
+        $Btn.Add_Click({ Invoke-Action -Name $this.Text -Btn $this -Act $this.Tag }.GetNewClosure())
+    }
     Set-RoundedRegion -Control $Btn -Radius 6
     return $Btn
 }
@@ -484,6 +609,8 @@ function Add-InfoRow {
 
 function Update-Status {
     param([string]$Text, [string]$Type = "info")
+    $Global:LastStatus = $Text
+    $Global:LastStatusType = $Type
     $Color = switch ($Type) {
         "success" { $Global:Theme.Success }
         "error"   { $Global:Theme.Danger }
@@ -496,6 +623,133 @@ function Update-Status {
     }
     [System.Windows.Forms.Application]::DoEvents()
 }
+
+# ============================================================================
+#  INDICADOR DE PROGRESO: EN PROCESO / COMPLETADO EN TODAS LAS ACCIONES
+# ============================================================================
+$Global:BusyCount      = 0
+$Global:BusyBar        = $null
+$Global:LastStatus     = ""
+$Global:LastStatusType = ""
+
+# Marcar inicio de una accion: barra marquee animada en la barra de estado +
+# cursor de espera + estado "EN PROCESO - ..." en la barra inferior.
+function Show-Busy {
+    param([string]$Text = "")
+    $Global:BusyCount++
+    try {
+        if ($Global:BusyBar) { $Global:BusyBar.Visible = $true }
+        if ($Global:Form) { $Global:Form.Cursor = [System.Windows.Forms.Cursors]::WaitCursor }
+    } catch {}
+    if ($Text) { Update-Status "EN PROCESO - $Text..." "warning" }
+    try { [System.Windows.Forms.Application]::DoEvents() } catch {}
+}
+
+# Quitar el indicador de ocupado (cursor y barra marquee).
+function Hide-Busy {
+    $Global:BusyCount = [Math]::Max(0, $Global:BusyCount - 1)
+    if ($Global:BusyCount -eq 0) {
+        try {
+            if ($Global:BusyBar) { $Global:BusyBar.Visible = $false }
+            if ($Global:Form) { $Global:Form.Cursor = [System.Windows.Forms.Cursors]::Default }
+        } catch {}
+    }
+}
+
+# Aviso flotante (toast) al terminar cada accion: COMPLETADO / ERROR / AVISO.
+function Show-Toast {
+    param([string]$Text, [string]$Type = "success")
+    try {
+        if (-not $Global:Form -or -not $Global:Form.Visible) { return }
+        $acc = switch ($Type) {
+            "success" { $Global:Theme.Success }
+            "error"   { $Global:Theme.Danger }
+            "warning" { $Global:Theme.Warning }
+            default   { $Global:Theme.Primary }
+        }
+        $head = switch ($Type) { "success" {"COMPLETADO"} "error" {"ERROR"} default {"AVISO"} }
+        $T = New-Object System.Windows.Forms.Form
+        $T.FormBorderStyle = [System.Windows.Forms.FormBorderStyle]::None
+        $T.ShowInTaskbar = $false
+        $T.TopMost = $true
+        $T.StartPosition = [System.Windows.Forms.FormStartPosition]::Manual
+        $T.Size = New-Object System.Drawing.Size(400, 60)
+        $WA = [System.Windows.Forms.Screen]::PrimaryScreen.WorkingArea
+        $T.Location = New-Object System.Drawing.Point(($WA.Width - $T.Width - 16), ($WA.Height - $T.Height - 16))
+        $T.BackColor = $Global:Theme.Surface
+        $Bar = New-Object System.Windows.Forms.Panel
+        $Bar.Location = New-Object System.Drawing.Point(0, 0)
+        $Bar.Size = New-Object System.Drawing.Size(6, 60)
+        $Bar.BackColor = $acc
+        $T.Controls.Add($Bar)
+        $THead = New-Object System.Windows.Forms.Label
+        $THead.Text = $head
+        $THead.Location = New-Object System.Drawing.Point(18, 8)
+        $THead.Size = New-Object System.Drawing.Size(360, 18)
+        $THead.Font = $Global:Fonts.Header
+        $THead.ForeColor = $acc
+        $T.Controls.Add($THead)
+        $TTxt = New-Object System.Windows.Forms.Label
+        $TTxt.Text = $Text
+        $TTxt.Location = New-Object System.Drawing.Point(18, 28)
+        $TTxt.Size = New-Object System.Drawing.Size(370, 26)
+        $TTxt.Font = $Global:Fonts.Small
+        $TTxt.ForeColor = $Global:Theme.TextMain
+        $T.Controls.Add($TTxt)
+        $T.Add_Paint({
+            param($s, $e)
+            try {
+                $pen = New-Object System.Drawing.Pen($Global:Theme.Border, 1)
+                $e.Graphics.DrawRectangle($pen, 0, 0, $s.Width - 1, $s.Height - 1)
+                $pen.Dispose()
+            } catch {}
+        })
+        $T.Add_Click({ $T.Close(); $T.Dispose() }.GetNewClosure())
+        $T.Show()
+        $Closer = New-Object System.Windows.Forms.Timer
+        $Closer.Interval = 4000
+        $Closer.Add_Tick({ $Closer.Stop(); $Closer.Dispose(); try { $T.Close(); $T.Dispose() } catch {} }.GetNewClosure())
+        $Closer.Start()
+    } catch {}
+}
+
+# Envolver CUALQUIER accion: muestra EN PROCESO mientras corre y al terminar
+# un aviso COMPLETADO / ERROR (ademas desactiva el boton mientras trabaja).
+function Invoke-Action {
+    param([string]$Name, [scriptblock]$Act, $Btn = $null)
+    if (-not $Act) { return }
+    try { if ($Btn) { $Btn.Enabled = $false } } catch {}
+    Show-Busy $Name
+    $Global:LastStatus = ""; $Global:LastStatusType = ""
+    $ok = $true; $err = $null
+    try {
+        & $Act
+        try { [System.Windows.Forms.Application]::DoEvents() } catch {}
+    } catch {
+        $ok = $false
+        try { $err = "$($_.Exception.Message)" } catch { $err = "desconocido" }
+        Write-Log "ERROR en '$Name': $err"
+    }
+    try { if ($Btn) { $Btn.Enabled = $true } } catch {}
+    Hide-Busy
+    if (-not $ok) {
+        Update-Status "ERROR - $Name ($err)" "error"
+        Show-Toast "$Name : $err" "error"
+    } elseif ($Global:LastStatusType -eq "error") {
+        Update-Status "ERROR - $Global:LastStatus" "error"
+        Show-Toast $Global:LastStatus "error"
+    } elseif ($Global:LastStatusType -eq "success") {
+        Update-Status "COMPLETADO - $Global:LastStatus" "success"
+        Show-Toast $Global:LastStatus "success"
+    } elseif ($Global:LastStatusType -eq "warning") {
+        Update-Status $Global:LastStatus "warning"
+        Show-Toast $Global:LastStatus "warning"
+    } else {
+        Update-Status "COMPLETADO - $Name" "success"
+        Show-Toast $Name "success"
+    }
+}
+
 
 function Test-Winget { try { $null = winget --version 2>$null; return $true } catch { return $false } }
 function Test-Choco  { try { $null = choco --version 2>$null; return $true } catch { return $false } }
@@ -622,7 +876,7 @@ if ($Global:ShadowIsExe) {
     $Global:SplashForm.Controls.Add($SpTitle)
 
     $SpVer = New-Object System.Windows.Forms.Label
-    $SpVer.Text = "v17.4 PRO   +   MODO PORTABLE"
+    $SpVer.Text = "v17.5 PRO   +   MODO PORTABLE"
     $SpVer.Location = New-Object System.Drawing.Point(10, 208)
     $SpVer.Size = New-Object System.Drawing.Size(460, 18)
     $SpVer.Font = $Global:Fonts.Button
@@ -670,7 +924,7 @@ if ($Global:ShadowIsExe) {
 
     $Global:SplashForm.Show()
     [System.Windows.Forms.Application]::DoEvents()
-    $SpSteps = @("Verificando privilegios de administrador...", "Cargando ensamblados de interfaz...", "Detectando hardware del sistema...", "Cargando enlaces de descarga...", "Activando modo PORTABLE...", "Buscando MAS_AIO.cmd...", "Preparando interfaz grafica...")
+    $SpSteps = @("Verificando privilegios de administrador...", "Cargando ensamblados de interfaz...", "Detectando hardware del sistema...", "Cargando enlaces de descarga...", "Activando modo PORTABLE...", "Auto-actualizando MAS_AIO.cmd...", "Preparando interfaz grafica...")
     for ($si = 0; $si -lt $SpSteps.Count; $si++) {
         $SpStepLbl.Text = $SpSteps[$si]
         $SpFillW = [math]::Floor(($si + 1) / $SpSteps.Count * 360)
@@ -687,7 +941,7 @@ if ($Global:ShadowIsExe) {
 #  FORMULARIO PRINCIPAL
 # ============================================================================
 $Global:Form = New-Object System.Windows.Forms.Form
-$Global:Form.Text = "SHADOWIEX v17.4"
+$Global:Form.Text = "SHADOWIEX v17.5"
 $Global:Form.Size = New-Object System.Drawing.Size(1100, 750)
 $Global:Form.StartPosition = "CenterScreen"
 $Global:Form.BackColor = $Global:Theme.BG
@@ -754,7 +1008,7 @@ $VersionChip.BackColor = $Global:Theme.Primary
 Set-RoundedRegion -Control $VersionChip -Radius 12
 $HeaderPanel.Controls.Add($VersionChip)
 $VersionChip.Controls.Add((New-Object System.Windows.Forms.Label -Property @{
-    Text = "v17.4 PRO"; Location = New-Object System.Drawing.Point(0, 4); Size = New-Object System.Drawing.Size(106, 16)
+    Text = "v17.5 PRO"; Location = New-Object System.Drawing.Point(0, 4); Size = New-Object System.Drawing.Size(106, 16)
     Font = $Global:Fonts.Small; ForeColor = [System.Drawing.Color]::White; TextAlign = [System.Drawing.ContentAlignment]::TopCenter
 }))
 
@@ -874,7 +1128,7 @@ $DiagScroll.BackColor = $Global:Theme.BG
 $TabDiag.Controls.Add($DiagScroll)
 
 $btnFullDiag = New-Btn -Text "ESCANEO COMPLETO" -X 15 -Y 10 -W 200 -H 38 -Color "Success"
-$btnFullDiag.Add_Click({
+$btnFullDiag.Add_Click({ Invoke-Action -Name "ESCANEO COMPLETO" -Btn $this -Act {
     Update-Status "Ejecutando diagnostico completo..."
 
     # Ventana modal "Procesando..."
@@ -1071,14 +1325,14 @@ $btnFullDiag.Add_Click({
 
     Update-Status "Diagnostico completado" "success"
     Write-Log "Diagnostico completo ejecutado"
-})
+} })
 $DiagScroll.Controls.Add($btnFullDiag)
 
 $btnCopyDiag = New-Btn -Text "COPIAR RESULTADO" -X 225 -Y 10 -W 160 -H 38 -Color "Secondary"
-$btnCopyDiag.Add_Click({
+$btnCopyDiag.Add_Click({ Invoke-Action -Name "COPIAR RESULTADO" -Btn $this -Act {
     [System.Windows.Forms.Clipboard]::SetText($Global:DiagOutputBox.Text)
     Update-Status "Resultado copiado al portapapeles" "success"
-})
+} })
 $DiagScroll.Controls.Add($btnCopyDiag)
 
 # Quick info cards
@@ -1227,7 +1481,7 @@ foreach ($Tool in $RepairTools) {
     $RepairScroll.Controls.Add($Card)
     $Btn = New-Btn -Text $Tool.Name -X 10 -Y 10 -W 228 -H 36 -Color $Tool.Color
     $CurrAct = $Tool.Action
-    $Btn.Add_Click({ & $CurrAct }.GetNewClosure())
+    $Btn.Add_Click({ Invoke-Action -Name $this.Text -Btn $this -Act $CurrAct }.GetNewClosure())
     $Card.Controls.Add($Btn)
     $Card.Controls.Add((New-DescLabel -Text $Tool.Desc -X 10 -Y 55 -W 228 -H 18))
     $RCol++
@@ -1269,7 +1523,7 @@ $WCard.Controls.Add((New-Object System.Windows.Forms.Label -Property @{
 if (-not $HasW) {
     $InstWBtn = New-Btn -Text "INSTALAR" -X 185 -Y 2 -W 65 -H 24 -Color "Primary"
     $InstWBtn.Font = $Global:Fonts.Small
-    $InstWBtn.Add_Click({
+    $InstWBtn.Add_Click({ Invoke-Action -Name "INSTALAR WINGET" -Btn $this -Act {
         Update-Status "Instalando winget..."
         try {
             $WingetScript = @'
@@ -1282,7 +1536,7 @@ Add-AppxPackage -Path $env:TEMP\Microsoft.DesktopAppInstaller.msixbundle
             Update-Status "winget instalado - reinicia SHADOWIEX" "success"
             Write-Log "winget instalado"
         } catch { Update-Status "Error instalando winget" "error" }
-    })
+    } })
     $WCard.Controls.Add($InstWBtn)
 }
 $WCard.Controls.Add((New-DescLabel -Text "Gestor de paquetes de Microsoft" -X 10 -Y 28 -W 235 -H 16))
@@ -1307,7 +1561,7 @@ if (-not $HasC) {
     $InstCBtn = New-Btn -Text $CBtnText -X 195 -Y 2 -W 75 -H 24 -Color "Primary"
     $InstCBtn.Font = $Global:Fonts.Small
     $CIsBroken = $HasCDir
-    $InstCBtn.Add_Click({
+    $InstCBtn.Add_Click({ Invoke-Action -Name "INSTALAR CHOCOLATEY" -Btn $this -Act {
         if ($CIsBroken) {
             Update-Status "Reparando Chocolatey..."
             try {
@@ -1336,7 +1590,7 @@ Invoke-Expression ((New-Object System.Net.WebClient).DownloadString('https://com
                 Write-Log "Chocolatey instalado"
             } catch { Update-Status "Error instalando Chocolatey" "error" }
         }
-    }.GetNewClosure())
+    } }.GetNewClosure())
     $CCard.Controls.Add($InstCBtn)
 }
 $CCard.Controls.Add((New-DescLabel -Text "Gestor de paquetes alternativo" -X 10 -Y 28 -W 250 -H 16))
@@ -1500,13 +1754,13 @@ $ToggleBtn.Add_Click({
 $InstallRightPanel.Controls.Add($ToggleBtn)
 
 $InstallBtn = New-Btn -Text "INSTALAR SELECCIONADOS" -X 15 -Y 84 -W 220 -H 34 -Color "Success"
-$InstallBtn.Add_Click({
+$InstallBtn.Add_Click({ Invoke-Action -Name "INSTALAR SELECCIONADOS" -Btn $this -Act {
     $Selected = $Global:AllCheckboxes | Where-Object { $_.Checked }
-    if ($Selected.Count -eq 0) { [System.Windows.Forms.MessageBox]::Show("Selecciona al menos un programa.", "SHADOWIEX"); return }
+    if ($Selected.Count -eq 0) { [System.Windows.Forms.MessageBox]::Show("Selecciona al menos un programa.", "SHADOWIEX"); Update-Status "Instalacion: ningun programa seleccionado" "warning"; return }
     $HasWinget = Test-Winget; $HasChoco = Test-Choco
     if (-not $HasWinget -and -not $HasChoco) {
         $R = [System.Windows.Forms.MessageBox]::Show("No se encontro winget ni chocolatey.`nInstalar Chocolatey?", "SHADOWIEX", 4)
-        if ($R -ne 6) { return }
+        if ($R -ne 6) { Update-Status "Instalacion cancelada" "warning"; return }
         Update-Status "Instalando Chocolatey..."
         try { Set-ExecutionPolicy Bypass -Scope Process -Force; [System.Net.ServicePointManager]::SecurityProtocol = 3072; Invoke-Expression ((New-Object System.Net.WebClient).DownloadString('https://community.chocolatey.org/install.ps1')); $HasChoco = $true; Update-Status "Chocolatey instalado" "success" } catch { Update-Status "Error instalando Chocolatey" "error"; return }
     }
@@ -1656,7 +1910,7 @@ $InstallBtn.Add_Click({
     if ($Global:Cancelled) { Update-Status "Instalacion cancelada" "warning" }
     else { Update-Status "Completado: $OK OK, $Fail fallidos" "success"; [System.Windows.Forms.MessageBox]::Show("Instalacion completada`n`nExitosos: $OK`nFallidos: $Fail", "SHADOWIEX") }
     Write-Log "Instalacion: $OK OK, $Fail fallidos"
-})
+} })
 $InstallRightPanel.Controls.Add($InstallBtn)
 
 # --- DESCARGAS DIRECTAS: OFFICE C2R (ES-MX) + OPTIMIZER ---
@@ -1731,6 +1985,7 @@ foreach ($Ver in $OfficeDownloads.Keys) {
         $DLBtn = New-Btn -Text "DESCARGAR" -X 375 -Y 2 -W 88 -H 28 -Color "Primary"
         $DLBtn.Font = $Global:Fonts.Small
         $DLBtn.Add_Click({
+            Invoke-Action -Name "DESCARGAR $($DL_Name)" -Btn $this -Act {
             $Url = "https://c2rsetup.officeapps.live.com/c2r/download.aspx?ProductreleaseID=$($DL_PID)&platform=x64&language=es-mx&version=O16GA"
             $DestPath = Join-Path $Global:DownloadPath "$($DL_PID)_x64_es-mx.exe"
             Update-Status "Descargando $($DL_Name)..."
@@ -1746,7 +2001,7 @@ foreach ($Ver in $OfficeDownloads.Keys) {
                 Update-Status "Error descargando $($DL_Name)" "error"
                 [System.Windows.Forms.MessageBox]::Show("Error al descargar:`n$($_.Exception.Message)", "SHADOWIEX - Error")
             }
-        }.GetNewClosure())
+        } }.GetNewClosure())
         $Card.Controls.Add($DLBtn)
         $DlY += 38
     }
@@ -1778,7 +2033,7 @@ $OptCard.Controls.Add((New-DescLabel -Text "Optimizador de Windows - Limpieza y 
 
 $OptBtn = New-Btn -Text "DESCARGAR" -X 375 -Y 4 -W 88 -H 30 -Color "Accent"
 $OptBtn.Font = $Global:Fonts.Small
-$OptBtn.Add_Click({
+$OptBtn.Add_Click({ Invoke-Action -Name "DESCARGAR OPTIMIZER" -Btn $this -Act {
     $OptUrl = "https://github.com/hellzerg/optimizer/releases/download/16.7/Optimizer-16.7.exe"
     $OptDest = Join-Path $Global:DownloadPath "Optimizer-16.7.exe"
     Update-Status "Descargando Optimizer v16.7..."
@@ -1794,7 +2049,7 @@ $OptBtn.Add_Click({
         Update-Status "Error descargando Optimizer" "error"
         [System.Windows.Forms.MessageBox]::Show("Error al descargar:`n$($_.Exception.Message)", "SHADOWIEX - Error")
     }
-})
+} })
 $OptCard.Controls.Add($OptBtn)
 
 
@@ -1855,7 +2110,7 @@ $CbDrvCard.Controls.Add((New-Object System.Windows.Forms.Label -Property @{
 }))
 $CbDrvCard.Controls.Add((New-DescLabel -Text "Detecta tu modelo e instala TPM, EC, touchpad y touchscreen" -X 10 -Y 32 -W 380 -H 28))
 $CbDrvBtn = New-Btn -Text "INSTALAR" -X 398 -Y 13 -W 92 -H 40 -Color "Warning"
-$CbDrvBtn.Add_Click({
+$CbDrvBtn.Add_Click({ Invoke-Action -Name "DRIVERS CHROMEBOOK" -Btn $this -Act {
     try {
         $CS = @(Get-CimInstance Win32_ComputerSystemProduct -EA 0)[0]
         $Model = if ($CS -and $CS.Name) { "$($CS.Vendor) $($CS.Name)".Trim() } else { "Desconocido" }
@@ -1937,7 +2192,7 @@ Read-Host | Out-Null
     } catch {
         Update-Status "Error drivers Chromebook: $($_.Exception.Message)" "error"
     }
-})
+} })
 $CbDrvCard.Controls.Add($CbDrvBtn)
 
 # --- Card: EASY DRIVER PRO (ZDESCARGAS) ---
@@ -1953,7 +2208,7 @@ $EdCard.Controls.Add((New-Object System.Windows.Forms.Label -Property @{
 }))
 $EdCard.Controls.Add((New-DescLabel -Text "Descarga, instala, aplica medicina y ejecuta - 1 click" -X 10 -Y 32 -W 380 -H 28))
 $EdBtn = New-Btn -Text "1-CLICK" -X 398 -Y 13 -W 92 -H 40 -Color "Accent"
-$EdBtn.Add_Click({
+$EdBtn.Add_Click({ Invoke-Action -Name "EASY DRIVER 1-CLICK" -Btn $this -Act {
     $R = [System.Windows.Forms.MessageBox]::Show("Se descargara e instalara Easy Driver Pro desde zdescargas.org.`nSe aplicara la medicina automaticamente y quedara listo para usar.`n`nContinuar?", "SHADOWIEX - Easy Driver", 4, [System.Windows.Forms.MessageBoxIcon]::Information)
     if ($R -ne 6) { return }
     Update-Status "Preparando Easy Driver Pro (1-click)..."
@@ -2073,7 +2328,7 @@ Read-Host "Presiona Enter para cerrar" | Out-Null
     $EdScript | Out-File $EdTmp -Encoding UTF8 -Force
     Start-Process powershell.exe -ArgumentList "-NoProfile","-ExecutionPolicy","Bypass","-File","`"$EdTmp`"" -Verb RunAs
     Update-Status "Easy Driver Pro iniciado (1-click)" "success"
-})
+} })
 $EdCard.Controls.Add($EdBtn)
 # --- NINITE: INSTALADOR MULTIPLE ---
 $CbScroll.Controls.Add((New-Object System.Windows.Forms.Panel -Property @{
@@ -2144,11 +2399,12 @@ $CbScroll.Controls.Add($NinNoneBtn)
 
 $NinDlBtn = New-Btn -Text "DESCARGAR E INSTALAR" -X 261 -Y $NinBtnY -W 260 -H 30 -Color "Accent"
 $NinDlBtn.Font = $Global:Fonts.Small
-$NinDlBtn.Add_Click({
+$NinDlBtn.Add_Click({ Invoke-Action -Name "NINITE DESCARGAR+INSTALAR" -Btn $this -Act {
     $Sel = @()
     foreach ($c in $Global:NiniteChecks) { if ($c.Checked) { $Sel += [string]$c.Tag } }
     if ($Sel.Count -eq 0) {
         [System.Windows.Forms.MessageBox]::Show("Marca al menos un programa de la lista Ninite.", "SHADOWIEX - Ninite")
+        Update-Status "Ninite: ningun programa marcado" "warning"
         return
     }
     $Ids = $Sel -join "-"
@@ -2173,7 +2429,7 @@ $NinDlBtn.Add_Click({
         Write-Log "Error Ninite: $($_.Exception.Message)"
         Start-Process "https://ninite.com"
     }
-})
+} })
 $CbScroll.Controls.Add($NinDlBtn)
 # --- Guia rapida (4 pasos) ---
 $CbInfo = New-Object System.Windows.Forms.Panel
@@ -2309,11 +2565,11 @@ function Update-PortState {
     if ($srcTxt.Length -gt 50) { $srcTxt = $srcTxt.Substring(0, 47) + "..." }
     $Global:PortLblSrc.Text = $srcTxt
     $Global:PortLblData.Text = $Global:DataDir
-    $verTxt = "v17.4"
+    $verTxt = "v17.5"
     if ($Global:IsExe -and $Global:AppPath -and (Test-Path $Global:AppPath)) {
         try {
             $kb = [math]::Round((Get-Item $Global:AppPath).Length / 1KB, 0)
-            $verTxt = "v17.4  -  ${kb} KB"
+            $verTxt = "v17.5  -  ${kb} KB"
         } catch {}
     }
     $Global:PortLblVer.Text = $verTxt
@@ -2472,11 +2728,12 @@ foreach ($hs in $PortHowSteps) {
 }
 
 # --- Evento: CREAR USB PORTABLE ---
-$Global:PortCopyBtn.Add_Click({
+$Global:PortCopyBtn.Add_Click({ Invoke-Action -Name "CREAR USB PORTABLE" -Btn $this -Act {
     if ($Global:PortBusy) { return }
     $sel = $Global:PortUsbCombo.SelectedItem
     if (-not $sel) {
         [System.Windows.Forms.MessageBox]::Show("Selecciona primero una unidad USB.", "SHADOWIEX - Portable", 0, 48) | Out-Null
+        Update-Status "Portable: selecciona primero una unidad USB" "warning"
         return
     }
     $drive = ($sel -split " ")[0]
@@ -2493,6 +2750,7 @@ $Global:PortCopyBtn.Add_Click({
             $r = [System.Windows.Forms.MessageBox]::Show("Ya existe SHADOWIEX.exe en $drive`n`nReemplazarlo con la version actual?", "SHADOWIEX - Portable", 4, 32)
             if ($r -ne [System.Windows.Forms.MessageBoxButtons]::Yes) {
                 Write-PortLog "Operacion cancelada por el usuario" "warn"
+                Update-Status "Operacion cancelada por el usuario" "warning"
                 return
             }
         }
@@ -2505,7 +2763,7 @@ $Global:PortCopyBtn.Add_Click({
         $leeme = @(
             "SHADOWIEX PORTABLE - USB",
             "========================",
-            "Creado con SHADOWIEX v17.4 el $(Get-Date -Format 'yyyy-MM-dd HH:mm')",
+            "Creado con SHADOWIEX v17.5 el $(Get-Date -Format 'yyyy-MM-dd HH:mm')",
             "",
             "COMO USARLO:",
             "  1. Conecta este USB a cualquier PC con Windows 10 u 11.",
@@ -2527,6 +2785,7 @@ $Global:PortCopyBtn.Add_Click({
             Write-PortLog "SHA-256 del exe: $hash" "info"
         } catch {}
         Update-Status "USB portable creado en $drive" "success"
+        Show-Toast "USB portable creado en $drive" "success"
         [System.Windows.Forms.MessageBox]::Show("USB portable listo.`n`nConecta el USB a cualquier PC y ejecuta SHADOWIEX.exe directamente. No necesita instalacion.", "SHADOWIEX - Portable", 0, 64) | Out-Null
     } catch {
         Write-PortLog "ERROR: $_" "err"
@@ -2536,10 +2795,10 @@ $Global:PortCopyBtn.Add_Click({
         $Global:PortBusy = $false
         $Global:PortCopyBtn.Enabled = $true
     }
-})
+} })
 
 # --- Evento: DESCARGAR AL ESCRITORIO ---
-$Global:PortDlBtn.Add_Click({
+$Global:PortDlBtn.Add_Click({ Invoke-Action -Name "DESCARGAR AL ESCRITORIO" -Btn $this -Act {
     if ($Global:PortBusy) { return }
     $Global:PortBusy = $true
     $Global:PortDlBtn.Enabled = $false
@@ -2558,7 +2817,7 @@ $Global:PortDlBtn.Add_Click({
         $Global:PortBusy = $false
         $Global:PortDlBtn.Enabled = $true
     }
-})
+} })
 
 # --- Inicializar el modulo portable ---
 Update-PortState
@@ -2577,13 +2836,13 @@ $TabAct.Controls.Add($ActScroll)
 $ActScroll.Controls.Add((New-SectionTitle -Text "ACTIVACION DE WINDOWS Y OFFICE" -X 15 -Y 10))
 
 $masStatus = Find-MAS
-$masText = if ($masStatus) { "MAS_AIO.cmd detectado" } else { "MAS no encontrado - se descargara al activar" }
-$masColor = if ($masStatus) { $Global:Theme.Success } else { $Global:Theme.Warning }
-$ActScroll.Controls.Add((New-DescLabel -Text $masText -X 15 -Y 38 -W 400 -H 18))
+$masText = if ($masStatus) { "MAS listo (copia local v$(Get-MASVersion $masStatus)); SHADOWIEX lo actualiza solo al iniciar" } else { "MAS se ACTUALIZA SOLO: al abrir SHADOWIEX descarga siempre la ultima version (v3.x)" }
+$Global:MasInfoLbl = New-DescLabel -Text $masText -X 15 -Y 38 -W 620 -H 18
+$ActScroll.Controls.Add($Global:MasInfoLbl)
 
 # Check activation
 $btnCheckAct = New-Btn -Text "VERIFICAR ACTIVACION" -X 15 -Y 60 -W 200 -H 38 -Color "Info"
-$btnCheckAct.Add_Click({
+$btnCheckAct.Add_Click({ Invoke-Action -Name "VERIFICAR ACTIVACION" -Btn $this -Act {
     Update-Status "Verificando activacion..."
     $output = ""
     $products = Get-CimInstance SoftwareLicensingProduct | Where-Object { $_.PartialProductKey }
@@ -2609,12 +2868,12 @@ $btnCheckAct.Add_Click({
     [void]$diagForm.ShowDialog()
     Update-Status "Verificacion completada" "success"
     Write-Log "Verificacion de activacion"
-})
+} })
 $ActScroll.Controls.Add($btnCheckAct)
 
 # MAS iex
 $btnMASiex = New-Btn -Text "MAS ONLINE (iex)" -X 225 -Y 60 -W 200 -H 38 -Color "Accent"
-$btnMASiex.Add_Click({ Invoke-MAS_iex })
+$btnMASiex.Add_Click({ Invoke-Action -Name "MAS ONLINE (IEX)" -Btn $this -Act { Invoke-MAS_iex } })
 $ActScroll.Controls.Add($btnMASiex)
 
 # Activation cards
@@ -2632,7 +2891,7 @@ foreach ($A in $ActList) {
     $ActScroll.Controls.Add($Card)
     $Btn = New-Btn -Text $A.Name -X 10 -Y 10 -W 228 -H 36 -Color $A.Color
     $CurrAct = $A.Action
-    $Btn.Add_Click({ Update-Status "Abriendo activador..."; & $CurrAct; Update-Status "Activador lanzado" "success" }.GetNewClosure())
+    $Btn.Add_Click({ Invoke-Action -Name $this.Text -Btn $this -Act $CurrAct }.GetNewClosure())
     $Card.Controls.Add($Btn)
     $Card.Controls.Add((New-DescLabel -Text $A.Desc -X 10 -Y 55 -W 228 -H 18))
     $ACol++
@@ -2726,7 +2985,7 @@ foreach ($T in $TweaksList) {
     $TweakScroll.Controls.Add($Card)
     $Btn = New-Btn -Text $T.Name -X 10 -Y 10 -W 228 -H 36 -Color $T.Color
     $CurrTweakAction = $T.Action
-    $Btn.Add_Click({ & $CurrTweakAction }.GetNewClosure())
+    $Btn.Add_Click({ Invoke-Action -Name $this.Text -Btn $this -Act $CurrTweakAction }.GetNewClosure())
     $Card.Controls.Add($Btn)
     $Card.Controls.Add((New-DescLabel -Text $T.Desc -X 10 -Y 55 -W 228 -H 18))
     $TCol++
@@ -2886,7 +3145,7 @@ foreach ($AV in $AVTools) {
     $TweakScroll.Controls.Add($Card)
     $Btn = New-Btn -Text $AV.Name -X 10 -Y 10 -W 228 -H 36 -Color $AV.Color
     $CurrAVAction = $AV.Action
-    $Btn.Add_Click({ & $CurrAVAction }.GetNewClosure())
+    $Btn.Add_Click({ Invoke-Action -Name $this.Text -Btn $this -Act $CurrAVAction }.GetNewClosure())
     $Card.Controls.Add($Btn)
     $Card.Controls.Add((New-DescLabel -Text $AV.Desc -X 10 -Y 55 -W 228 -H 18))
     $AVCol++
@@ -2903,7 +3162,7 @@ $OfficeRemoveY = $OfficeSectionY + 30
 $OC1 = New-Card -X 15 -Y $OfficeRemoveY -W 248 -H 90
 $TweakScroll.Controls.Add($OC1)
 $BtnOC1 = New-Btn -Text "OFFICE FORCE CLEAN" -X 10 -Y 10 -W 228 -H 36 -Color "Danger"
-$BtnOC1.Add_Click({
+$BtnOC1.Add_Click({ Invoke-Action -Name "OFFICE FORCE CLEAN" -Btn $this -Act {
     $R = [System.Windows.Forms.MessageBox]::Show(
         "OFFICE FORCE CLEAN - Desinstalacion forzada de Microsoft Office`n`nEste proceso eliminara TODAS las instalaciones de Office (C2R y MSI),`nlimpiara registros y archivos residuales.`n`nAVISO: Se requiere reinicio despues del proceso.`n`nDeseas continuar?",
         "SHADOWIEX", 4, [System.Windows.Forms.MessageBoxIcon]::Warning)
@@ -3081,7 +3340,7 @@ Read-Host "Presiona Enter para cerrar"
             Start-Process powershell.exe -ArgumentList "-NoProfile -ExecutionPolicy Bypass -File `"$scriptPath`"" -Verb RunAs
         } catch { Update-Status "Error: $_" "error" }
     }
-}.GetNewClosure())
+} }.GetNewClosure())
 $OC1.Controls.Add($BtnOC1)
 $OC1.Controls.Add((New-DescLabel -Text "Elimina Office C2R+MSI, registros y archivos" -X 10 -Y 55 -W 228 -H 18))
 
@@ -3089,13 +3348,13 @@ $OC1.Controls.Add((New-DescLabel -Text "Elimina Office C2R+MSI, registros y arch
 $OC2 = New-Card -X 271 -Y $OfficeRemoveY -W 248 -H 90
 $TweakScroll.Controls.Add($OC2)
 $BtnOC2 = New-Btn -Text "OFFICE TOOL OFICIAL" -X 10 -Y 10 -W 228 -H 36 -Color "Secondary"
-$BtnOC2.Add_Click({
+$BtnOC2.Add_Click({ Invoke-Action -Name "OFFICE TOOL OFICIAL" -Btn $this -Act {
     Update-Status "Abriendo herramienta oficial Microsoft..."
     try {
         Start-Process "https://aka.ms/OfficeUninstall"
         Write-Log "Office official uninstall tool abierto"
     } catch { Update-Status "Error abriendo herramienta" "error" }
-})
+} })
 $OC2.Controls.Add($BtnOC2)
 $OC2.Controls.Add((New-DescLabel -Text "Abre la herramienta oficial de Microsoft para desinstalar Office" -X 10 -Y 55 -W 228 -H 18))
 
@@ -3121,8 +3380,8 @@ $chVal = if($CH){"Instalado"}else{"No disponible"}
 $chClr = if($CH){$Global:Theme.Success}else{$Global:Theme.Danger}
 Add-InfoRow -Parent $ConfigScroll -Label "Chocolatey:" -Value $chVal -X 20 -Y $toolsY -ValueColor $chClr
 $toolsY += 26
-$masVal = if($masFound){"Encontrado"}else{"No encontrado"}
-$masClr = if($masFound){$Global:Theme.Success}else{$Global:Theme.Warning}
+$masVal = "Auto-actualizacion al iniciar (siempre la v3 mas reciente)"
+$masClr = $Global:Theme.Accent
 Add-InfoRow -Parent $ConfigScroll -Label "MAS_AIO.cmd:" -Value $masVal -X 20 -Y $toolsY -ValueColor $masClr
 $toolsY += 36
 
@@ -3167,7 +3426,7 @@ foreach ($qb in $quickBtns) {
     $qy = if ($qb.Y) { $toolsY + $qb.Y } else { $toolsY }
     $btn = New-Btn -Text $qb.N -X $qb.X -Y $qy -W 120 -H 32 -Color $qb.C
     $currQBAction = $qb.A
-    $btn.Add_Click({ & $currQBAction }.GetNewClosure())
+    $btn.Add_Click({ Invoke-Action -Name $this.Text -Btn $this -Act $currQBAction }.GetNewClosure())
     $ConfigScroll.Controls.Add($btn)
 }
 
@@ -3188,7 +3447,7 @@ $CreditPanel.Location = New-Object System.Drawing.Point(15, $toolsY)
 $CreditPanel.Size = New-Object System.Drawing.Size(500, 70)
 $CreditPanel.BackColor = $Global:Theme.Surface
 $ConfigScroll.Controls.Add($CreditPanel)
-$CreditPanel.Controls.Add((New-Object System.Windows.Forms.Label -Property @{Text = "SHADOWIEX v17.4 Professional PC Toolkit"; Location = New-Object System.Drawing.Point(15, 10); Size = New-Object System.Drawing.Size(470, 20); Font = $Global:Fonts.Header; ForeColor = $Global:Theme.TextDim}))
+$CreditPanel.Controls.Add((New-Object System.Windows.Forms.Label -Property @{Text = "SHADOWIEX v17.5 Professional PC Toolkit"; Location = New-Object System.Drawing.Point(15, 10); Size = New-Object System.Drawing.Size(470, 20); Font = $Global:Fonts.Header; ForeColor = $Global:Theme.TextDim}))
 $CreditPanel.Controls.Add((New-Object System.Windows.Forms.Label -Property @{Text = "Creado por WDPN (WalterShadow2001)"; Location = New-Object System.Drawing.Point(15, 32); Size = New-Object System.Drawing.Size(470, 16); Font = $Global:Fonts.Small; ForeColor = $Global:Theme.TextMuted}))
 $CreditPanel.Controls.Add((New-Object System.Windows.Forms.Label -Property @{Text = "github.com/WalterShadow2001/shadowiex  |  shadowiex.vercel.app"; Location = New-Object System.Drawing.Point(15, 50); Size = New-Object System.Drawing.Size(470, 16); Font = $Global:Fonts.Small; ForeColor = $Global:Theme.TextDim}))
 
@@ -3205,6 +3464,15 @@ $Global:StatusLabel.Text = "  Listo"
 $Global:StatusLabel.ForeColor = $Global:Theme.TextMuted
 [void]$StatusStrip.Items.Add($Global:StatusLabel)
 
+# Barra de progreso animada (marquee): visible SOLO mientras hay una accion
+# EN PROCESO o durante la auto-actualizacion de MAS.
+$Global:BusyBar = New-Object System.Windows.Forms.ToolStripProgressBar
+$Global:BusyBar.Style = [System.Windows.Forms.ProgressBarStyle]::Marquee
+$Global:BusyBar.MarqueeAnimationSpeed = 40
+$Global:BusyBar.Width = 90
+$Global:BusyBar.Visible = $false
+[void]$StatusStrip.Items.Add($Global:BusyBar)
+
 $Sep1 = New-Object System.Windows.Forms.ToolStripStatusLabel
 $Sep1.Text = "  |"; $Sep1.ForeColor = $Global:Theme.Border
 [void]$StatusStrip.Items.Add($Sep1)
@@ -3217,9 +3485,10 @@ $CHStatus = New-Object System.Windows.Forms.ToolStripStatusLabel
 $CHStatus.Text = "  Choco: $(if($CH){'OK'}else{'NO'})"; $CHStatus.ForeColor = if($CH){$Global:Theme.Success}else{$Global:Theme.Danger}
 [void]$StatusStrip.Items.Add($CHStatus)
 
-$MASStatusBar = New-Object System.Windows.Forms.ToolStripStatusLabel
-$MASStatusBar.Text = "  MAS: $(if($masFound){'OK'}else{'--'})"; $MASStatusBar.ForeColor = if($masFound){$Global:Theme.Success}else{$Global:Theme.Warning}
-[void]$StatusStrip.Items.Add($MASStatusBar)
+$Global:MASStatusBar = New-Object System.Windows.Forms.ToolStripStatusLabel
+$Global:MASStatusBar.Text = if ($masFound) { "  MAS: v$(Get-MASVersion $masFound) local" } else { "  MAS: actualizando..." }
+$Global:MASStatusBar.ForeColor = if($masFound){$Global:Theme.Success}else{$Global:Theme.Warning}
+[void]$StatusStrip.Items.Add($Global:MASStatusBar)
 
 $PortStatusBar = New-Object System.Windows.Forms.ToolStripStatusLabel
 $PortStatusBar.Text = "  Portable: $(if($Global:PortableMode){'SI'}else{'NO'})"
@@ -3243,7 +3512,10 @@ $Global:Form.Controls.Add($StatusStrip)
 # ============================================================================
 #  INICIAR
 # ============================================================================
-Write-Log "SHADOWIEX v17.4 iniciado"
-Update-Status "SHADOWIEX v17.4 Professional - Listo"
+# Al mostrar la ventana: auto-actualizar MAS (descarga silenciosa de la
+# ultima version de MAS_AIO.cmd con % de progreso en la barra de estado).
+$Global:Form.Add_Shown({ Start-MASAutoUpdate })
+Write-Log "SHADOWIEX v17.5 iniciado"
+Update-Status "SHADOWIEX v17.5 Professional - Listo"
 if ($Global:SplashForm) { try { $Global:SplashForm.Close(); $Global:SplashForm.Dispose() } catch {} }
 [void]$Global:Form.ShowDialog()

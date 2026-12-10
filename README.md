@@ -1,4 +1,4 @@
-# SHADOWIEX v17.4 - Professional PC Toolkit (Portable)
+# SHADOWIEX v17.5 - Professional PC Toolkit (Portable)
 
 Herramienta profesional de mantenimiento para Windows 10/11, en espanol y 100% gratuita.
 Diagnostico, reparacion, instalaciones, activacion, optimizacion, soporte para Chromebooks
@@ -8,8 +8,8 @@ o desde un USB, en cualquier PC.
 ## Descarga
 
 - **Pagina oficial (recomendada):** https://shadowiex.vercel.app
-- Ejecutable portable: [SHADOWIEX.exe (v17.4)](https://github.com/WalterShadow2001/shadowiex/releases/latest/download/SHADOWIEX.exe)
-- Script de PowerShell: [Shadowiex.ps1 (v17.4)](https://github.com/WalterShadow2001/shadowiex/releases/latest/download/Shadowiex.ps1)
+- Ejecutable portable: [SHADOWIEX.exe (v17.5)](https://github.com/WalterShadow2001/shadowiex/releases/latest/download/SHADOWIEX.exe)
+- Script de PowerShell: [Shadowiex.ps1 (v17.5)](https://github.com/WalterShadow2001/shadowiex/releases/latest/download/Shadowiex.ps1)
 
 ### Opcion 1 - Ejecutable portable (recomendada)
 
@@ -55,7 +55,7 @@ en cada release con [ps2exe](https://github.com/MScholtes/ps2exe):
 | INSTALAR | Programas via Winget/Chocolatey + Office C2R es-MX directo de Microsoft |
 | PORTABLE | Estado del modo portable, crear USB portable, descargar .exe |
 | CHROMEBOOK | Drivers coolstar.org, Easy Driver y Ninite para Chromebooks con Windows |
-| ACTIVAR | MAS integrado: HWID, TSforge, Ohook, KMS (Windows y Office) |
+| ACTIVAR | MAS integrado AUTO-ACTUALIZABLE: HWID, TSforge, Ohook, KMS (Win/Office) |
 | OPTIMIZAR | Tweaks de rendimiento, Chris Titus WinUtil, Optimizer |
 | CONFIG | Herramientas de Windows, registro del programa, sitio oficial |
 
@@ -63,6 +63,25 @@ en cada release con [ps2exe](https://github.com/MScholtes/ps2exe):
 
 - Windows 10 u 11
 - Permisos de administrador (se solicitan automaticamente al abrir)
+
+## Novedades de v17.5
+
+- **Indicador de progreso en TODAS las acciones**: mientras algo se ejecuta, la
+  barra de estado muestra "EN PROCESO" con una barra animada (marquee) y el
+  boton queda bloqueado; al terminar aparece un aviso flotante COMPLETADO o
+  ERROR. Nunca mas dudas de si el programa esta trabajando o ya acabo.
+- **Reparada la activacion MAS (massgrave)**: el repositorio oficial de MAS
+  cambio de estructura y la URL que usaba SHADOWIEX daba **404** (por eso
+  fallaba). Corregida a la ruta oficial nueva
+  (`MAS/All-In-One-Version-KL/MAS_AIO.cmd`).
+- **Soporte de los switches nuevos de MAS v3**: TSforge ahora se llama `/Z-`
+  y KMS `/K-` (los viejos `/TSforge` y `/KMS` ya no hacian nada en la v3).
+  SHADOWIEX los usa correctamente y mapea solos los viejos si la copia local
+  es v2.x.
+- **MAS se actualiza SOLO**: al abrir SHADOWIEX descarga automaticamente la
+  ultima version de MAS_AIO.cmd (hoy v3.14) en segundo plano, con % de
+  progreso en la barra de estado. Si no hay internet, usa la copia local o la
+  cache anterior; y como ultimo recurso ofrece el modo ONLINE (iex).
 
 ## Novedades de v17.4
 
@@ -123,7 +142,7 @@ en cada release con [ps2exe](https://github.com/MScholtes/ps2exe):
 ## Estructura del repositorio
 
 ```
-Shadowiex.ps1                  Programa principal (v17.4)
+Shadowiex.ps1                  Programa principal (v17.5)
 SHADOWIEX_LOGO.png / .ico      Logo oficial (icono del exe)
 .github/workflows/build-exe.yml Compila SHADOWIEX.exe en cada release (GUI, sin consola)
 MAS_AIO.cmd                    Microsoft Activation Scripts (activacion offline)
