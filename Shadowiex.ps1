@@ -1,6 +1,6 @@
 <#
 .SYNOPSIS
-    SHADOWIEX v17.2 - Professional PC Toolkit
+    SHADOWIEX v17.3 - Professional PC Toolkit
 .DESCRIPTION
     Herramienta profesional de diagnostico, reparacion, instalacion y activacion.
     Integracion completa con MAS (iex online + offline).
@@ -22,10 +22,27 @@ Add-Type -AssemblyName System.Drawing
 $SplashLogoB64 = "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"
 
 # Detectar ejecucion como .exe portable (ps2exe define $ExecutablePath)
-$ShadowIsExe = $false
-try { if ($ExecutablePath) { $ShadowIsExe = $true } } catch {}
+# ps2exe NO define $ExecutablePath; define $ScriptRoot (carpeta del .exe).
+# Detectar exe por $ExecutablePath (otros wrappers) o por $ScriptRoot (ps2exe real).
+$Global:ShadowIsExe = $false
+try { if ($ExecutablePath) { $Global:ShadowIsExe = $true } } catch {}
+if (-not $Global:ShadowIsExe) { try { if ($ScriptRoot) { $Global:ShadowIsExe = $true } } catch {} }
 
-if (-not $ShadowIsExe) {
+# En el .exe (ps2exe -noConsole) CADA Write-Host abre un MessageBox y cada
+# Write-Host "" abre un dialogo VACIO: por eso salian ventanas "Aceptar" en cadena.
+# Anular Write-Host y silenciar errores de consola para que NUNCA mas salgan dialogos.
+if ($Global:ShadowIsExe) {
+    function global:Write-Host {
+        param(
+            [Parameter(Position=0)][object]$Object,
+            [object]$NoNewline, [object]$Separator,
+            [object]$ForegroundColor, [object]$BackgroundColor
+        )
+    }
+    $ErrorActionPreference = 'SilentlyContinue'
+}
+
+if (-not $Global:ShadowIsExe) {
 # Renderizar logo embebido como ASCII (desde PNG con canal alfa)
 $SplashLines = @()
 try {
@@ -49,7 +66,7 @@ foreach ($line in $SplashLines) {
 }
 Write-Host ""
 Write-Host "  +===================================================+" -ForegroundColor DarkCyan
-Write-Host "  |            S H A D O W I E X   v17.2              |" -ForegroundColor Cyan
+Write-Host "  |            S H A D O W I E X   v17.3              |" -ForegroundColor Cyan
 Write-Host "  |    Professional PC Toolkit  +  MODO PORTABLE      |" -ForegroundColor Gray
 Write-Host "  +===================================================+" -ForegroundColor DarkCyan
 Write-Host ""
@@ -86,6 +103,7 @@ $isAdmin = ([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIden
 if (-not $isAdmin) {
     $exePath = $null
     try { if ($ExecutablePath) { $exePath = $ExecutablePath } } catch {}
+    if (-not $exePath) { try { if ($ScriptRoot) { $exePath = Join-Path $ScriptRoot ([System.IO.Path]::GetFileName([System.AppDomain]::CurrentDomain.FriendlyName)) } } catch {} }
     if ($exePath) {
         # Ejecutable portable: relanzar el mismo .exe con privilegios
         Start-Process $exePath -Verb RunAs
@@ -144,6 +162,8 @@ $Global:Fonts = @{
 $Global:AppPath = $null
 $Global:IsExe   = $false
 try { if ($ExecutablePath) { $Global:AppPath = $ExecutablePath; $Global:IsExe = $true } } catch {}
+# ps2exe: sin $ExecutablePath, usar $ScriptRoot + nombre del .exe (FriendlyName)
+if (-not $Global:AppPath) { try { if ($ScriptRoot) { $Global:IsExe = $true; $Global:AppPath = [System.AppDomain]::CurrentDomain.FriendlyName; if (-not (Test-Path $Global:AppPath -PathType Leaf)) { $Global:AppPath = Join-Path $ScriptRoot ([System.IO.Path]::GetFileName([System.AppDomain]::CurrentDomain.FriendlyName)) } } } catch {} }
 if (-not $Global:AppPath) { try { $Global:AppPath = $MyInvocation.MyCommand.Path } catch {} }
 if ($Global:AppPath) { $Global:ScriptDir = Split-Path -Parent $Global:AppPath } else { $Global:ScriptDir = (Get-Location).Path }
 
@@ -520,7 +540,7 @@ function Test-IsStoreID($AppID) {
 # ============================================================================
 #  SPLASH GRAFICO (solo ejecutable .exe portable: GUI pura, sin consola)
 # ============================================================================
-if ($ShadowIsExe) {
+if ($Global:ShadowIsExe) {
     $SplashPng = $null
     try {
         if ($Global:LogoPath -and (Test-Path $Global:LogoPath)) {
@@ -571,7 +591,7 @@ if ($ShadowIsExe) {
     $Global:SplashForm.Controls.Add($SpTitle)
 
     $SpVer = New-Object System.Windows.Forms.Label
-    $SpVer.Text = "v17.2 PRO   +   MODO PORTABLE"
+    $SpVer.Text = "v17.3 PRO   +   MODO PORTABLE"
     $SpVer.Location = New-Object System.Drawing.Point(10, 208)
     $SpVer.Size = New-Object System.Drawing.Size(460, 18)
     $SpVer.Font = $Global:Fonts.Button
@@ -636,7 +656,7 @@ if ($ShadowIsExe) {
 #  FORMULARIO PRINCIPAL
 # ============================================================================
 $Global:Form = New-Object System.Windows.Forms.Form
-$Global:Form.Text = "SHADOWIEX v17.2"
+$Global:Form.Text = "SHADOWIEX v17.3"
 $Global:Form.Size = New-Object System.Drawing.Size(1100, 750)
 $Global:Form.StartPosition = "CenterScreen"
 $Global:Form.BackColor = $Global:Theme.BG
@@ -693,7 +713,7 @@ $VersionChip.BackColor = $Global:Theme.Primary
 Set-RoundedRegion -Control $VersionChip -Radius 12
 $HeaderPanel.Controls.Add($VersionChip)
 $VersionChip.Controls.Add((New-Object System.Windows.Forms.Label -Property @{
-    Text = "v17.2 PRO"; Location = New-Object System.Drawing.Point(0, 4); Size = New-Object System.Drawing.Size(106, 16)
+    Text = "v17.3 PRO"; Location = New-Object System.Drawing.Point(0, 4); Size = New-Object System.Drawing.Size(106, 16)
     Font = $Global:Fonts.Small; ForeColor = [System.Drawing.Color]::White; TextAlign = [System.Drawing.ContentAlignment]::TopCenter
 }))
 
@@ -2248,11 +2268,11 @@ function Update-PortState {
     if ($srcTxt.Length -gt 50) { $srcTxt = $srcTxt.Substring(0, 47) + "..." }
     $Global:PortLblSrc.Text = $srcTxt
     $Global:PortLblData.Text = $Global:DataDir
-    $verTxt = "v17.2"
+    $verTxt = "v17.3"
     if ($Global:IsExe -and $Global:AppPath -and (Test-Path $Global:AppPath)) {
         try {
             $kb = [math]::Round((Get-Item $Global:AppPath).Length / 1KB, 0)
-            $verTxt = "v17.2  -  ${kb} KB"
+            $verTxt = "v17.3  -  ${kb} KB"
         } catch {}
     }
     $Global:PortLblVer.Text = $verTxt
@@ -2444,7 +2464,7 @@ $Global:PortCopyBtn.Add_Click({
         $leeme = @(
             "SHADOWIEX PORTABLE - USB",
             "========================",
-            "Creado con SHADOWIEX v17.2 el $(Get-Date -Format 'yyyy-MM-dd HH:mm')",
+            "Creado con SHADOWIEX v17.3 el $(Get-Date -Format 'yyyy-MM-dd HH:mm')",
             "",
             "COMO USARLO:",
             "  1. Conecta este USB a cualquier PC con Windows 10 u 11.",
@@ -3127,7 +3147,7 @@ $CreditPanel.Location = New-Object System.Drawing.Point(15, $toolsY)
 $CreditPanel.Size = New-Object System.Drawing.Size(500, 70)
 $CreditPanel.BackColor = $Global:Theme.Surface
 $ConfigScroll.Controls.Add($CreditPanel)
-$CreditPanel.Controls.Add((New-Object System.Windows.Forms.Label -Property @{Text = "SHADOWIEX v17.2 Professional PC Toolkit"; Location = New-Object System.Drawing.Point(15, 10); Size = New-Object System.Drawing.Size(470, 20); Font = $Global:Fonts.Header; ForeColor = $Global:Theme.TextDim}))
+$CreditPanel.Controls.Add((New-Object System.Windows.Forms.Label -Property @{Text = "SHADOWIEX v17.3 Professional PC Toolkit"; Location = New-Object System.Drawing.Point(15, 10); Size = New-Object System.Drawing.Size(470, 20); Font = $Global:Fonts.Header; ForeColor = $Global:Theme.TextDim}))
 $CreditPanel.Controls.Add((New-Object System.Windows.Forms.Label -Property @{Text = "Creado por WDPN (WalterShadow2001)"; Location = New-Object System.Drawing.Point(15, 32); Size = New-Object System.Drawing.Size(470, 16); Font = $Global:Fonts.Small; ForeColor = $Global:Theme.TextMuted}))
 $CreditPanel.Controls.Add((New-Object System.Windows.Forms.Label -Property @{Text = "github.com/WalterShadow2001/shadowiex  |  shadowiex.vercel.app"; Location = New-Object System.Drawing.Point(15, 50); Size = New-Object System.Drawing.Size(470, 16); Font = $Global:Fonts.Small; ForeColor = $Global:Theme.TextDim}))
 
@@ -3182,7 +3202,7 @@ $Global:Form.Controls.Add($StatusStrip)
 # ============================================================================
 #  INICIAR
 # ============================================================================
-Write-Log "SHADOWIEX v17.2 iniciado"
-Update-Status "SHADOWIEX v17.2 Professional - Listo"
+Write-Log "SHADOWIEX v17.3 iniciado"
+Update-Status "SHADOWIEX v17.3 Professional - Listo"
 if ($Global:SplashForm) { try { $Global:SplashForm.Close(); $Global:SplashForm.Dispose() } catch {} }
 [void]$Global:Form.ShowDialog()

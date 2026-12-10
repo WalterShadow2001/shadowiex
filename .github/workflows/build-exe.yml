@@ -34,6 +34,12 @@ jobs:
             version      = $ver
             requireAdmin = $true
             noConsole    = $true
+            # noOutput: descarta Write-Host/Write-Output del proceso (en -noConsole
+            # cada Write-Host abriria un MessageBox; con esto es imposible).
+            # noError: descarta la salida de error (evita dialogos en cadena por
+            # cada error no capturado; los errores siguen en $Error y el log).
+            noOutput     = $true
+            noError      = $true
           }
           try {
             Invoke-ps2exe @common -iconFile .\SHADOWIEX_LOGO.ico

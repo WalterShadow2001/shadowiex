@@ -1,4 +1,4 @@
-# SHADOWIEX v17.2 - Professional PC Toolkit (Portable)
+# SHADOWIEX v17.3 - Professional PC Toolkit (Portable)
 
 Herramienta profesional de mantenimiento para Windows 10/11, en espanol y 100% gratuita.
 Diagnostico, reparacion, instalaciones, activacion, optimizacion, soporte para Chromebooks
@@ -8,8 +8,8 @@ o desde un USB, en cualquier PC.
 ## Descarga
 
 - **Pagina oficial (recomendada):** https://shadowiex.vercel.app
-- Ejecutable portable: [SHADOWIEX.exe (v17.2)](https://github.com/WalterShadow2001/shadowiex/releases/latest/download/SHADOWIEX.exe)
-- Script de PowerShell: [Shadowiex.ps1 (v17.2)](https://github.com/WalterShadow2001/shadowiex/releases/latest/download/Shadowiex.ps1)
+- Ejecutable portable: [SHADOWIEX.exe (v17.3)](https://github.com/WalterShadow2001/shadowiex/releases/latest/download/SHADOWIEX.exe)
+- Script de PowerShell: [Shadowiex.ps1 (v17.3)](https://github.com/WalterShadow2001/shadowiex/releases/latest/download/Shadowiex.ps1)
 
 ### Opcion 1 - Ejecutable portable (recomendada)
 
@@ -64,6 +64,23 @@ en cada release con [ps2exe](https://github.com/MScholtes/ps2exe):
 - Windows 10 u 11
 - Permisos de administrador (se solicitan automaticamente al abrir)
 
+## Novedades de v17.3
+
+- **Corregido de raiz: dialogos "Aceptar" en cadena al abrir el .exe** - la causa real
+  era que ps2exe no define `$ExecutablePath` (solo `$ScriptRoot`), asi que el exe
+  ejecutaba el splash de consola: en modo `-noConsole` **cada `Write-Host` abre un
+  MessageBox** (y cada `Write-Host ""` uno VACIO). El exe mostraba ~160 ventanas al
+  abrir, una tras otra. Ahora el exe se detecta bien con `$ScriptRoot` y el splash
+  de consola queda solo para el modo script
+- **Write-Host anulado dentro del .exe**: ninguna funcion puede volver a abrir un
+  dialogo por escribir en consola
+- **Compilacion blindada**: el exe se compila con `noOutput` y `noError`; aunque
+  ocurra un error interno, es imposible que vuelva a salir una ventana de error
+- Deteccion portable corregida en el exe: carpeta `SHADOWIEX_DATA`, USB y elevacion
+  funcionan con la ruta real del .exe (antes quedaban en `System32`)
+- El splash grafico de ventana (logo + version + barra de carga) ahora SI se muestra
+  en el exe (antes la deteccion rota lo saltaba)
+
 ## Novedades de v17.2
 
 - **Corregido: ventanas de error en cadena al abrir el .exe** - ciertos calculos de
@@ -94,7 +111,7 @@ en cada release con [ps2exe](https://github.com/MScholtes/ps2exe):
 ## Estructura del repositorio
 
 ```
-Shadowiex.ps1                  Programa principal (v17.2)
+Shadowiex.ps1                  Programa principal (v17.3)
 SHADOWIEX_LOGO.png / .ico      Logo oficial (icono del exe)
 .github/workflows/build-exe.yml Compila SHADOWIEX.exe en cada release (GUI, sin consola)
 MAS_AIO.cmd                    Microsoft Activation Scripts (activacion offline)
