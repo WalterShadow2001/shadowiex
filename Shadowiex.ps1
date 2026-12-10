@@ -3,7 +3,10 @@
     SHADOWIEX v17.5 - Professional PC Toolkit
 .DESCRIPTION
     Herramienta profesional de diagnostico, reparacion, instalacion y activacion.
-    Integracion completa con MAS (iex online + offline).
+    MAS AUTO-ACTUALIZABLE: al iniciar descarga solo la ultima version de
+    MAS_AIO.cmd (hoy v3.14), con los switches nuevos de MAS v3 corregidos.
+    Indicador de progreso en TODAS las acciones: barra EN PROCESO animada
+    en la barra de estado + aviso flotante COMPLETADO / ERROR al terminar.
     Descargas directas Office C2R (es-MX) y herramientas.
     Modo PORTABLE: SHADOWIEX.exe en un solo archivo, sin instalacion (USB o disco).
     El .exe es GUI puro: abre directo en ventana, sin consola de PowerShell.
@@ -675,7 +678,11 @@ function Show-Toast {
         $T.StartPosition = [System.Windows.Forms.FormStartPosition]::Manual
         $T.Size = New-Object System.Drawing.Size(400, 60)
         $WA = [System.Windows.Forms.Screen]::PrimaryScreen.WorkingArea
-        $T.Location = New-Object System.Drawing.Point(($WA.Width - $T.Width - 16), ($WA.Height - $T.Height - 16))
+        # Esquina inferior derecha. Escalares PREcalculados FUERA de New-Object:
+        # aritmetica dentro de New-Object provoca el bug op_Subtraction en el exe.
+        $ToastX = $WA.Width - $T.Size.Width - 16
+        $ToastY = $WA.Height - $T.Size.Height - 16
+        $T.Location = New-Object System.Drawing.Point($ToastX, $ToastY)
         $T.BackColor = $Global:Theme.Surface
         $Bar = New-Object System.Windows.Forms.Panel
         $Bar.Location = New-Object System.Drawing.Point(0, 0)
