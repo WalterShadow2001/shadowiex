@@ -185,7 +185,8 @@ try { New-Item -ItemType Directory -Path $Global:DataDir -Force | Out-Null } cat
 
 $Global:LogFile = Join-Path $Global:DataDir "SHADOWIEX_log.txt"
 
-# Icono ICO (el splash ya lo extrajo a TEMP)
+# Icono ICO: junto al script / cache / descargado (solo modo .ps1).
+# En modo .exe no se descarga: la ventana extrae el icono del propio EXE.
 $Global:IconPath = $null
 $cachedIco = if ($Global:PortableMode) { Join-Path $Global:DataDir "SHADOWIEX_LOGO.ico" } else { Join-Path $env:TEMP "SHADOWIEX_LOGO.ico" }
 $localIco = Join-Path $Global:ScriptDir "SHADOWIEX_LOGO.ico"
@@ -193,6 +194,12 @@ if (Test-Path $localIco) {
     $Global:IconPath = $localIco
 } elseif (Test-Path $cachedIco) {
     $Global:IconPath = $cachedIco
+} elseif (-not $Global:IsExe) {
+    try {
+        [Net.ServicePointManager]::SecurityProtocol = 3072
+        (New-Object System.Net.WebClient).DownloadFile("https://raw.githubusercontent.com/WalterShadow2001/shadowiex/main/SHADOWIEX_LOGO.ico", $cachedIco)
+        if (Test-Path $cachedIco) { $Global:IconPath = $cachedIco }
+    } catch {}
 }
 
 # Logo PNG - descargar desde GitHub si no existe (cache en TEMP)
@@ -665,6 +672,10 @@ $Global:Form.MinimumSize = New-Object System.Drawing.Size(950, 650)
 try {
     if ($Global:IconPath -and (Test-Path $Global:IconPath)) {
         $Global:Form.Icon = New-Object System.Drawing.Icon($Global:IconPath)
+    } elseif ($Global:IsExe -and $Global:AppPath -and (Test-Path $Global:AppPath)) {
+        # EXE portable: extraer el icono embebido del propio .exe
+        # (SHADOWIEX_LOGO.ico compilado dentro por el workflow)
+        $Global:Form.Icon = [System.Drawing.Icon]::ExtractAssociatedIcon($Global:AppPath)
     }
 } catch {}
 
