@@ -1,6 +1,6 @@
 <#
 .SYNOPSIS
-    SHADOWIEX v17.3 - Professional PC Toolkit
+    SHADOWIEX v17.4 - Professional PC Toolkit
 .DESCRIPTION
     Herramienta profesional de diagnostico, reparacion, instalacion y activacion.
     Integracion completa con MAS (iex online + offline).
@@ -18,8 +18,10 @@
 # ============================================================================
 Add-Type -AssemblyName System.Drawing
 
-# Logo embebido (PNG con canal alfa) para el splash de consola y el grafico
-$SplashLogoB64 = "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"
+# Insignia blanca embebida (fondo blanco detras del logo, misma del .exe):
+# placa blanca redondeada con el escudo negro SHADOWIEX. Se usa para el
+# splash ASCII de consola y como respaldo del splash grafico del exe.
+$SplashLogoB64 = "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"
 
 
 # Logo embebido para la GUI (insignia blanca 256x256 con el escudo negro
@@ -68,8 +70,10 @@ try {
         $line = ""
         for ($x = 0; $x -lt $bmp.Width; $x++) {
             $px = $bmp.GetPixel($x, $y)
-            # Usar canal alfa: opaco = bloque, transparente = espacio
-            if ($px.A -gt 128) { $line += [char]0x2588 } else { $line += " " }
+            # Insignia blanca: bloque = pixel CLARO opaco (fondo blanco),
+            # espacio = escudo oscuro o esquina transparente (talla el escudo)
+            $lum = $px.R + $px.G + $px.B
+            if (($px.A -gt 128) -and ($lum -gt 384)) { $line += [char]0x2588 } else { $line += " " }
         }
         $SplashLines += $line
     }
@@ -81,7 +85,7 @@ foreach ($line in $SplashLines) {
 }
 Write-Host ""
 Write-Host "  +===================================================+" -ForegroundColor DarkCyan
-Write-Host "  |            S H A D O W I E X   v17.3              |" -ForegroundColor Cyan
+Write-Host "  |            S H A D O W I E X   v17.4              |" -ForegroundColor Cyan
 Write-Host "  |    Professional PC Toolkit  +  MODO PORTABLE      |" -ForegroundColor Gray
 Write-Host "  +===================================================+" -ForegroundColor DarkCyan
 Write-Host ""
@@ -601,7 +605,10 @@ if ($Global:ShadowIsExe) {
     $SpLogo.Location = New-Object System.Drawing.Point(170, 24)
     $SpLogo.Size = New-Object System.Drawing.Size(140, 140)
     $SpLogo.SizeMode = [System.Windows.Forms.PictureBoxSizeMode]::Zoom
-    $SpLogo.BackColor = [System.Drawing.Color]::Transparent
+    # Fondo blanco detras del logo: chip blanco redondeado (aunque el
+    # respaldo de disco sea el logo oscuro, siempre se ve con fondo blanco)
+    $SpLogo.BackColor = [System.Drawing.Color]::White
+    Set-RoundedRegion -Control $SpLogo -Radius 20
     try { if ($SplashImg) { $SpLogo.Image = $SplashImg } } catch {}
     $Global:SplashForm.Controls.Add($SpLogo)
 
@@ -615,7 +622,7 @@ if ($Global:ShadowIsExe) {
     $Global:SplashForm.Controls.Add($SpTitle)
 
     $SpVer = New-Object System.Windows.Forms.Label
-    $SpVer.Text = "v17.3 PRO   +   MODO PORTABLE"
+    $SpVer.Text = "v17.4 PRO   +   MODO PORTABLE"
     $SpVer.Location = New-Object System.Drawing.Point(10, 208)
     $SpVer.Size = New-Object System.Drawing.Size(460, 18)
     $SpVer.Font = $Global:Fonts.Button
@@ -680,7 +687,7 @@ if ($Global:ShadowIsExe) {
 #  FORMULARIO PRINCIPAL
 # ============================================================================
 $Global:Form = New-Object System.Windows.Forms.Form
-$Global:Form.Text = "SHADOWIEX v17.3"
+$Global:Form.Text = "SHADOWIEX v17.4"
 $Global:Form.Size = New-Object System.Drawing.Size(1100, 750)
 $Global:Form.StartPosition = "CenterScreen"
 $Global:Form.BackColor = $Global:Theme.BG
@@ -717,7 +724,9 @@ $LogoPB = New-Object System.Windows.Forms.PictureBox
 $LogoPB.Location = New-Object System.Drawing.Point(16, 10)
 $LogoPB.Size = New-Object System.Drawing.Size(44, 44)
 $LogoPB.SizeMode = [System.Windows.Forms.PictureBoxSizeMode]::Zoom
-$LogoPB.BackColor = [System.Drawing.Color]::Transparent
+# Fondo blanco detras del logo en el header (chip blanco redondeado)
+$LogoPB.BackColor = [System.Drawing.Color]::White
+Set-RoundedRegion -Control $LogoPB -Radius 10
 try {
     $LogoPB.Image = Get-EmbeddedLogo
 } catch {
@@ -745,7 +754,7 @@ $VersionChip.BackColor = $Global:Theme.Primary
 Set-RoundedRegion -Control $VersionChip -Radius 12
 $HeaderPanel.Controls.Add($VersionChip)
 $VersionChip.Controls.Add((New-Object System.Windows.Forms.Label -Property @{
-    Text = "v17.3 PRO"; Location = New-Object System.Drawing.Point(0, 4); Size = New-Object System.Drawing.Size(106, 16)
+    Text = "v17.4 PRO"; Location = New-Object System.Drawing.Point(0, 4); Size = New-Object System.Drawing.Size(106, 16)
     Font = $Global:Fonts.Small; ForeColor = [System.Drawing.Color]::White; TextAlign = [System.Drawing.ContentAlignment]::TopCenter
 }))
 
@@ -2300,11 +2309,11 @@ function Update-PortState {
     if ($srcTxt.Length -gt 50) { $srcTxt = $srcTxt.Substring(0, 47) + "..." }
     $Global:PortLblSrc.Text = $srcTxt
     $Global:PortLblData.Text = $Global:DataDir
-    $verTxt = "v17.3"
+    $verTxt = "v17.4"
     if ($Global:IsExe -and $Global:AppPath -and (Test-Path $Global:AppPath)) {
         try {
             $kb = [math]::Round((Get-Item $Global:AppPath).Length / 1KB, 0)
-            $verTxt = "v17.3  -  ${kb} KB"
+            $verTxt = "v17.4  -  ${kb} KB"
         } catch {}
     }
     $Global:PortLblVer.Text = $verTxt
@@ -2496,7 +2505,7 @@ $Global:PortCopyBtn.Add_Click({
         $leeme = @(
             "SHADOWIEX PORTABLE - USB",
             "========================",
-            "Creado con SHADOWIEX v17.3 el $(Get-Date -Format 'yyyy-MM-dd HH:mm')",
+            "Creado con SHADOWIEX v17.4 el $(Get-Date -Format 'yyyy-MM-dd HH:mm')",
             "",
             "COMO USARLO:",
             "  1. Conecta este USB a cualquier PC con Windows 10 u 11.",
@@ -3179,7 +3188,7 @@ $CreditPanel.Location = New-Object System.Drawing.Point(15, $toolsY)
 $CreditPanel.Size = New-Object System.Drawing.Size(500, 70)
 $CreditPanel.BackColor = $Global:Theme.Surface
 $ConfigScroll.Controls.Add($CreditPanel)
-$CreditPanel.Controls.Add((New-Object System.Windows.Forms.Label -Property @{Text = "SHADOWIEX v17.3 Professional PC Toolkit"; Location = New-Object System.Drawing.Point(15, 10); Size = New-Object System.Drawing.Size(470, 20); Font = $Global:Fonts.Header; ForeColor = $Global:Theme.TextDim}))
+$CreditPanel.Controls.Add((New-Object System.Windows.Forms.Label -Property @{Text = "SHADOWIEX v17.4 Professional PC Toolkit"; Location = New-Object System.Drawing.Point(15, 10); Size = New-Object System.Drawing.Size(470, 20); Font = $Global:Fonts.Header; ForeColor = $Global:Theme.TextDim}))
 $CreditPanel.Controls.Add((New-Object System.Windows.Forms.Label -Property @{Text = "Creado por WDPN (WalterShadow2001)"; Location = New-Object System.Drawing.Point(15, 32); Size = New-Object System.Drawing.Size(470, 16); Font = $Global:Fonts.Small; ForeColor = $Global:Theme.TextMuted}))
 $CreditPanel.Controls.Add((New-Object System.Windows.Forms.Label -Property @{Text = "github.com/WalterShadow2001/shadowiex  |  shadowiex.vercel.app"; Location = New-Object System.Drawing.Point(15, 50); Size = New-Object System.Drawing.Size(470, 16); Font = $Global:Fonts.Small; ForeColor = $Global:Theme.TextDim}))
 
@@ -3234,7 +3243,7 @@ $Global:Form.Controls.Add($StatusStrip)
 # ============================================================================
 #  INICIAR
 # ============================================================================
-Write-Log "SHADOWIEX v17.3 iniciado"
-Update-Status "SHADOWIEX v17.3 Professional - Listo"
+Write-Log "SHADOWIEX v17.4 iniciado"
+Update-Status "SHADOWIEX v17.4 Professional - Listo"
 if ($Global:SplashForm) { try { $Global:SplashForm.Close(); $Global:SplashForm.Dispose() } catch {} }
 [void]$Global:Form.ShowDialog()

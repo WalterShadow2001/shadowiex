@@ -1,4 +1,4 @@
-# SHADOWIEX v17.3 - Professional PC Toolkit (Portable)
+# SHADOWIEX v17.4 - Professional PC Toolkit (Portable)
 
 Herramienta profesional de mantenimiento para Windows 10/11, en espanol y 100% gratuita.
 Diagnostico, reparacion, instalaciones, activacion, optimizacion, soporte para Chromebooks
@@ -8,8 +8,8 @@ o desde un USB, en cualquier PC.
 ## Descarga
 
 - **Pagina oficial (recomendada):** https://shadowiex.vercel.app
-- Ejecutable portable: [SHADOWIEX.exe (v17.3)](https://github.com/WalterShadow2001/shadowiex/releases/latest/download/SHADOWIEX.exe)
-- Script de PowerShell: [Shadowiex.ps1 (v17.3)](https://github.com/WalterShadow2001/shadowiex/releases/latest/download/Shadowiex.ps1)
+- Ejecutable portable: [SHADOWIEX.exe (v17.4)](https://github.com/WalterShadow2001/shadowiex/releases/latest/download/SHADOWIEX.exe)
+- Script de PowerShell: [Shadowiex.ps1 (v17.4)](https://github.com/WalterShadow2001/shadowiex/releases/latest/download/Shadowiex.ps1)
 
 ### Opcion 1 - Ejecutable portable (recomendada)
 
@@ -64,6 +64,18 @@ en cada release con [ps2exe](https://github.com/MScholtes/ps2exe):
 - Windows 10 u 11
 - Permisos de administrador (se solicitan automaticamente al abrir)
 
+## Novedades de v17.4
+
+- **Fondo blanco detras del logo en todas partes**: la insignia blanca (placa
+  redondeada con el escudo negro) que estreno el `.exe` ahora tambien en la
+  pagina web y en la consola de PowerShell
+- **Splash ASCII de consola renovado**: al ejecutar el `.ps1` el logo se talla
+  sobre su placa blanca (antes era el escudo suelto en bloques, sin fondo)
+- **Chips blancos en la GUI**: el splash grafico y el header muestran el logo
+  sobre un chip blanco redondeado, incluso si cargan un logo externo de respaldo
+- **Web oficial**: favicon y logos (nav + footer) usan la misma insignia del
+  `.exe`; el logo oscuro ya no desaparece sobre el tema oscuro
+
 ## Novedades de v17.3
 
 - **Corregido de raiz: dialogos "Aceptar" en cadena al abrir el .exe** - la causa real
@@ -111,7 +123,7 @@ en cada release con [ps2exe](https://github.com/MScholtes/ps2exe):
 ## Estructura del repositorio
 
 ```
-Shadowiex.ps1                  Programa principal (v17.3)
+Shadowiex.ps1                  Programa principal (v17.4)
 SHADOWIEX_LOGO.png / .ico      Logo oficial (icono del exe)
 .github/workflows/build-exe.yml Compila SHADOWIEX.exe en cada release (GUI, sin consola)
 MAS_AIO.cmd                    Microsoft Activation Scripts (activacion offline)
