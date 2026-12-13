@@ -1,4 +1,4 @@
-# SHADOWIEX v17.8 - Professional PC Toolkit (Portable)
+# SHADOWIEX v17.9 - Professional PC Toolkit (Portable)
 
 Herramienta profesional de mantenimiento para Windows 10/11, en espanol y 100% gratuita.
 Diagnostico, reparacion, instalaciones, activacion, optimizacion, soporte para Chromebooks
@@ -8,8 +8,8 @@ o desde un USB, en cualquier PC.
 ## Descarga
 
 - **Pagina oficial (recomendada):** https://shadowiex.vercel.app
-- Ejecutable portable: [SHADOWIEX.exe (v17.8)](https://github.com/WalterShadow2001/shadowiex/releases/latest/download/SHADOWIEX.exe)
-- Script de PowerShell: [Shadowiex.ps1 (v17.8)](https://github.com/WalterShadow2001/shadowiex/releases/latest/download/Shadowiex.ps1)
+- Ejecutable portable: [SHADOWIEX.exe (v17.9)](https://github.com/WalterShadow2001/shadowiex/releases/latest/download/SHADOWIEX.exe)
+- Script de PowerShell: [Shadowiex.ps1 (v17.9)](https://github.com/WalterShadow2001/shadowiex/releases/latest/download/Shadowiex.ps1)
 
 ### Opcion 1 - Ejecutable portable (recomendada)
 
@@ -54,7 +54,7 @@ en cada release con [ps2exe](https://github.com/MScholtes/ps2exe):
 | REPARAR | SFC, DISM, CHKDSK, restablecer red, reparar Windows Update |
 | INSTALAR | Programas via Winget/Chocolatey + Office C2R es-MX directo de Microsoft |
 | PORTABLE | Estado del modo portable, crear USB portable, descargar .exe |
-| CHROMEBOOK | Drivers coolstar.org, SDIO Snappy Driver Origin (gratis, 1-CLICK) y Ninite |
+| CHROMEBOOK | Drivers coolstar.org, motor nativo SHADOWIEX Drivers (catalogo Microsoft), SDIO Snappy Driver Origin y Ninite |
 | ACTIVAR | MAS integrado AUTO-ACTUALIZABLE: HWID, TSforge, Ohook, KMS (Win/Office) |
 | OPTIMIZAR | Tweaks de rendimiento, Chris Titus WinUtil, Optimizer |
 | CONFIG | Herramientas de Windows, registro del programa, sitio oficial |
@@ -63,6 +63,20 @@ en cada release con [ps2exe](https://github.com/MScholtes/ps2exe):
 
 - Windows 10 u 11
 - Permisos de administrador (se solicitan automaticamente al abrir)
+
+## Novedades de v17.9
+
+- **SHADOWIEX Drivers NATIVO**: motor propio integrado tipo "Driver Easy"
+  pero 100% libre y sin programas de terceros. Escanea los dispositivos
+  con drivers faltantes o con problemas, consulta el catalogo de drivers de
+  Microsoft (Windows Update, donde publican todos los fabricantes: Intel,
+  AMD, NVIDIA, Realtek...) y descarga e instala SOLO los drivers que el
+  equipo necesita. Antes de tocar nada crea punto de restauracion y (si
+  quieres) copia de seguridad de los drivers actuales con
+  `pnputil /export-driver`; al final muestra el reporte antes/despues,
+  re-escanea los dispositivos y sugiere SDIO para lo que Microsoft no
+  publica. Instalacion seleccionable driver a driver (ENTER = todos,
+  numeros concretos, o N = ninguno) y reinicio solo si hace falta.
 
 ## Novedades de v17.8
 
@@ -176,7 +190,7 @@ en cada release con [ps2exe](https://github.com/MScholtes/ps2exe):
 ## Estructura del repositorio
 
 ```
-Shadowiex.ps1                  Programa principal (v17.8)
+Shadowiex.ps1                  Programa principal (v17.9)
 SHADOWIEX_LOGO.png / .ico      Logo oficial (icono del exe)
 .github/workflows/build-exe.yml Compila SHADOWIEX.exe en cada release (GUI, sin consola)
 MAS_AIO.cmd                    Microsoft Activation Scripts (activacion offline)

@@ -1,6 +1,6 @@
 <#
 .SYNOPSIS
-    SHADOWIEX v17.8 - Professional PC Toolkit
+    SHADOWIEX v17.9 - Professional PC Toolkit
 .DESCRIPTION
     Herramienta profesional de diagnostico, reparacion, instalacion y activacion.
     MAS AUTO-ACTUALIZABLE: al iniciar descarga solo la ultima version de
@@ -13,6 +13,13 @@
     firma SHA256 en la version conocida), lo extrae en una carpeta
     persistente (LOCALAPPDATA\SHADOWIEX\SDIO) y abre SDIO listo para
     buscar e instalar drivers de los fabricantes.
+    DRIVERS NATIVO: motor propio integrado que convierte a SHADOWIEX en un
+    "Driver Easy" 100% libre y sin terceros: escanea los dispositivos con
+    problemas (Win32_PnPEntity), consulta el catalogo de drivers de
+    Microsoft Windows Update (donde publican todos los fabricantes),
+    descarga e instala SOLO los drivers que el equipo necesita, con punto
+    de restauracion y copia de seguridad previa (pnputil /export-driver)
+    y reporte antes/despues con reinicio asistido.
     Indicador de progreso en TODAS las acciones: barra EN PROCESO animada
     en la barra de estado + aviso flotante COMPLETADO / ERROR al terminar.
     Descargas directas Office C2R (es-MX) y herramientas.
@@ -96,7 +103,7 @@ foreach ($line in $SplashLines) {
 }
 Write-Host ""
 Write-Host "  +===================================================+" -ForegroundColor DarkCyan
-Write-Host "  |            S H A D O W I E X   v17.8              |" -ForegroundColor Cyan
+Write-Host "  |            S H A D O W I E X   v17.9              |" -ForegroundColor Cyan
 Write-Host "  |    Professional PC Toolkit  +  MODO PORTABLE      |" -ForegroundColor Gray
 Write-Host "  +===================================================+" -ForegroundColor DarkCyan
 Write-Host ""
@@ -891,7 +898,7 @@ if ($Global:ShadowIsExe) {
     $Global:SplashForm.Controls.Add($SpTitle)
 
     $SpVer = New-Object System.Windows.Forms.Label
-    $SpVer.Text = "v17.8 PRO   +   MODO PORTABLE"
+    $SpVer.Text = "v17.9 PRO   +   MODO PORTABLE"
     $SpVer.Location = New-Object System.Drawing.Point(10, 208)
     $SpVer.Size = New-Object System.Drawing.Size(460, 18)
     $SpVer.Font = $Global:Fonts.Button
@@ -956,7 +963,7 @@ if ($Global:ShadowIsExe) {
 #  FORMULARIO PRINCIPAL
 # ============================================================================
 $Global:Form = New-Object System.Windows.Forms.Form
-$Global:Form.Text = "SHADOWIEX v17.8"
+$Global:Form.Text = "SHADOWIEX v17.9"
 $Global:Form.Size = New-Object System.Drawing.Size(1100, 750)
 $Global:Form.StartPosition = "CenterScreen"
 $Global:Form.BackColor = $Global:Theme.BG
@@ -1023,7 +1030,7 @@ $VersionChip.BackColor = $Global:Theme.Primary
 Set-RoundedRegion -Control $VersionChip -Radius 12
 $HeaderPanel.Controls.Add($VersionChip)
 $VersionChip.Controls.Add((New-Object System.Windows.Forms.Label -Property @{
-    Text = "v17.8 PRO"; Location = New-Object System.Drawing.Point(0, 4); Size = New-Object System.Drawing.Size(106, 16)
+    Text = "v17.9 PRO"; Location = New-Object System.Drawing.Point(0, 4); Size = New-Object System.Drawing.Size(106, 16)
     Font = $Global:Fonts.Small; ForeColor = [System.Drawing.Color]::White; TextAlign = [System.Drawing.ContentAlignment]::TopCenter
 }))
 
@@ -2069,7 +2076,7 @@ $OptCard.Controls.Add($OptBtn)
 
 
 # ============================================================================
-#  CHROMEBOOK TAB (drivers coolstar + SDIO drivers + Ninite)
+#  CHROMEBOOK TAB (drivers coolstar + motor nativo SHADOWIEX + SDIO + Ninite)
 # ============================================================================
 $CbScroll = New-Object System.Windows.Forms.Panel
 $CbScroll.Dock = [System.Windows.Forms.DockStyle]::Fill
@@ -2405,14 +2412,306 @@ Read-Host "Presiona Enter para cerrar" | Out-Null
 } })
 $SdCard.Controls.Add($SdBtn)
 
+# --- Card: SHADOWIEX DRIVERS NATIVO (MOTOR PROPIO - SIN TERCEROS) ---
+$NatCard = New-Object System.Windows.Forms.Panel
+$NatCard.Location = New-Object System.Drawing.Point(15, 140)
+$NatCard.Size = New-Object System.Drawing.Size(990, 66)
+$NatCard.BackColor = $Global:Theme.SurfaceLight
+Set-RoundedRegion -Control $NatCard -Radius 6
+$CbScroll.Controls.Add($NatCard)
+$NatCard.Controls.Add((New-Object System.Windows.Forms.Label -Property @{
+    Text = "SHADOWIEX Drivers NATIVO - escanea, descarga e instala SOLO los necesarios (motor propio)"; Location = New-Object System.Drawing.Point(10, 8)
+    Size = New-Object System.Drawing.Size(770, 18); Font = $Global:Fonts.Normal; ForeColor = $Global:Theme.TextMain
+}))
+$NatCard.Controls.Add((New-DescLabel -Text "Sin terceros ni licencias: consulta el catalogo de drivers de Microsoft (donde publican todos los fabricantes) y descarga para TU equipo solo lo que falta, con respaldo previo de tus drivers" -X 10 -Y 32 -W 770 -H 28))
+$NatBtn = New-Btn -Text "ESCANEAR + INSTALAR" -X 810 -Y 13 -W 170 -H 40 -Color "Success"
+$NatBtn.Add_Click({ Invoke-Action -Name "DRIVERS NATIVO ESCANEAR+INSTALAR" -Btn $this -Act {
+    $R = [System.Windows.Forms.MessageBox]::Show("Motor NATIVO de SHADOWIEX (sin programas de terceros ni licencias):`n`n1. ESCANEA los dispositivos con drivers faltantes o con problemas`n2. Consulta el CATALOGO DE DRIVERS de Microsoft (Windows Update), donde publican sus drivers todos los fabricantes (Intel, AMD, NVIDIA, Realtek...)`n3. Descarga SOLO los drivers que TU equipo necesita, desde los servidores de Microsoft`n4. Los instala automaticamente (antes: punto de restauracion y copia de seguridad de tus drivers actuales)`n5. Reporte final antes/despues y reinicio solo si hace falta`n`nEs gratis y es el mismo catalogo que usa Windows. La busqueda puede tardar varios minutos.`n`nContinuar?", "SHADOWIEX - Drivers Nativo", 4, [System.Windows.Forms.MessageBoxIcon]::Information)
+    if ($R -ne 6) { return }
+    Update-Status "Preparando motor nativo de drivers..."
+    Write-Log "DRIVERS NATIVO 1-click iniciado (catalogo Microsoft)"
+    $NatScript = @'
+$ErrorActionPreference = 'Continue'
+[Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
+Write-Host "=== SHADOWIEX - Drivers NATIVO (motor integrado, sin terceros) ===" -ForegroundColor Cyan
+Write-Host "    Escanea tu PC, descarga e instala SOLO los drivers necesarios" -ForegroundColor DarkGray
+Write-Host ""
+
+function Get-ProbDevs {
+    @(Get-CimInstance Win32_PnPEntity -Filter 'ConfigManagerErrorCode != 0' -ErrorAction SilentlyContinue |
+        Where-Object { $_.ConfigManagerErrorCode -ne 0 } | Sort-Object Name)
+}
+function Get-CmText {
+    param([int]$c)
+    switch ($c) {
+        1  { 'no configurado' }
+        3  { 'driver danado o faltante' }
+        10 { 'el dispositivo no puede iniciar' }
+        18 { 'hay que reinstalar el driver' }
+        21 { 'Windows esta quitando el dispositivo' }
+        22 { 'dispositivo DESHABILITADO' }
+        24 { 'dispositivo ausente o funcionando mal' }
+        28 { 'DRIVERS NO INSTALADOS' }
+        31 { 'no funciona con esta version de Windows' }
+        37 { 'fallo la inicializacion del driver' }
+        39 { 'driver danado o ausente' }
+        43 { 'el dispositivo reporto un fallo' }
+        45 { 'dispositivo no conectado' }
+        52 { 'driver sin firma digital verificable' }
+        default { "codigo de error $c" }
+    }
+}
+function Get-UpdProp {
+    param($u, [string]$p)
+    $v = $null
+    try { $v = $u.$p } catch { }
+    if ($null -ne $v -and "$v" -ne '') { "$v" } else { '' }
+}
+function Get-UpdMB {
+    param($u)
+    try {
+        $sz = $u.MaxDownloadSize
+        if ($null -eq $sz -or $sz -le 0) { return '?' }
+        [string][math]::Round($sz / 1MB, 1)
+    } catch { '?' }
+}
+function Get-ResText {
+    param($r)
+    switch ($r) {
+        1 { 'EN CURSO' } 2 { 'OK' } 3 { 'COMPLETADO CON ERRORES' }
+        4 { 'FALLO' } 5 { 'CANCELADO' }
+        default { "codigo $r" }
+    }
+}
+function Get-SelPicks {
+    param([string]$sel, [int]$nupd)
+    $s = "$sel".Trim()
+    if ($s -eq '') { return ,@(1..$nupd) }
+    if ($s -match '^[nN]') { return ,@() }
+    $picks = @()
+    foreach ($p in ($s -split '[^0-9]+')) {
+        if ($p -match '^\d+$') {
+            $pi = [int]$p
+            if ($pi -ge 1 -and $pi -le $nupd -and ($picks -notcontains $pi)) { $picks += $pi }
+        }
+    }
+    return ,$picks
+}
+
+$session = $null
+$updates = @(); $picks = @()
+$ok = 0; $withErr = 0; $fail = 0; $skip = 0
+$needReboot = $false
+$drvBak = $null
+
+Write-Host "[1/7] Escaneando dispositivos con problemas de driver..." -ForegroundColor Yellow
+$devs = Get-ProbDevs
+$devs0 = $devs.Count
+if ($devs0 -gt 0) {
+    foreach ($d in $devs) {
+        $nm = if ($d.Name) { $d.Name } else { 'Dispositivo desconocido' }
+        Write-Host ("  ! {0}  ->  {1}" -f $nm, (Get-CmText $d.ConfigManagerErrorCode)) -ForegroundColor Red
+    }
+    Write-Host ("  TOTAL: {0} dispositivo(s) con problemas" -f $devs0)
+} else {
+    Write-Host "  Ningun dispositivo con problemas de driver." -ForegroundColor Green
+}
+
+Write-Host ""
+Write-Host "[2/7] Creando punto de restauracion (por seguridad)..." -ForegroundColor Yellow
+try {
+    Checkpoint-Computer -Description 'SHADOWIEX Drivers Nativo' -RestorePointType 'MODIFY_SETTINGS' -ErrorAction Stop
+    Write-Host "  Punto de restauracion creado" -ForegroundColor Green
+} catch {
+    Write-Host "  No se pudo crear (Windows solo permite 1 al dia o esta desactivado)" -ForegroundColor DarkGray
+}
+
+Write-Host ""
+Write-Host "[3/7] Copia de seguridad de tus drivers actuales (opcional)..." -ForegroundColor Yellow
+$ans = Read-Host "  Exportar tus drivers de terceros a una carpeta en el Escritorio? (S/n)"
+if ($ans -match '^[nN]') {
+    Write-Host "  Saltado" -ForegroundColor DarkGray
+} elseif (-not (Get-Command pnputil -ErrorAction SilentlyContinue) -or [Environment]::OSVersion.Version.Major -lt 10) {
+    Write-Host "  Este Windows no soporta pnputil /export-driver - paso saltado" -ForegroundColor DarkGray
+} else {
+    $desk = [Environment]::GetFolderPath('Desktop')
+    $drvBak = Join-Path $desk ("SHADOWIEX_DriversBackup_" + (Get-Date -Format 'yyyyMMdd_HHmmss'))
+    New-Item -ItemType Directory -Force -Path $drvBak | Out-Null
+    Write-Host "  Exportando los drivers de terceros instalados (pnputil)..."
+    & pnputil /export-driver * "$drvBak" *> $null
+    $nexp = @(Get-ChildItem $drvBak -Directory -ErrorAction SilentlyContinue).Count
+    if ($nexp -gt 0) {
+        Write-Host ("  OK: {0} paquete(s) de driver exportados a:" -f $nexp) -ForegroundColor Green
+        Write-Host "  $drvBak"
+    } else {
+        Write-Host "  Sin paquetes de terceros que exportar (normal en instalaciones limpias)" -ForegroundColor DarkGray
+    }
+}
+
+Write-Host ""
+Write-Host "[4/7] Buscando drivers en el CATALOGO DE MICROSOFT (Windows Update)..." -ForegroundColor Yellow
+Write-Host "      Los fabricantes publican sus drivers en ese catalogo; la busqueda"
+Write-Host "      puede tardar varios minutos. NO cierres esta ventana."
+try {
+    $svcCim = Get-CimInstance Win32_Service -Filter "Name='wuauserv'" -ErrorAction SilentlyContinue
+    if ($svcCim -and $svcCim.State -ne 'Running') {
+        Write-Host "      Iniciando el servicio de Windows Update..."
+        try {
+            if ($svcCim.StartMode -eq 'Disabled') { Set-Service -Name wuauserv -StartupType Manual -ErrorAction SilentlyContinue }
+            Start-Service wuauserv -ErrorAction SilentlyContinue
+            Start-Sleep -Seconds 2
+        } catch { }
+    }
+    $session = New-Object -ComObject Microsoft.Update.Session
+    $searcher = $session.CreateUpdateSearcher()
+    $searcher.ServerSelection = 2
+    $result = $searcher.Search("IsInstalled=0 and Type='Driver'")
+    $col = $result.Updates
+    for ($k = 0; $k -lt $col.Count; $k++) { $updates += $col.Item($k) }
+} catch {
+    Write-Host ("  ERROR: el catalogo no respondio: {0}" -f $_.Exception.Message) -ForegroundColor Red
+    Write-Host "  Alternativa: usa la tarjeta SDIO DRIVERS de SHADOWIEX (PASO 4)." -ForegroundColor Yellow
+    Write-Host ""
+    Read-Host "Presiona Enter para cerrar" | Out-Null
+    exit 1
+}
+$nupd = $updates.Count
+$sel = ''
+if ($nupd -eq 0) {
+    Write-Host "  El catalogo no tiene drivers nuevos para este equipo." -ForegroundColor Green
+    if ($devs0 -gt 0) {
+        Write-Host ("  OJO: hay {0} dispositivo(s) con problemas que el catalogo de" -f $devs0) -ForegroundColor Yellow
+        Write-Host "  Microsoft no resuelve: usa la tarjeta SDIO DRIVERS de SHADOWIEX o la" -ForegroundColor Yellow
+        Write-Host "  web del fabricante (ID de hardware en el Administrador de dispositivos)." -ForegroundColor Yellow
+    }
+} else {
+    Write-Host ("  Encontrados {0} driver(s) listos para descargar e instalar:" -f $nupd) -ForegroundColor Green
+    Write-Host ""
+    for ($k = 0; $k -lt $nupd; $k++) {
+        $u = $updates[$k]
+        $cls = Get-UpdProp $u 'DriverClass'
+        if (-not $cls) { $cls = 'Driver' }
+        Write-Host ("  [{0}] {1} - {2}  [{3} MB]" -f ($k + 1), $cls, $u.Title, (Get-UpdMB $u))
+    }
+    Write-Host ""
+    Write-Host "  Escribe los numeros a instalar separados por comas (ej: 1,3),"
+    $sel = Read-Host "  ENTER para instalar TODOS, o N para no instalar nada"
+    $picks = Get-SelPicks -sel $sel -nupd $nupd
+    if ("$sel".Trim() -match '^[nN]') {
+        Write-Host "  No se instalara nada por decision del usuario." -ForegroundColor DarkGray
+    } elseif ($picks.Count -eq 0) {
+        Write-Host "  No se reconocio ningun numero de la lista - no se instala nada." -ForegroundColor Yellow
+    }
+}
+
+if ($picks.Count -gt 0) {
+    Write-Host ""
+    Write-Host ("[5/7] Descargando e instalando {0} driver(s) desde los servidores de Microsoft..." -f $picks.Count) -ForegroundColor Yellow
+    Write-Host ""
+    $pos = 0
+    foreach ($pi in $picks) {
+        $pos++
+        $u = $updates[$pi - 1]
+        $cls = Get-UpdProp $u 'DriverClass'
+        if (-not $cls) { $cls = 'Driver' }
+        Write-Host ("  [{0}/{1}] {2} - {3}" -f $pos, $picks.Count, $cls, $u.Title) -ForegroundColor Cyan
+        try {
+            if (-not $u.EulaAccepted) { try { $u.AcceptEula() } catch { } }
+            if ($u.InstallationBehavior.CanRequestUserInput) {
+                Write-Host "      Este driver pide interaccion del usuario - omitido" -ForegroundColor DarkGray
+                $skip++
+                continue
+            }
+            $one = New-Object -ComObject Microsoft.Update.UpdateColl
+            [void]$one.Add($u)
+            Write-Host ("      Descargando ({0} MB)..." -f (Get-UpdMB $u))
+            $dl = $session.CreateUpdateDownloader()
+            $dl.Updates = $one
+            $dres = $dl.Download()
+            if ($dres.ResultCode -ne 2) {
+                throw ("la descarga fallo: " + (Get-ResText $dres.ResultCode) + " (0x" + ('{0:X}' -f $dres.HResult) + ")")
+            }
+            Write-Host "      Instalando..."
+            $in = $session.CreateUpdateInstaller()
+            $in.Updates = $one
+            $ires = $in.Install()
+            if ($ires.ResultCode -eq 2) {
+                Write-Host "      OK - INSTALADO" -ForegroundColor Green
+                $ok++
+            } elseif ($ires.ResultCode -eq 3) {
+                Write-Host "      INSTALADO CON ERRORES (revisa el dispositivo)" -ForegroundColor Yellow
+                $withErr++
+            } else {
+                Write-Host ("      FALLO: {0} (0x{1:X})" -f (Get-ResText $ires.ResultCode), $ires.HResult) -ForegroundColor Red
+                $fail++
+            }
+            if ($ires.RebootRequired) { $needReboot = $true }
+        } catch {
+            Write-Host ("      ERROR: {0}" -f $_.Exception.Message) -ForegroundColor Red
+            $fail++
+        }
+    }
+}
+
+Write-Host ""
+Write-Host "[6/7] Re-escaneando dispositivos..." -ForegroundColor Yellow
+$devs1 = (Get-ProbDevs).Count
+if ($devs0 -eq 0 -and $devs1 -eq 0) {
+    Write-Host "  Sigue todo en orden (0 dispositivos con problemas)" -ForegroundColor Green
+} elseif ($devs1 -lt $devs0) {
+    Write-Host ("  MEJORA: {0} -> {1} dispositivos con problemas" -f $devs0, $devs1) -ForegroundColor Green
+} elseif ($devs1 -eq $devs0) {
+    Write-Host ("  Sin cambios todavia: {0} dispositivos con problemas" -f $devs1) -ForegroundColor Yellow
+    Write-Host "  (Algunos drivers terminan de aplicarse despues de reiniciar)" -ForegroundColor DarkGray
+} else {
+    Write-Host ("  OJO: ahora hay {0} dispositivos con problemas (antes {1})" -f $devs1, $devs0) -ForegroundColor Yellow
+}
+if ($devs1 -gt 0) {
+    foreach ($d in (Get-ProbDevs)) {
+        $nm = if ($d.Name) { $d.Name } else { 'Dispositivo desconocido' }
+        Write-Host ("  ! {0}  ->  {1}" -f $nm, (Get-CmText $d.ConfigManagerErrorCode)) -ForegroundColor Red
+    }
+}
+
+Write-Host ""
+Write-Host "[7/7] RESUMEN" -ForegroundColor Yellow
+if ($picks.Count -gt 0) {
+    Write-Host ("  Drivers instalados: {0} | con errores: {1} | fallos: {2} | omitidos: {3}" -f $ok, $withErr, $fail, $skip)
+}
+if ($drvBak -and (Test-Path $drvBak)) { Write-Host "  Copia de seguridad de drivers: $drvBak" }
+Write-Host ("  Dispositivos con problemas: {0} al inicio -> {1} ahora" -f $devs0, $devs1)
+if ($devs1 -gt 0) {
+    Write-Host "  Drivers que Microsoft no publica: usa la tarjeta SDIO DRIVERS de SHADOWIEX" -ForegroundColor Yellow
+    Write-Host "  (o descargalos de la web del fabricante con el ID de hardware)" -ForegroundColor Yellow
+}
+if ($needReboot) {
+    Write-Host ""
+    $rb = Read-Host "  Hace falta REINICIAR para terminar. Reiniciar ahora? (S/n)"
+    if ("$rb".Trim() -notmatch '^[nN]') {
+        Write-Host "  Reiniciando en 10 segundos (guarda tu trabajo ya)..."
+        shutdown /r /t 10
+        exit 0
+    }
+}
+Write-Host ""
+Write-Host "=== COMPLETADO: motor nativo de drivers de SHADOWIEX ===" -ForegroundColor Cyan
+Read-Host "Presiona Enter para cerrar" | Out-Null
+'@
+    $NatTmp = Join-Path $env:TEMP "SHADOWIEX_DriversNativo.ps1"
+    $NatScript | Out-File $NatTmp -Encoding UTF8 -Force
+    Start-Process powershell.exe -ArgumentList "-NoProfile","-ExecutionPolicy","Bypass","-File","`"$NatTmp`"" -Verb RunAs
+    Update-Status "Motor nativo de drivers iniciado" "success"
+} })
+$NatCard.Controls.Add($NatBtn)
+
 # --- NINITE: INSTALADOR MULTIPLE ---
 $CbScroll.Controls.Add((New-Object System.Windows.Forms.Panel -Property @{
-    Location = New-Object System.Drawing.Point(15, 142)
+    Location = New-Object System.Drawing.Point(15, 218)
     Size = New-Object System.Drawing.Size(990, 1)
     BackColor = $Global:Theme.Border
 }))
-$CbScroll.Controls.Add((New-SectionTitle -Text "NINITE - INSTALADOR MULTIPLE" -X 15 -Y 152 -W 400))
-$CbScroll.Controls.Add((New-DescLabel -Text "Marca programas - se genera 1 solo instalador automatico (ninite.com)" -X 15 -Y 180 -W 560 -H 18))
+$CbScroll.Controls.Add((New-SectionTitle -Text "NINITE - INSTALADOR MULTIPLE" -X 15 -Y 228 -W 400))
+$CbScroll.Controls.Add((New-DescLabel -Text "Marca programas - se genera 1 solo instalador automatico (ninite.com)" -X 15 -Y 256 -W 560 -H 18))
 
 $NiniteApps = @(
     @{ID="chrome";N="Chrome"},@{ID="firefox";N="Firefox"},@{ID="edge";N="Edge"},@{ID="brave";N="Brave"},@{ID="vivaldi";N="Vivaldi"},
@@ -2430,7 +2729,7 @@ $NiniteApps = @(
 )
 
 $NinitePanel = New-Object System.Windows.Forms.Panel
-$NinitePanel.Location = New-Object System.Drawing.Point(15, 202)
+$NinitePanel.Location = New-Object System.Drawing.Point(15, 278)
 $NiniteRows = [math]::Ceiling($NiniteApps.Count / 8)
 $NiniteH = $NiniteRows * 21 + 8
 $NinitePanel.Size = New-Object System.Drawing.Size(990, $NiniteH)
@@ -2455,7 +2754,7 @@ foreach ($App in $NiniteApps) {
     if ($NcbCol -ge 8) { $NcbCol = 0; $NcbX = 6; $NcbY += 21 } else { $NcbX += 123 }
 }
 
-$NinBtnY = 202 + $NinitePanel.Height + 8
+$NinBtnY = 278 + $NinitePanel.Height + 8
 $NinAllBtn = New-Btn -Text "MARCAR TODO" -X 15 -Y $NinBtnY -W 130 -H 30 -Color "Secondary"
 $NinAllBtn.Font = $Global:Fonts.Small
 $NinAllBtn.Add_Click({
@@ -2510,7 +2809,7 @@ $CbScroll.Controls.Add($NinDlBtn)
 $CbInfo = New-Object System.Windows.Forms.Panel
 $CbInfoY = $NinBtnY + 38
 $CbInfo.Location = New-Object System.Drawing.Point(15, $CbInfoY)
-$CbInfo.Size = New-Object System.Drawing.Size(990, 104)
+$CbInfo.Size = New-Object System.Drawing.Size(990, 122)
 $CbInfo.BackColor = $Global:Theme.Surface
 Set-RoundedRegion -Control $CbInfo -Radius 6
 $CbScroll.Controls.Add($CbInfo)
@@ -2521,8 +2820,9 @@ $CbInfo.Controls.Add((New-Object System.Windows.Forms.Label -Property @{
 $CbSteps = @(
     "PASO 1 - DRIVERS BASE:      el boton INSTALAR detecta tu Chromebook e instala TPM, EC, touchpad y touchscreen.",
     "PASO 2 - AUDIO Y GRAFICOS:  al terminar se abre coolstar.org con la guia de drivers de tu modelo exacto.",
-    "PASO 3 - SDIO DRIVERS:      1-CLICK reemplaza Driver Easy por SDIO (gratis, sin licencia) y lo abre listo para los drivers restantes.",
-    "PASO 4 - PROGRAMAS:         marca en Ninite y pulsa DESCARGAR E INSTALAR para dejar el equipo listo."
+    "PASO 3 - DRIVERS NATIVO:    ESCANEAR + INSTALAR descarga SOLO los drivers necesarios desde el catalogo de Microsoft (motor propio, gratis).",
+    "PASO 4 - SDIO DRIVERS:      1-CLICK abre SDIO (gratis, sin licencia) para los drivers que el catalogo de Microsoft no cubra.",
+    "PASO 5 - PROGRAMAS:         marca en Ninite y pulsa DESCARGAR E INSTALAR para dejar el equipo listo."
 )
 $CbStepY = 32
 foreach ($CbStep in $CbSteps) {
@@ -2640,11 +2940,11 @@ function Update-PortState {
     if ($srcTxt.Length -gt 50) { $srcTxt = $srcTxt.Substring(0, 47) + "..." }
     $Global:PortLblSrc.Text = $srcTxt
     $Global:PortLblData.Text = $Global:DataDir
-    $verTxt = "v17.8"
+    $verTxt = "v17.9"
     if ($Global:IsExe -and $Global:AppPath -and (Test-Path $Global:AppPath)) {
         try {
             $kb = [math]::Round((Get-Item $Global:AppPath).Length / 1KB, 0)
-            $verTxt = "v17.8  -  ${kb} KB"
+            $verTxt = "v17.9  -  ${kb} KB"
         } catch {}
     }
     $Global:PortLblVer.Text = $verTxt
@@ -2838,7 +3138,7 @@ $Global:PortCopyBtn.Add_Click({ Invoke-Action -Name "CREAR USB PORTABLE" -Btn $t
         $leeme = @(
             "SHADOWIEX PORTABLE - USB",
             "========================",
-            "Creado con SHADOWIEX v17.8 el $(Get-Date -Format 'yyyy-MM-dd HH:mm')",
+            "Creado con SHADOWIEX v17.9 el $(Get-Date -Format 'yyyy-MM-dd HH:mm')",
             "",
             "COMO USARLO:",
             "  1. Conecta este USB a cualquier PC con Windows 10 u 11.",
@@ -3522,7 +3822,7 @@ $CreditPanel.Location = New-Object System.Drawing.Point(15, $toolsY)
 $CreditPanel.Size = New-Object System.Drawing.Size(500, 70)
 $CreditPanel.BackColor = $Global:Theme.Surface
 $ConfigScroll.Controls.Add($CreditPanel)
-$CreditPanel.Controls.Add((New-Object System.Windows.Forms.Label -Property @{Text = "SHADOWIEX v17.8 Professional PC Toolkit"; Location = New-Object System.Drawing.Point(15, 10); Size = New-Object System.Drawing.Size(470, 20); Font = $Global:Fonts.Header; ForeColor = $Global:Theme.TextDim}))
+$CreditPanel.Controls.Add((New-Object System.Windows.Forms.Label -Property @{Text = "SHADOWIEX v17.9 Professional PC Toolkit"; Location = New-Object System.Drawing.Point(15, 10); Size = New-Object System.Drawing.Size(470, 20); Font = $Global:Fonts.Header; ForeColor = $Global:Theme.TextDim}))
 $CreditPanel.Controls.Add((New-Object System.Windows.Forms.Label -Property @{Text = "Creado por WDPN (WalterShadow2001)"; Location = New-Object System.Drawing.Point(15, 32); Size = New-Object System.Drawing.Size(470, 16); Font = $Global:Fonts.Small; ForeColor = $Global:Theme.TextMuted}))
 $CreditPanel.Controls.Add((New-Object System.Windows.Forms.Label -Property @{Text = "github.com/WalterShadow2001/shadowiex  |  shadowiex.vercel.app"; Location = New-Object System.Drawing.Point(15, 50); Size = New-Object System.Drawing.Size(470, 16); Font = $Global:Fonts.Small; ForeColor = $Global:Theme.TextDim}))
 
@@ -3590,7 +3890,7 @@ $Global:Form.Controls.Add($StatusStrip)
 # Al mostrar la ventana: auto-actualizar MAS (descarga silenciosa de la
 # ultima version de MAS_AIO.cmd con % de progreso en la barra de estado).
 $Global:Form.Add_Shown({ Start-MASAutoUpdate })
-Write-Log "SHADOWIEX v17.8 iniciado"
-Update-Status "SHADOWIEX v17.8 Professional - Listo"
+Write-Log "SHADOWIEX v17.9 iniciado"
+Update-Status "SHADOWIEX v17.9 Professional - Listo"
 if ($Global:SplashForm) { try { $Global:SplashForm.Close(); $Global:SplashForm.Dispose() } catch {} }
 [void]$Global:Form.ShowDialog()
