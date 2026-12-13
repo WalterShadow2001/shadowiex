@@ -1,18 +1,14 @@
 <#
 .SYNOPSIS
-    SHADOWIEX v17.9 - Professional PC Toolkit
+    SHADOWIEX v18.0 - Professional PC Toolkit
 .DESCRIPTION
     Herramienta profesional de diagnostico, reparacion, instalacion y activacion.
     MAS AUTO-ACTUALIZABLE: al iniciar descarga solo la ultima version de
     MAS_AIO.cmd (hoy v3.14), con los switches nuevos de MAS v3 corregidos.
-    SDIO DRIVERS 1-CLICK: Driver Easy queda sustituido por Snappy Driver
-    Installer Origin (SDIO), 100% gratuito y open source (GPL), sin
-    licencias ni activaciones. El 1-CLICK desinstala Driver Easy si sigue
-    instalado, detecta la ultima version publicada en la pagina oficial del
-    autor (glenn.delahoy.com), descarga el ZIP oficial (con verificacion de
-    firma SHA256 en la version conocida), lo extrae en una carpeta
-    persistente (LOCALAPPDATA\SHADOWIEX\SDIO) y abre SDIO listo para
-    buscar e instalar drivers de los fabricantes.
+    DRIVERS 100% PROPIO: el motor nativo integrado reemplaza por completo
+    a las herramientas de terceros (Driver Easy y similares): escanea los
+    dispositivos, consulta el catalogo de drivers de Microsoft y descarga
+    e instala SOLO los necesarios, sin licencias ni terceros.
     DRIVERS NATIVO: motor propio integrado que convierte a SHADOWIEX en un
     "Driver Easy" 100% libre y sin terceros: escanea los dispositivos con
     problemas (Win32_PnPEntity), consulta el catalogo de drivers de
@@ -27,7 +23,7 @@
     El .exe es GUI puro: abre directo en ventana, sin consola de PowerShell.
     8 pestanas: DIAGNOSTICO, REPARAR, INSTALAR, PORTABLE, CHROMEBOOK, ACTIVAR, OPTIMIZAR, CONFIG
 .NOTES
-    Autor: WDPN (WalterShadow2001)
+    Autor: Walter D.P. (WalterShadow2001)
     Repositorio: github.com/WalterShadow2001/shadowiex
 #>
 
@@ -103,8 +99,9 @@ foreach ($line in $SplashLines) {
 }
 Write-Host ""
 Write-Host "  +===================================================+" -ForegroundColor DarkCyan
-Write-Host "  |            S H A D O W I E X   v17.9              |" -ForegroundColor Cyan
+Write-Host "  |            S H A D O W I E X   v18.0              |" -ForegroundColor Cyan
 Write-Host "  |    Professional PC Toolkit  +  MODO PORTABLE      |" -ForegroundColor Gray
+Write-Host "  |               Creado por Walter D.P.              |" -ForegroundColor DarkGray
 Write-Host "  +===================================================+" -ForegroundColor DarkCyan
 Write-Host ""
 
@@ -898,7 +895,7 @@ if ($Global:ShadowIsExe) {
     $Global:SplashForm.Controls.Add($SpTitle)
 
     $SpVer = New-Object System.Windows.Forms.Label
-    $SpVer.Text = "v17.9 PRO   +   MODO PORTABLE"
+    $SpVer.Text = "v18.0 PRO   +   MODO PORTABLE"
     $SpVer.Location = New-Object System.Drawing.Point(10, 208)
     $SpVer.Size = New-Object System.Drawing.Size(460, 18)
     $SpVer.Font = $Global:Fonts.Button
@@ -936,7 +933,7 @@ if ($Global:ShadowIsExe) {
     $Global:SplashForm.Controls.Add($SpStepLbl)
 
     $SpFoot = New-Object System.Windows.Forms.Label
-    $SpFoot.Text = "WalterShadow2001  |  shadowiex.vercel.app"
+    $SpFoot.Text = "Creado por Walter D.P.  |  shadowiex.vercel.app"
     $SpFoot.Location = New-Object System.Drawing.Point(10, 292)
     $SpFoot.Size = New-Object System.Drawing.Size(460, 14)
     $SpFoot.Font = New-Object System.Drawing.Font("Segoe UI", 7.5)
@@ -963,12 +960,12 @@ if ($Global:ShadowIsExe) {
 #  FORMULARIO PRINCIPAL
 # ============================================================================
 $Global:Form = New-Object System.Windows.Forms.Form
-$Global:Form.Text = "SHADOWIEX v17.9"
+$Global:Form.Text = "SHADOWIEX v18.0"
 $Global:Form.Size = New-Object System.Drawing.Size(1100, 750)
 $Global:Form.StartPosition = "CenterScreen"
 $Global:Form.BackColor = $Global:Theme.BG
 $Global:Form.ForeColor = $Global:Theme.TextMain
-$Global:Form.MinimumSize = New-Object System.Drawing.Size(950, 650)
+$Global:Form.MinimumSize = New-Object System.Drawing.Size(1090, 650)
 try {
     if ($Global:IconPath -and (Test-Path $Global:IconPath)) {
         $Global:Form.Icon = New-Object System.Drawing.Icon($Global:IconPath)
@@ -1030,7 +1027,7 @@ $VersionChip.BackColor = $Global:Theme.Primary
 Set-RoundedRegion -Control $VersionChip -Radius 12
 $HeaderPanel.Controls.Add($VersionChip)
 $VersionChip.Controls.Add((New-Object System.Windows.Forms.Label -Property @{
-    Text = "v17.9 PRO"; Location = New-Object System.Drawing.Point(0, 4); Size = New-Object System.Drawing.Size(106, 16)
+    Text = "v18.0 PRO"; Location = New-Object System.Drawing.Point(0, 4); Size = New-Object System.Drawing.Size(106, 16)
     Font = $Global:Fonts.Small; ForeColor = [System.Drawing.Color]::White; TextAlign = [System.Drawing.ContentAlignment]::TopCenter
 }))
 
@@ -1046,6 +1043,18 @@ $PortChip.Controls.Add((New-Object System.Windows.Forms.Label -Property @{
     Font = $Global:Fonts.Small; ForeColor = $Global:Theme.Accent; TextAlign = [System.Drawing.ContentAlignment]::TopCenter
 }))
 
+# Chip de credito del autor: siempre visible en el header
+$CreditChip = New-Object System.Windows.Forms.Panel
+$CreditChip.Location = New-Object System.Drawing.Point(578, 22)
+$CreditChip.Size = New-Object System.Drawing.Size(142, 24)
+$CreditChip.BackColor = $Global:Theme.SurfaceLight
+Set-RoundedRegion -Control $CreditChip -Radius 12
+$HeaderPanel.Controls.Add($CreditChip)
+$CreditChip.Controls.Add((New-Object System.Windows.Forms.Label -Property @{
+    Text = "CREADO POR WALTER DP"; Location = New-Object System.Drawing.Point(0, 4); Size = New-Object System.Drawing.Size(142, 16)
+    Font = $Global:Fonts.Small; ForeColor = $Global:Theme.Highlight; TextAlign = [System.Drawing.ContentAlignment]::TopCenter
+}))
+
 $OSInfo = @(Get-CimInstance Win32_OperatingSystem)[0].Caption
 $SysLabel = New-Object System.Windows.Forms.Label
 $SysLabel.Text = $OSInfo
@@ -1054,6 +1063,8 @@ $SysLabel.Size = New-Object System.Drawing.Size(320, 18)
 $SysLabel.Font = $Global:Fonts.Small
 $SysLabel.ForeColor = $Global:Theme.TextDim
 $SysLabel.TextAlign = [System.Drawing.ContentAlignment]::TopRight
+# Anclado a la derecha: el sistema detectado sigue el borde de la ventana
+$SysLabel.Anchor = [System.Windows.Forms.AnchorStyles]::Top -bor [System.Windows.Forms.AnchorStyles]::Right
 $HeaderPanel.Controls.Add($SysLabel)
 
 # Chip de modo admin
@@ -1068,13 +1079,16 @@ $AdminChip.Controls.Add((New-Object System.Windows.Forms.Label -Property @{
     Font = New-Object System.Drawing.Font("Segoe UI", 7.5, [System.Drawing.FontStyle]::Bold)
     ForeColor = [System.Drawing.Color]::FromArgb(16, 18, 24); TextAlign = [System.Drawing.ContentAlignment]::TopCenter
 }))
+# El chip de modo admin tambien sigue el borde derecho de la ventana
+$AdminChip.Anchor = [System.Windows.Forms.AnchorStyles]::Top -bor [System.Windows.Forms.AnchorStyles]::Right
 
 # ============================================================================
 #  PANEL DE PESTANAS
 # ============================================================================
 $TabControl = New-Object System.Windows.Forms.TabControl
-$TabControl.Location = New-Object System.Drawing.Point(0, 64)
-$TabControl.Size = New-Object System.Drawing.Size(1100, 640)
+# Dock Fill: el area de pestanas CRECE CON LA VENTANA (antes estaba fija en
+# 1100x640 y al maximizar quedaba un enorme espacio muerto a la derecha)
+$TabControl.Dock = [System.Windows.Forms.DockStyle]::Fill
 $TabControl.BackColor = $Global:Theme.BG
 $TabControl.Appearance = [System.Windows.Forms.TabAppearance]::FlatButtons
 $TabControl.DrawMode = [System.Windows.Forms.TabDrawMode]::OwnerDrawFixed
@@ -1093,6 +1107,10 @@ $TabChromebook = New-Object System.Windows.Forms.TabPage; $TabChromebook.Text = 
 
 $TabControl.Controls.AddRange(@($TabDiag, $TabRepair, $TabInstall, $TabPort, $TabChromebook, $TabAct, $TabTweaks, $TabConfig))
 $Global:Form.Controls.Add($TabControl)
+# Al frente del z-order: WinForms acopla en orden inverso, asi el TabControl
+# es el ULTIMO en acoplarse y llena el hueco entre el header (Dock Top) y la
+# barra de estado (Dock Bottom), sin taparlos.
+$TabControl.BringToFront()
 
 # Pestanas dibujadas a mano (estilo pastilla con hover y subrayado de acento)
 $Global:TabHoverIndex = -1
@@ -1413,12 +1431,33 @@ $Global:DiagOutputBox.ReadOnly = $true
 $Global:DiagOutputBox.ScrollBars = [System.Windows.Forms.ScrollBars]::Vertical
 $DiagOutY = $DiagY2 + 28
 $Global:DiagOutputBox.Location = New-Object System.Drawing.Point(15, $DiagOutY)
-$Global:DiagOutputBox.Size = New-Object System.Drawing.Size(1050, 380)
+$Global:DiagOutputBox.Size = New-Object System.Drawing.Size(1030, 380)
 $Global:DiagOutputBox.BackColor = $Global:Theme.Surface
 $Global:DiagOutputBox.ForeColor = $Global:Theme.TextMuted
 $Global:DiagOutputBox.Font = $Global:Fonts.Mono
 $Global:DiagOutputBox.Text = "Presiona 'ESCANEO COMPLETO' para iniciar el diagnostico del sistema."
 $DiagScroll.Controls.Add($Global:DiagOutputBox)
+
+# --- DIAGNOSTICO responsive: la ventana se puede agrandar sin que se vea feo ---
+# Las 4 tarjetas se reparten el ancho disponible (antes la de RED quedaba
+# cortada) y el cuadro de resultado se estira con la ventana.
+$Global:DiagCards = @($CardCPU, $CardRAM, $CardDisk, $CardNet)
+$Global:DiagOutputBox.Anchor = [System.Windows.Forms.AnchorStyles]::Top -bor [System.Windows.Forms.AnchorStyles]::Left -bor [System.Windows.Forms.AnchorStyles]::Right
+$DiagScroll.Add_Resize({
+    try {
+        $w = $this.ClientSize.Width
+        if ($w -lt 120) { return }
+        $m = 15; $gap = 10
+        $cw = [math]::Floor(($w - $m * 2 - $gap * 3) / 4)
+        if ($cw -lt 246) { $cw = 246 }
+        for ($i = 0; $i -lt $Global:DiagCards.Count; $i++) {
+            $c = $Global:DiagCards[$i]
+            $cx = $m + $i * ($cw + $gap)
+            $c.Location = New-Object System.Drawing.Point($cx, $c.Location.Y)
+            $c.Size = New-Object System.Drawing.Size($cw, $c.Size.Height)
+        }
+    } catch {}
+})
 
 # ============================================================================
 #  REPARAR TAB
@@ -1498,9 +1537,11 @@ $RepairTools = @(
 )
 
 $RY = 40; $RX = 15; $RCol = 0
+$Global:RepairCards = @()
 foreach ($Tool in $RepairTools) {
     $Card = New-Card -X $RX -Y $RY -W 248 -H 90
     $RepairScroll.Controls.Add($Card)
+    $Global:RepairCards += ,@($Card, $RCol)
     $Btn = New-Btn -Text $Tool.Name -X 10 -Y 10 -W 228 -H 36 -Color $Tool.Color
     $CurrAct = $Tool.Action
     $Btn.Add_Click({ Invoke-Action -Name $this.Text -Btn $this -Act $CurrAct }.GetNewClosure())
@@ -1510,12 +1551,29 @@ foreach ($Tool in $RepairTools) {
     if ($RCol -ge 4) { $RCol = 0; $RX = 15; $RY += 98 } else { $RX += 256 }
 }
 
+# Tarjetas de REPARAR repartidas al redimensionar la ventana
+$RepairScroll.Add_Resize({
+    try {
+        $w = $this.ClientSize.Width
+        if ($w -lt 120) { return }
+        $colW = 248; $m = 15
+        $gap = [math]::Floor(($w - $m * 2 - 4 * $colW) / 3)
+        if ($gap -lt 10) { $gap = 10 }
+        $step = $colW + $gap
+        foreach ($p in $Global:RepairCards) {
+            $x = $m + [int]$p[1] * $step
+            $p[0].Location = New-Object System.Drawing.Point($x, $p[0].Location.Y)
+        }
+    } catch {}
+})
+
 # ============================================================================
 #  INSTALAR TAB
 # ============================================================================
 $InstallLeftPanel = New-Object System.Windows.Forms.Panel
-$InstallLeftPanel.Location = New-Object System.Drawing.Point(0, 0)
-$InstallLeftPanel.Size = New-Object System.Drawing.Size(560, 580)
+# Dock Left: columna izquierda fija (560 px) a lo alto de la ventana
+$InstallLeftPanel.Dock = [System.Windows.Forms.DockStyle]::Left
+$InstallLeftPanel.Width = 560
 $InstallLeftPanel.AutoScroll = $true
 $InstallLeftPanel.BackColor = $Global:Theme.BG
 $TabInstall.Controls.Add($InstallLeftPanel)
@@ -1713,11 +1771,14 @@ foreach ($Cat in $SoftwareData.Keys) {
 
 # --- Panel derecho ---
 $InstallRightPanel = New-Object System.Windows.Forms.Panel
-$InstallRightPanel.Location = New-Object System.Drawing.Point(565, 0)
-$InstallRightPanel.Size = New-Object System.Drawing.Size(510, 580)
+# Dock Fill: la guia de descargas se estira con la ventana
+$InstallRightPanel.Dock = [System.Windows.Forms.DockStyle]::Fill
 $InstallRightPanel.AutoScroll = $true
 $InstallRightPanel.BackColor = $Global:Theme.Surface
 $TabInstall.Controls.Add($InstallRightPanel)
+# El panel Fill va primero en el z-order: asi la columna izquierda (Dock
+# Left) reserva su espacio y este llena el resto.
+$TabInstall.Controls.SetChildIndex($InstallRightPanel, 0)
 
 $InstallRightPanel.Controls.Add((New-SectionTitle -Text "ACCIONES" -X 15 -Y 10 -W 200))
 
@@ -1766,7 +1827,7 @@ $Global:CountLabel.TextAlign = "MiddleRight"
 $InstallRightPanel.Controls.Add($Global:CountLabel)
 
 $Global:AllChecked = $false
-$ToggleBtn = New-Btn -Text "SELECCIONAR TODO" -X 415 -Y 54 -W 90 -H 24 -Color "Secondary"
+$ToggleBtn = New-Btn -Text "SELECCIONAR TODO" -X 405 -Y 54 -W 90 -H 24 -Color "Secondary"
 $ToggleBtn.Font = $Global:Fonts.Small
 $ToggleBtn.Add_Click({
     $Global:AllChecked = -not $Global:AllChecked
@@ -2076,7 +2137,7 @@ $OptCard.Controls.Add($OptBtn)
 
 
 # ============================================================================
-#  CHROMEBOOK TAB (drivers coolstar + motor nativo SHADOWIEX + SDIO + Ninite)
+#  CHROMEBOOK TAB (drivers coolstar + motor nativo SHADOWIEX + Ninite)
 # ============================================================================
 $CbScroll = New-Object System.Windows.Forms.Panel
 $CbScroll.Dock = [System.Windows.Forms.DockStyle]::Fill
@@ -2122,16 +2183,16 @@ $Global:CbBoards = @("Akali","Akali360","Akemi","Aleena","Ampton","Anahera","Anr
 # --- Card: DRIVERS CHROMEBOOK (coolstar.org) ---
 $CbDrvCard = New-Object System.Windows.Forms.Panel
 $CbDrvCard.Location = New-Object System.Drawing.Point(15, 62)
-$CbDrvCard.Size = New-Object System.Drawing.Size(500, 66)
+$CbDrvCard.Size = New-Object System.Drawing.Size(990, 66)
 $CbDrvCard.BackColor = $Global:Theme.SurfaceLight
 Set-RoundedRegion -Control $CbDrvCard -Radius 6
 $CbScroll.Controls.Add($CbDrvCard)
 $CbDrvCard.Controls.Add((New-Object System.Windows.Forms.Label -Property @{
     Text = "Drivers Chromebook (coolstar.org)"; Location = New-Object System.Drawing.Point(10, 8)
-    Size = New-Object System.Drawing.Size(380, 18); Font = $Global:Fonts.Normal; ForeColor = $Global:Theme.TextMain
+    Size = New-Object System.Drawing.Size(770, 18); Font = $Global:Fonts.Normal; ForeColor = $Global:Theme.TextMain
 }))
-$CbDrvCard.Controls.Add((New-DescLabel -Text "Detecta tu modelo e instala TPM, EC, touchpad y touchscreen" -X 10 -Y 32 -W 380 -H 28))
-$CbDrvBtn = New-Btn -Text "INSTALAR" -X 398 -Y 13 -W 92 -H 40 -Color "Warning"
+$CbDrvCard.Controls.Add((New-DescLabel -Text "Detecta tu modelo e instala TPM, EC, touchpad y touchscreen" -X 10 -Y 32 -W 770 -H 28))
+$CbDrvBtn = New-Btn -Text "INSTALAR" -X 810 -Y 13 -W 92 -H 40 -Color "Warning"
 $CbDrvBtn.Add_Click({ Invoke-Action -Name "DRIVERS CHROMEBOOK" -Btn $this -Act {
     try {
         $CS = @(Get-CimInstance Win32_ComputerSystemProduct -EA 0)[0]
@@ -2216,201 +2277,6 @@ Read-Host | Out-Null
     }
 } })
 $CbDrvCard.Controls.Add($CbDrvBtn)
-
-# --- Card: SDIO DRIVERS (SNAPPY DRIVER INSTALLER ORIGIN - REEMPLAZA DRIVER EASY) ---
-$SdCard = New-Object System.Windows.Forms.Panel
-$SdCard.Location = New-Object System.Drawing.Point(525, 62)
-$SdCard.Size = New-Object System.Drawing.Size(500, 66)
-$SdCard.BackColor = $Global:Theme.SurfaceLight
-Set-RoundedRegion -Control $SdCard -Radius 6
-$CbScroll.Controls.Add($SdCard)
-$SdCard.Controls.Add((New-Object System.Windows.Forms.Label -Property @{
-    Text = "SDIO Drivers - Snappy Driver Installer Origin (100% gratis)"; Location = New-Object System.Drawing.Point(10, 8)
-    Size = New-Object System.Drawing.Size(380, 18); Font = $Global:Fonts.Normal; ForeColor = $Global:Theme.TextMain
-}))
-$SdCard.Controls.Add((New-DescLabel -Text "Reemplazo de Driver Easy: open source, sin licencia ni activacion. Desinstala Driver Easy y abre SDIO listo para buscar drivers - 1 click" -X 10 -Y 32 -W 380 -H 28))
-$SdBtn = New-Btn -Text "1-CLICK" -X 398 -Y 13 -W 92 -H 40 -Color "Accent"
-$SdBtn.Add_Click({ Invoke-Action -Name "SDIO DRIVERS 1-CLICK" -Btn $this -Act {
-    $R = [System.Windows.Forms.MessageBox]::Show("SHADOWIEX reemplaza Driver Easy por SDIO (Snappy Driver Installer Origin):`n`nSDIO es 100% GRATIS y open source: no usa licencias, ni medicina, ni activacion.`n`nSHADOWIEX hara esto automaticamente:`n1. DESINSTALAR Driver Easy (si sigue instalado)`n2. Detectar la ULTIMA version publicada en la pagina oficial del autor (glenn.delahoy.com)`n3. Descargar el ZIP oficial y verificarlo`n4. Extraerlo en una carpeta fija y ABRIR SDIO listo para instalar tus drivers`n`nContinuar?", "SHADOWIEX - SDIO Drivers", 4, [System.Windows.Forms.MessageBoxIcon]::Information)
-    if ($R -ne 6) { return }
-    Update-Status "Preparando SDIO (1-click)..."
-    Write-Log "SDIO 1-click iniciado (reemplazo de Driver Easy)"
-    $SdScript = @'
-$ErrorActionPreference = 'Continue'
-[Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
-Write-Host "=== SHADOWIEX - SDIO Drivers: Snappy Driver Installer Origin ===" -ForegroundColor Cyan
-Write-Host "    Reemplazo de Driver Easy - 100% gratis y open source (GPL)" -ForegroundColor DarkGray
-
-$work = Join-Path $env:TEMP "SHADOWIEX_SDIO"
-if (Test-Path $work) { Remove-Item $work -Recurse -Force -ErrorAction SilentlyContinue }
-New-Item -ItemType Directory -Force -Path $work | Out-Null
-$sdioHome = Join-Path $env:LOCALAPPDATA "SHADOWIEX\SDIO"
-New-Item -ItemType Directory -Force -Path $sdioHome | Out-Null
-
-function Get-DEInstalado {
-    $found = $null
-    foreach ($k in @("HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall",
-                     "HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall",
-                     "HKCU:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall")) {
-        Get-ChildItem $k -ErrorAction SilentlyContinue | ForEach-Object {
-            $ip = Get-ItemProperty $_.PSPath -ErrorAction SilentlyContinue
-            if ($ip -and -not $found -and $ip.DisplayName -like '*Driver Easy*') { $found = $ip }
-        }
-    }
-    return $found
-}
-
-Write-Host "[1/6] Cerrando Driver Easy y SDIO (si estan abiertos)..."
-Get-Process -Name "DriverEasy*" -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
-Get-Process -Name "SDIO*" -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
-Start-Sleep -Milliseconds 700
-
-Write-Host "[2/6] Desinstalando Driver Easy (si sigue instalado)..."
-$prev = Get-DEInstalado
-if ($prev) {
-    Write-Host "  Encontrado: $($prev.DisplayName) v$($prev.DisplayVersion)" -ForegroundColor Yellow
-    $us = "$($prev.UninstallString)"
-    try {
-        if ($us -match 'msiexec' -and $us -match '\{[0-9A-Fa-f\-]{36}\}') {
-            Start-Process msiexec.exe -ArgumentList "/x $($Matches[0]) /qn /norestart" -Wait
-        } else {
-            $uExe = $null; $uBase = $null
-            if ($us -match '^"([^"]+)"') { $uExe = $Matches[1]; $uBase = $us.Substring($uExe.Length + 2).Trim('"').Trim() }
-            else { $uParts = $us -split ' ', 2; $uExe = $uParts[0]; if ($uParts.Count -gt 1) { $uBase = $uParts[1].Trim('"').Trim() } }
-            if ($uExe -and (Test-Path $uExe)) {
-                $uArgs = @('/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART')
-                if ($uBase) { $uArgs = @($uBase) + $uArgs }
-                Start-Process -FilePath $uExe -ArgumentList $uArgs -Wait
-            }
-        }
-    } catch { }
-    Get-Process -Name "DriverEasy*" -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
-    Start-Sleep -Seconds 2
-    foreach ($d in @("C:\Program Files\Easeware\DriverEasy", "C:\Program Files (x86)\Easeware\DriverEasy")) {
-        if (Test-Path $d) { Remove-Item $d -Recurse -Force -ErrorAction SilentlyContinue }
-    }
-    if (Get-DEInstalado) {
-        Write-Host "  La desinstalacion automatica no termino - desinstalacion manual asistida." -ForegroundColor Yellow
-        Write-Host "  (Si prefieres saltarte este paso, cierra el Panel y vuelve aqui.)"
-        Start-Process appwiz.cpl
-        Read-Host "  Desinstala 'Driver Easy' en la ventana que se abrio; luego vuelve aqui y presiona Enter" | Out-Null
-    } else {
-        Write-Host "  OK - Driver Easy desinstalado" -ForegroundColor Green
-    }
-} else {
-    Write-Host "  No hay Driver Easy instalado - continuamos limpio" -ForegroundColor Green
-}
-
-$ua = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36'
-
-Write-Host "[3/6] Buscando la ultima version publicada de SDIO..."
-$sdioVer = $null
-try {
-    $wc0 = New-Object System.Net.WebClient
-    $wc0.Headers.Add('User-Agent', $ua)
-    $page = $wc0.DownloadString('https://www.glenn.delahoy.com/snappy-driver-installer-origin/')
-    $mats = [regex]::Matches($page, 'SDIO_([0-9][0-9.]*)\.zip')
-    foreach ($m in $mats) {
-        $v = $m.Groups[1].Value.Trim('.')
-        if ($v -match '^[0-9]+(\.[0-9]+)*$') {
-            try {
-                $vv = [version]$v
-                if (-not $sdioVer) { $sdioVer = $v }
-                else { try { if ($vv -gt [version]($sdioVer.Trim('.'))) { $sdioVer = $v } } catch { } }
-            } catch { }
-        }
-    }
-} catch { }
-if ($sdioVer) {
-    Write-Host "  Ultima version publicada: $sdioVer" -ForegroundColor Green
-} else {
-    $sdioVer = '2.0.9.894'
-    Write-Host "  No se pudo leer la pagina oficial - se usa la ultima version verificada: $sdioVer" -ForegroundColor Yellow
-}
-
-Write-Host "[4/6] Descargando SDIO v$sdioVer desde glenn.delahoy.com..."
-$zip = Join-Path $work "SDIO_$sdioVer.zip"
-$wc = New-Object System.Net.WebClient
-$wc.Headers.Add('User-Agent', $ua)
-$dlOk = $false
-$urls = @("https://www.glenn.delahoy.com/downloads/sdio/SDIO_$sdioVer.zip")
-if ($sdioVer -ne '2.0.9.894') { $urls += 'https://www.glenn.delahoy.com/downloads/sdio/SDIO_2.0.9.894.zip' }
-foreach ($u in $urls) {
-    try {
-        $wc.DownloadFile($u, $zip)
-        $sz = (Get-Item $zip -ErrorAction Stop).Length
-        $fs = [System.IO.File]::OpenRead($zip); $sig = New-Object byte[] 2; [void]$fs.Read($sig, 0, 2); $fs.Close()
-        if ($sz -lt 2MB) { throw "archivo incompleto ($([math]::Round($sz/1MB,2)) MB)" }
-        if ([System.Text.Encoding]::ASCII.GetString($sig) -ne 'PK') { throw "el archivo descargado no es un ZIP valido" }
-        if ($u -match 'SDIO_2\.0\.9\.894\.zip') {
-            $real = (Get-FileHash $zip -Algorithm SHA256).Hash
-            if ($real -ne '9971D677907613DAD037D024483424E2C9613DAA5946D100942A78F5286FF6B9') { throw "la firma SHA256 del ZIP no coincide con la oficial" }
-            Write-Host "  Firma SHA256 verificada contra la oficial publicada" -ForegroundColor Green
-        }
-        Write-Host "  OK: $([math]::Round($sz/1MB,1)) MB, ZIP oficial de glenn.delahoy.com" -ForegroundColor Green
-        $dlOk = $true
-        break
-    } catch {
-        Write-Host "  Fallo la descarga: $($_.Exception.Message)" -ForegroundColor Yellow
-        if (Test-Path $zip) { Remove-Item $zip -Force -ErrorAction SilentlyContinue }
-    }
-}
-if (-not $dlOk) {
-    Write-Host "Descarga automatica fallida - descarga manual asistida." -ForegroundColor Yellow
-    Start-Process "https://www.glenn.delahoy.com/snappy-driver-installer-origin/"
-    Start-Process $work
-    Read-Host "  Descarga el ZIP de SDIO (boton de descarga) y colocalo en la carpeta abierta; luego presiona Enter" | Out-Null
-    $z2 = Get-ChildItem $work -Filter '*.zip' -ErrorAction SilentlyContinue | Sort-Object LastWriteTime -Descending | Select-Object -First 1
-    if ($z2) { $zip = $z2.FullName; $dlOk = $true }
-}
-if (-not $dlOk) {
-    Write-Host "No se encontro el ZIP de SDIO - se cerrara." -ForegroundColor Red
-    Read-Host "Presiona Enter para cerrar" | Out-Null
-    exit
-}
-
-Write-Host "[5/6] Extrayendo SDIO en $sdioHome ..."
-try {
-    Expand-Archive -Path $zip -DestinationPath $sdioHome -Force
-} catch {
-    Write-Host "  ERROR al extraer: $($_.Exception.Message)" -ForegroundColor Red
-    Read-Host "Presiona Enter para cerrar" | Out-Null
-    exit
-}
-if ([IO.Path]::GetFileName($zip) -match '^SDIO_([0-9.]+)\.zip$') { $sdioVer = $Matches[1] }
-$baseDir = Join-Path $sdioHome "SDIO_$sdioVer"
-if (-not (Test-Path $baseDir)) { $baseDir = $sdioHome }
-
-Write-Host "[6/6] Abriendo SDIO..."
-$exe = $null
-if ([Environment]::Is64BitOperatingSystem) {
-    $exe = Get-ChildItem $baseDir -Recurse -Filter 'SDIO_x64*.exe' -ErrorAction SilentlyContinue | Select-Object -First 1
-}
-if (-not $exe) {
-    $exe = Get-ChildItem $baseDir -Recurse -Filter 'SDIO_R*.exe' -ErrorAction SilentlyContinue | Where-Object { $_.Name -notlike 'SDIO_x64*' } | Select-Object -First 1
-}
-if (-not $exe) {
-    Write-Host "  ERROR: no se encontro el ejecutable de SDIO dentro del ZIP." -ForegroundColor Red
-    Read-Host "Presiona Enter para cerrar" | Out-Null
-    exit
-}
-Start-Process -FilePath $exe.FullName -WorkingDirectory $exe.DirectoryName
-Start-Sleep -Seconds 2
-Remove-Item $work -Recurse -Force -ErrorAction SilentlyContinue
-Write-Host ""
-Write-Host "=== COMPLETADO: SDIO v$sdioVer abierto y listo ===" -ForegroundColor Cyan
-Write-Host "  En SDIO: pulsa el boton verde de PLAY para marcar e instalar todos los"
-Write-Host "  drivers faltantes de golpe, o elige solo los que quieras. Es gratuito."
-Write-Host "  Carpeta instalada (persistente): $baseDir"
-Write-Host ""
-Read-Host "Presiona Enter para cerrar" | Out-Null
-'@
-    $SdTmp = Join-Path $env:TEMP "SHADOWIEX_SDIO.ps1"
-    $SdScript | Out-File $SdTmp -Encoding UTF8 -Force
-    Start-Process powershell.exe -ArgumentList "-NoProfile","-ExecutionPolicy","Bypass","-File","`"$SdTmp`"" -Verb RunAs
-    Update-Status "Instalador de SDIO iniciado (1-click)" "success"
-} })
-$SdCard.Controls.Add($SdBtn)
 
 # --- Card: SHADOWIEX DRIVERS NATIVO (MOTOR PROPIO - SIN TERCEROS) ---
 $NatCard = New-Object System.Windows.Forms.Panel
@@ -2570,7 +2436,7 @@ try {
     for ($k = 0; $k -lt $col.Count; $k++) { $updates += $col.Item($k) }
 } catch {
     Write-Host ("  ERROR: el catalogo no respondio: {0}" -f $_.Exception.Message) -ForegroundColor Red
-    Write-Host "  Alternativa: usa la tarjeta SDIO DRIVERS de SHADOWIEX (PASO 4)." -ForegroundColor Yellow
+    Write-Host "  Alternativa: revisa tu conexion a internet y reintenta en unos minutos." -ForegroundColor Yellow
     Write-Host ""
     Read-Host "Presiona Enter para cerrar" | Out-Null
     exit 1
@@ -2581,8 +2447,8 @@ if ($nupd -eq 0) {
     Write-Host "  El catalogo no tiene drivers nuevos para este equipo." -ForegroundColor Green
     if ($devs0 -gt 0) {
         Write-Host ("  OJO: hay {0} dispositivo(s) con problemas que el catalogo de" -f $devs0) -ForegroundColor Yellow
-        Write-Host "  Microsoft no resuelve: usa la tarjeta SDIO DRIVERS de SHADOWIEX o la" -ForegroundColor Yellow
-        Write-Host "  web del fabricante (ID de hardware en el Administrador de dispositivos)." -ForegroundColor Yellow
+        Write-Host "  Microsoft no resuelve: descarga esos drivers de la web del" -ForegroundColor Yellow
+        Write-Host "  fabricante (ID de hardware en el Administrador de dispositivos)." -ForegroundColor Yellow
     }
 } else {
     Write-Host ("  Encontrados {0} driver(s) listos para descargar e instalar:" -f $nupd) -ForegroundColor Green
@@ -2681,8 +2547,8 @@ if ($picks.Count -gt 0) {
 if ($drvBak -and (Test-Path $drvBak)) { Write-Host "  Copia de seguridad de drivers: $drvBak" }
 Write-Host ("  Dispositivos con problemas: {0} al inicio -> {1} ahora" -f $devs0, $devs1)
 if ($devs1 -gt 0) {
-    Write-Host "  Drivers que Microsoft no publica: usa la tarjeta SDIO DRIVERS de SHADOWIEX" -ForegroundColor Yellow
-    Write-Host "  (o descargalos de la web del fabricante con el ID de hardware)" -ForegroundColor Yellow
+    Write-Host "  Drivers que Microsoft no publica: descargalos de la web del fabricante" -ForegroundColor Yellow
+    Write-Host "  (con el ID de hardware del Administrador de dispositivos)" -ForegroundColor Yellow
 }
 if ($needReboot) {
     Write-Host ""
@@ -2809,7 +2675,7 @@ $CbScroll.Controls.Add($NinDlBtn)
 $CbInfo = New-Object System.Windows.Forms.Panel
 $CbInfoY = $NinBtnY + 38
 $CbInfo.Location = New-Object System.Drawing.Point(15, $CbInfoY)
-$CbInfo.Size = New-Object System.Drawing.Size(990, 122)
+$CbInfo.Size = New-Object System.Drawing.Size(990, 104)
 $CbInfo.BackColor = $Global:Theme.Surface
 Set-RoundedRegion -Control $CbInfo -Radius 6
 $CbScroll.Controls.Add($CbInfo)
@@ -2821,8 +2687,7 @@ $CbSteps = @(
     "PASO 1 - DRIVERS BASE:      el boton INSTALAR detecta tu Chromebook e instala TPM, EC, touchpad y touchscreen.",
     "PASO 2 - AUDIO Y GRAFICOS:  al terminar se abre coolstar.org con la guia de drivers de tu modelo exacto.",
     "PASO 3 - DRIVERS NATIVO:    ESCANEAR + INSTALAR descarga SOLO los drivers necesarios desde el catalogo de Microsoft (motor propio, gratis).",
-    "PASO 4 - SDIO DRIVERS:      1-CLICK abre SDIO (gratis, sin licencia) para los drivers que el catalogo de Microsoft no cubra.",
-    "PASO 5 - PROGRAMAS:         marca en Ninite y pulsa DESCARGAR E INSTALAR para dejar el equipo listo."
+    "PASO 4 - PROGRAMAS:         marca en Ninite y pulsa DESCARGAR E INSTALAR para dejar el equipo listo."
 )
 $CbStepY = 32
 foreach ($CbStep in $CbSteps) {
@@ -2940,11 +2805,11 @@ function Update-PortState {
     if ($srcTxt.Length -gt 50) { $srcTxt = $srcTxt.Substring(0, 47) + "..." }
     $Global:PortLblSrc.Text = $srcTxt
     $Global:PortLblData.Text = $Global:DataDir
-    $verTxt = "v17.9"
+    $verTxt = "v18.0"
     if ($Global:IsExe -and $Global:AppPath -and (Test-Path $Global:AppPath)) {
         try {
             $kb = [math]::Round((Get-Item $Global:AppPath).Length / 1KB, 0)
-            $verTxt = "v17.9  -  ${kb} KB"
+            $verTxt = "v18.0  -  ${kb} KB"
         } catch {}
     }
     $Global:PortLblVer.Text = $verTxt
@@ -2961,7 +2826,7 @@ $PortScroll.Controls.Add((New-SectionTitle -Text "SHADOWIEX PORTABLE - UN SOLO E
 $PortScroll.Controls.Add((New-DescLabel -Text "El mismo programa que ya conoces, como ejecutable portable: copialo a un USB y usalo en cualquier PC sin instalar nada." -X 15 -Y 38 -W 700 -H 18))
 
 # ================= CARD 1: ESTADO DEL MODO PORTABLE =================
-$PortStateCard = New-Card -X 15 -Y 64 -W 522 -H 196 -Accent "Accent"
+$PortStateCard = New-Card -X 15 -Y 64 -W 510 -H 196 -Accent "Accent"
 $PortScroll.Controls.Add($PortStateCard)
 $PortStateCard.Controls.Add((New-Object System.Windows.Forms.Label -Property @{
     Text = "1 - ESTADO DEL MODO PORTABLE"; Location = New-Object System.Drawing.Point(12, 10)
@@ -2999,7 +2864,7 @@ $PortStateCard.Controls.Add((New-Btn -Text "ABRIR CARPETA DE DATOS" -X 192 -Y 15
 }))
 
 # ================= CARD 2: CREAR USB PORTABLE =================
-$PortUsbCard = New-Card -X 15 -Y 272 -W 522 -H 200 -Accent "Warning"
+$PortUsbCard = New-Card -X 15 -Y 272 -W 510 -H 200 -Accent "Warning"
 $PortScroll.Controls.Add($PortUsbCard)
 $PortUsbCard.Controls.Add((New-Object System.Windows.Forms.Label -Property @{
     Text = "2 - CREAR USB PORTABLE"; Location = New-Object System.Drawing.Point(12, 10)
@@ -3023,7 +2888,7 @@ $PortUsbCard.Controls.Add((New-DescLabel -Text "Si ejecutas SHADOWIEX como scrip
 $PortUsbCard.Controls.Add((New-DescLabel -Text "Requisito: USB con al menos 64 MB de espacio libre." -X 12 -Y 174 -W 495 -H 16))
 
 # ================= CARD 3: DESCARGAR EJECUTABLE =================
-$PortDlCard = New-Card -X 15 -Y 484 -W 522 -H 116 -Accent "Success"
+$PortDlCard = New-Card -X 15 -Y 484 -W 510 -H 116 -Accent "Success"
 $PortScroll.Controls.Add($PortDlCard)
 $PortDlCard.Controls.Add((New-Object System.Windows.Forms.Label -Property @{
     Text = "3 - DESCARGAR EJECUTABLE PORTABLE"; Location = New-Object System.Drawing.Point(12, 10)
@@ -3035,7 +2900,7 @@ $PortDlCard.Controls.Add($Global:PortDlBtn)
 $PortDlCard.Controls.Add((New-Btn -Text "VER EN GITHUB" -X 262 -Y 56 -W 140 -H 34 -Color "Secondary" -Tooltip "Abrir la pagina de releases en GitHub" -Action { Start-Process "https://github.com/WalterShadow2001/shadowiex/releases/latest" }))
 
 # ================= CARD 4: REGISTRO =================
-$PortLogCard = New-Card -X 553 -Y 64 -W 522 -H 252 -Accent "Accent"
+$PortLogCard = New-Card -X 535 -Y 64 -W 510 -H 252 -Accent "Accent"
 $PortScroll.Controls.Add($PortLogCard)
 $PortLogCard.Controls.Add((New-Object System.Windows.Forms.Label -Property @{
     Text = "REGISTRO DE OPERACIONES"; Location = New-Object System.Drawing.Point(12, 10)
@@ -3043,7 +2908,7 @@ $PortLogCard.Controls.Add((New-Object System.Windows.Forms.Label -Property @{
 }))
 $Global:PortLogBox = New-Object System.Windows.Forms.RichTextBox
 $Global:PortLogBox.Location = New-Object System.Drawing.Point(12, 34)
-$Global:PortLogBox.Size = New-Object System.Drawing.Size(498, 180)
+$Global:PortLogBox.Size = New-Object System.Drawing.Size(486, 180)
 $Global:PortLogBox.ReadOnly = $true
 $Global:PortLogBox.BackColor = $Global:Theme.BG
 $Global:PortLogBox.ForeColor = $Global:Theme.TextMain
@@ -3053,12 +2918,15 @@ $Global:PortLogBox.DetectUrls = $false
 $PortLogCard.Controls.Add($Global:PortLogBox)
 $Global:PortProgBar = New-Object System.Windows.Forms.ProgressBar
 $Global:PortProgBar.Location = New-Object System.Drawing.Point(12, 222)
-$Global:PortProgBar.Size = New-Object System.Drawing.Size(498, 16)
+$Global:PortProgBar.Size = New-Object System.Drawing.Size(486, 16)
 $PortLogCard.Controls.Add($Global:PortProgBar)
+# La columna derecha de PORTABLE sigue el borde derecho de la ventana
+$PortLogCard.Anchor = [System.Windows.Forms.AnchorStyles]::Top -bor [System.Windows.Forms.AnchorStyles]::Right
 
 # ================= CARD 5: VENTAJAS =================
-$PortAdvCard = New-Card -X 553 -Y 328 -W 522 -H 160 -Accent "Primary"
+$PortAdvCard = New-Card -X 535 -Y 328 -W 510 -H 160 -Accent "Primary"
 $PortScroll.Controls.Add($PortAdvCard)
+$PortAdvCard.Anchor = [System.Windows.Forms.AnchorStyles]::Top -bor [System.Windows.Forms.AnchorStyles]::Right
 $PortAdvCard.Controls.Add((New-Object System.Windows.Forms.Label -Property @{
     Text = "VENTAJAS DEL MODO PORTABLE"; Location = New-Object System.Drawing.Point(12, 10)
     Size = New-Object System.Drawing.Size(300, 16); Font = $Global:Fonts.Small; ForeColor = $Global:Theme.TextMuted
@@ -3081,8 +2949,9 @@ foreach ($adv in $PortAdvantages) {
 }
 
 # ================= CARD 6: COMO USARLO =================
-$PortHowCard = New-Card -X 553 -Y 500 -W 522 -H 100 -Accent "Success"
+$PortHowCard = New-Card -X 535 -Y 500 -W 510 -H 100 -Accent "Success"
 $PortScroll.Controls.Add($PortHowCard)
+$PortHowCard.Anchor = [System.Windows.Forms.AnchorStyles]::Top -bor [System.Windows.Forms.AnchorStyles]::Right
 $PortHowCard.Controls.Add((New-Object System.Windows.Forms.Label -Property @{
     Text = "COMO SE USA"; Location = New-Object System.Drawing.Point(12, 10)
     Size = New-Object System.Drawing.Size(300, 16); Font = $Global:Fonts.Small; ForeColor = $Global:Theme.TextMuted
@@ -3138,7 +3007,7 @@ $Global:PortCopyBtn.Add_Click({ Invoke-Action -Name "CREAR USB PORTABLE" -Btn $t
         $leeme = @(
             "SHADOWIEX PORTABLE - USB",
             "========================",
-            "Creado con SHADOWIEX v17.9 el $(Get-Date -Format 'yyyy-MM-dd HH:mm')",
+            "Creado con SHADOWIEX v18.0 el $(Get-Date -Format 'yyyy-MM-dd HH:mm')",
             "",
             "COMO USARLO:",
             "  1. Conecta este USB a cualquier PC con Windows 10 u 11.",
@@ -3261,9 +3130,11 @@ $ActList = @(
 )
 
 $AY = 115; $AX = 15; $ACol = 0
+$Global:ActCards = @()
 foreach ($A in $ActList) {
     $Card = New-Card -X $AX -Y $AY -W 248 -H 90
     $ActScroll.Controls.Add($Card)
+    $Global:ActCards += ,@($Card, $ACol)
     $Btn = New-Btn -Text $A.Name -X 10 -Y 10 -W 228 -H 36 -Color $A.Color
     $CurrAct = $A.Action
     $Btn.Add_Click({ Invoke-Action -Name $this.Text -Btn $this -Act $CurrAct }.GetNewClosure())
@@ -3272,6 +3143,22 @@ foreach ($A in $ActList) {
     $ACol++
     if ($ACol -ge 4) { $ACol = 0; $AX = 15; $AY += 98 } else { $AX += 256 }
 }
+
+# Tarjetas de ACTIVAR repartidas al redimensionar la ventana
+$ActScroll.Add_Resize({
+    try {
+        $w = $this.ClientSize.Width
+        if ($w -lt 120) { return }
+        $colW = 248; $m = 15
+        $gap = [math]::Floor(($w - $m * 2 - 4 * $colW) / 3)
+        if ($gap -lt 10) { $gap = 10 }
+        $step = $colW + $gap
+        foreach ($p in $Global:ActCards) {
+            $x = $m + [int]$p[1] * $step
+            $p[0].Location = New-Object System.Drawing.Point($x, $p[0].Location.Y)
+        }
+    } catch {}
+})
 
 # Info panel
 $InfoPanel = New-Object System.Windows.Forms.Panel
@@ -3355,9 +3242,11 @@ $TweaksList = @(
 )
 
 $TweakY = 40; $TweakX = 15; $TCol = 0
+$Global:TweakCards = @()
 foreach ($T in $TweaksList) {
     $Card = New-Card -X $TweakX -Y $TweakY -W 248 -H 90
     $TweakScroll.Controls.Add($Card)
+    $Global:TweakCards += ,@($Card, $TCol)
     $Btn = New-Btn -Text $T.Name -X 10 -Y 10 -W 228 -H 36 -Color $T.Color
     $CurrTweakAction = $T.Action
     $Btn.Add_Click({ Invoke-Action -Name $this.Text -Btn $this -Act $CurrTweakAction }.GetNewClosure())
@@ -3518,6 +3407,7 @@ $AVY = $AVSectionY + 30; $AVX = 15; $AVCol = 0
 foreach ($AV in $AVTools) {
     $Card = New-Card -X $AVX -Y $AVY -W 248 -H 90
     $TweakScroll.Controls.Add($Card)
+    $Global:TweakCards += ,@($Card, $AVCol)
     $Btn = New-Btn -Text $AV.Name -X 10 -Y 10 -W 228 -H 36 -Color $AV.Color
     $CurrAVAction = $AV.Action
     $Btn.Add_Click({ Invoke-Action -Name $this.Text -Btn $this -Act $CurrAVAction }.GetNewClosure())
@@ -3526,6 +3416,22 @@ foreach ($AV in $AVTools) {
     $AVCol++
     if ($AVCol -ge 4) { $AVCol = 0; $AVX = 15; $AVY += 98 } else { $AVX += 256 }
 }
+
+# Tarjetas de OPTIMIZAR (tweaks y antivirus) repartidas al redimensionar
+$TweakScroll.Add_Resize({
+    try {
+        $w = $this.ClientSize.Width
+        if ($w -lt 120) { return }
+        $colW = 248; $m = 15
+        $gap = [math]::Floor(($w - $m * 2 - 4 * $colW) / 3)
+        if ($gap -lt 10) { $gap = 10 }
+        $step = $colW + $gap
+        foreach ($p in $Global:TweakCards) {
+            $x = $m + [int]$p[1] * $step
+            $p[0].Location = New-Object System.Drawing.Point($x, $p[0].Location.Y)
+        }
+    } catch {}
+})
 
 # --- Seccion: REMOVER OFFICE ---
 $OfficeSectionY = if ($AVCol -eq 0) { $AVY } else { $AVY + 98 }
@@ -3822,8 +3728,8 @@ $CreditPanel.Location = New-Object System.Drawing.Point(15, $toolsY)
 $CreditPanel.Size = New-Object System.Drawing.Size(500, 70)
 $CreditPanel.BackColor = $Global:Theme.Surface
 $ConfigScroll.Controls.Add($CreditPanel)
-$CreditPanel.Controls.Add((New-Object System.Windows.Forms.Label -Property @{Text = "SHADOWIEX v17.9 Professional PC Toolkit"; Location = New-Object System.Drawing.Point(15, 10); Size = New-Object System.Drawing.Size(470, 20); Font = $Global:Fonts.Header; ForeColor = $Global:Theme.TextDim}))
-$CreditPanel.Controls.Add((New-Object System.Windows.Forms.Label -Property @{Text = "Creado por WDPN (WalterShadow2001)"; Location = New-Object System.Drawing.Point(15, 32); Size = New-Object System.Drawing.Size(470, 16); Font = $Global:Fonts.Small; ForeColor = $Global:Theme.TextMuted}))
+$CreditPanel.Controls.Add((New-Object System.Windows.Forms.Label -Property @{Text = "SHADOWIEX v18.0 Professional PC Toolkit"; Location = New-Object System.Drawing.Point(15, 10); Size = New-Object System.Drawing.Size(470, 20); Font = $Global:Fonts.Header; ForeColor = $Global:Theme.TextDim}))
+$CreditPanel.Controls.Add((New-Object System.Windows.Forms.Label -Property @{Text = "Creado por Walter D.P. (WalterShadow2001)"; Location = New-Object System.Drawing.Point(15, 32); Size = New-Object System.Drawing.Size(470, 16); Font = $Global:Fonts.Small; ForeColor = $Global:Theme.TextMuted}))
 $CreditPanel.Controls.Add((New-Object System.Windows.Forms.Label -Property @{Text = "github.com/WalterShadow2001/shadowiex  |  shadowiex.vercel.app"; Location = New-Object System.Drawing.Point(15, 50); Size = New-Object System.Drawing.Size(470, 16); Font = $Global:Fonts.Small; ForeColor = $Global:Theme.TextDim}))
 
 # ============================================================================
@@ -3870,16 +3776,18 @@ $PortStatusBar.Text = "  Portable: $(if($Global:PortableMode){'SI'}else{'NO'})"
 $PortStatusBar.ForeColor = if($Global:PortableMode){$Global:Theme.Accent}else{$Global:Theme.TextDim}
 [void]$StatusStrip.Items.Add($PortStatusBar)
 
-# Leyenda derecha - Creado por
-$CreditSpring = New-Object System.Windows.Forms.ToolStripStatusLabel
-$CreditSpring.Spring = $true
-[void]$StatusStrip.Items.Add($CreditSpring)
+# Credito del autor. SIN Spring ni Alignment: esa combinacion (la que se
+# usaba antes) NO se renderiza a escala 125% de pantalla (bug conocido de
+# WinForms) y el texto desaparecia; como item normal fluye tras "Portable"
+# y se ve SIEMPRE, a cualquier escala de pantalla.
+$Sep2 = New-Object System.Windows.Forms.ToolStripStatusLabel
+$Sep2.Text = "  |"; $Sep2.ForeColor = $Global:Theme.Border
+[void]$StatusStrip.Items.Add($Sep2)
 
 $CreditLabel = New-Object System.Windows.Forms.ToolStripStatusLabel
-$CreditLabel.Text = "Creado por Walter D.P.  "
+$CreditLabel.Text = "  Creado por Walter D.P."
 $CreditLabel.ForeColor = $Global:Theme.Primary
 $CreditLabel.Font = New-Object System.Drawing.Font("Segoe UI", 8, [System.Drawing.FontStyle]::Italic)
-$CreditLabel.Alignment = [System.Windows.Forms.ToolStripItemAlignment]::Right
 [void]$StatusStrip.Items.Add($CreditLabel)
 
 $Global:Form.Controls.Add($StatusStrip)
@@ -3890,7 +3798,7 @@ $Global:Form.Controls.Add($StatusStrip)
 # Al mostrar la ventana: auto-actualizar MAS (descarga silenciosa de la
 # ultima version de MAS_AIO.cmd con % de progreso en la barra de estado).
 $Global:Form.Add_Shown({ Start-MASAutoUpdate })
-Write-Log "SHADOWIEX v17.9 iniciado"
-Update-Status "SHADOWIEX v17.9 Professional - Listo"
+Write-Log "SHADOWIEX v18.0 iniciado"
+Update-Status "SHADOWIEX v18.0 Professional - Listo"
 if ($Global:SplashForm) { try { $Global:SplashForm.Close(); $Global:SplashForm.Dispose() } catch {} }
 [void]$Global:Form.ShowDialog()

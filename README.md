@@ -1,4 +1,4 @@
-# SHADOWIEX v17.9 - Professional PC Toolkit (Portable)
+# SHADOWIEX v18.0 - Professional PC Toolkit (Portable)
 
 Herramienta profesional de mantenimiento para Windows 10/11, en espanol y 100% gratuita.
 Diagnostico, reparacion, instalaciones, activacion, optimizacion, soporte para Chromebooks
@@ -8,8 +8,8 @@ o desde un USB, en cualquier PC.
 ## Descarga
 
 - **Pagina oficial (recomendada):** https://shadowiex.vercel.app
-- Ejecutable portable: [SHADOWIEX.exe (v17.9)](https://github.com/WalterShadow2001/shadowiex/releases/latest/download/SHADOWIEX.exe)
-- Script de PowerShell: [Shadowiex.ps1 (v17.9)](https://github.com/WalterShadow2001/shadowiex/releases/latest/download/Shadowiex.ps1)
+- Ejecutable portable: [SHADOWIEX.exe (v18.0)](https://github.com/WalterShadow2001/shadowiex/releases/latest/download/SHADOWIEX.exe)
+- Script de PowerShell: [Shadowiex.ps1 (v18.0)](https://github.com/WalterShadow2001/shadowiex/releases/latest/download/Shadowiex.ps1)
 
 ### Opcion 1 - Ejecutable portable (recomendada)
 
@@ -54,7 +54,7 @@ en cada release con [ps2exe](https://github.com/MScholtes/ps2exe):
 | REPARAR | SFC, DISM, CHKDSK, restablecer red, reparar Windows Update |
 | INSTALAR | Programas via Winget/Chocolatey + Office C2R es-MX directo de Microsoft |
 | PORTABLE | Estado del modo portable, crear USB portable, descargar .exe |
-| CHROMEBOOK | Drivers coolstar.org, motor nativo SHADOWIEX Drivers (catalogo Microsoft), SDIO Snappy Driver Origin y Ninite |
+| CHROMEBOOK | Drivers coolstar.org, motor nativo SHADOWIEX Drivers (catalogo Microsoft) y Ninite |
 | ACTIVAR | MAS integrado AUTO-ACTUALIZABLE: HWID, TSforge, Ohook, KMS (Win/Office) |
 | OPTIMIZAR | Tweaks de rendimiento, Chris Titus WinUtil, Optimizer |
 | CONFIG | Herramientas de Windows, registro del programa, sitio oficial |
@@ -63,6 +63,36 @@ en cada release con [ps2exe](https://github.com/MScholtes/ps2exe):
 
 - Windows 10 u 11
 - Permisos de administrador (se solicitan automaticamente al abrir)
+
+## Novedades de v18.0
+
+- **Ventana 100% redimensionable**: antes todo el contenido tenia un tamano fijo
+  (1100 px) y al maximizar la ventana quedaba un enorme espacio muerto negro a
+  la derecha, la franja de pestanas y la barra de estado cortadas a media
+  ventana y la tarjeta RED del diagnostico parcialmente oculta. Ahora:
+  - El area de pestanas, la franja de pestanas y la barra de estado ocupan
+    TODO el ancho y alto de la ventana (TabControl con `Dock Fill`)
+  - El sistema detectado (Windows 11 Pro...) y el chip MODO ADMIN siguen el
+    borde derecho de la ventana (anclados con `Anchor Top,Right`)
+  - DIAGNOSTICO: las 4 tarjetas (CPU / RAM / DISCO / RED) se reparten el
+    ancho disponible y el cuadro de resultado se estira con la ventana
+  - REPARAR, ACTIVAR y OPTIMIZAR: las tarjetas se distribuyen en columnas
+    proporcionales al redimensionar
+  - PORTABLE: la columna de la derecha (registro, ventajas, guia) sigue el
+    borde de la ventana y las tarjetas ya no desbordan el panel
+  - INSTALAR: columna izquierda fija y guia de descargas que se estira
+- **"Creado por Walter D.P." visible en todas partes**: el credito existia en
+  la barra de estado, pero con la combinacion `Spring + Alignment` de
+  ToolStripStatusLabel, que **no se renderiza a escala de pantalla 125%** (bug
+  conocido de WinForms), asi que en pantallas HD con escala el texto
+  desaparecia. Ahora el credito aparece como item normal (visible a cualquier
+  escala), como chip **CREADO POR WALTER DP** en el header de la ventana, en el
+  splash grafico, en el banner de consola del `.ps1` y en la pestana CONFIG.
+- **SDIO eliminado por completo**: pedido del usuario - si SHADOWIEX ya
+  instala los drivers por si solo con su motor nativo (catalogo de Microsoft),
+  el modulo SDIO (Snappy Driver Installer Origin) sobraba. Fuera tarjeta,
+  motor de descarga, guia "PASO 4" y todas las referencias. La tarjeta de
+  drivers de Chromebook (coolstar) se ensancha para ocupar el hueco.
 
 ## Novedades de v17.9
 
@@ -73,63 +103,9 @@ en cada release con [ps2exe](https://github.com/MScholtes/ps2exe):
   AMD, NVIDIA, Realtek...) y descarga e instala SOLO los drivers que el
   equipo necesita. Antes de tocar nada crea punto de restauracion y (si
   quieres) copia de seguridad de los drivers actuales con
-  `pnputil /export-driver`; al final muestra el reporte antes/despues,
-  re-escanea los dispositivos y sugiere SDIO para lo que Microsoft no
-  publica. Instalacion seleccionable driver a driver (ENTER = todos,
+  `pnputil /export-driver`; al final muestra el reporte antes/despues.
+  Instalacion seleccionable driver a driver (ENTER = todos,
   numeros concretos, o N = ninguno) y reinicio solo si hace falta.
-
-## Novedades de v17.8
-
-- **Driver Easy sustituido por SDIO (Snappy Driver Installer Origin)**: SDIO
-  es 100% gratuito y open source (GPL): no necesita licencia, medicina ni
-  activacion, y nunca deja de funcionar con las actualizaciones. El 1-CLICK
-  desinstala Driver Easy si sigue instalado, detecta la ultima version
-  publicada en la pagina oficial del autor (glenn.delahoy.com), descarga el
-  ZIP oficial (verificando su firma SHA256 en la version conocida), lo extrae
-  en una carpeta persistente y abre SDIO listo para buscar e instalar
-  drivers oficiales de los fabricantes.
-- **Sin dependencias de software de pago**: las funciones de Driver Easy Pro
-  requieren licencia oficial; SDIO ofrece lo mismo (escanear, descargar e
-  instalar drivers) de forma completamente libre y actualizada.
-
-## Novedades de v17.7
-
-- **Easy Driver 1-CLICK ahora si actualiza**: si ya tenias Driver Easy
-  instalado, el instalador solo "reparaba" la instalacion y la version
-  quedaba siempre igual. El 1-CLICK ahora cierra Easy Driver, DESINSTALA la
-  version anterior, descarga la ultima version OFICIAL de drivereasy.com,
-  instala en silencio, cierra la ventana que se abre al terminar y muestra
-  la version instalada.
-- **Fuente oficial del fabricante**: Driver Easy se descarga directamente de
-  drivereasy.com (el fabricante publica siempre la version mas reciente en
-  `DriverEasy_Setup.exe`). Se retiro la descarga de paquetes de terceros con
-  parches no oficiales; para las funciones Pro se necesita una licencia
-  oficial.
-
-## Novedades de v17.6
-
-- Easy Driver 1-CLICK: descarga multi-espejo con validacion de archivo y
-  continuacion manual asistida (flujo reemplazado por completo en v17.7 por
-  la actualizacion automatica desde la fuente oficial del fabricante).
-
-## Novedades de v17.5
-
-- **Indicador de progreso en TODAS las acciones**: mientras algo se ejecuta, la
-  barra de estado muestra "EN PROCESO" con una barra animada (marquee) y el
-  boton queda bloqueado; al terminar aparece un aviso flotante COMPLETADO o
-  ERROR. Nunca mas dudas de si el programa esta trabajando o ya acabo.
-- **Reparada la activacion MAS (massgrave)**: el repositorio oficial de MAS
-  cambio de estructura y la URL que usaba SHADOWIEX daba **404** (por eso
-  fallaba). Corregida a la ruta oficial nueva
-  (`MAS/All-In-One-Version-KL/MAS_AIO.cmd`).
-- **Soporte de los switches nuevos de MAS v3**: TSforge ahora se llama `/Z-`
-  y KMS `/K-` (los viejos `/TSforge` y `/KMS` ya no hacian nada en la v3).
-  SHADOWIEX los usa correctamente y mapea solos los viejos si la copia local
-  es v2.x.
-- **MAS se actualiza SOLO**: al abrir SHADOWIEX descarga automaticamente la
-  ultima version de MAS_AIO.cmd (hoy v3.14) en segundo plano, con % de
-  progreso en la barra de estado. Si no hay internet, usa la copia local o la
-  cache anterior; y como ultimo recurso ofrece el modo ONLINE (iex).
 
 ## Novedades de v17.4
 
@@ -142,23 +118,6 @@ en cada release con [ps2exe](https://github.com/MScholtes/ps2exe):
   sobre un chip blanco redondeado, incluso si cargan un logo externo de respaldo
 - **Web oficial**: favicon y logos (nav + footer) usan la misma insignia del
   `.exe`; el logo oscuro ya no desaparece sobre el tema oscuro
-
-## Novedades de v17.3
-
-- **Corregido de raiz: dialogos "Aceptar" en cadena al abrir el .exe** - la causa real
-  era que ps2exe no define `$ExecutablePath` (solo `$ScriptRoot`), asi que el exe
-  ejecutaba el splash de consola: en modo `-noConsole` **cada `Write-Host` abre un
-  MessageBox** (y cada `Write-Host ""` uno VACIO). El exe mostraba ~160 ventanas al
-  abrir, una tras otra. Ahora el exe se detecta bien con `$ScriptRoot` y el splash
-  de consola queda solo para el modo script
-- **Write-Host anulado dentro del .exe**: ninguna funcion puede volver a abrir un
-  dialogo por escribir en consola
-- **Compilacion blindada**: el exe se compila con `noOutput` y `noError`; aunque
-  ocurra un error interno, es imposible que vuelva a salir una ventana de error
-- Deteccion portable corregida en el exe: carpeta `SHADOWIEX_DATA`, USB y elevacion
-  funcionan con la ruta real del .exe (antes quedaban en `System32`)
-- El splash grafico de ventana (logo + version + barra de carga) ahora SI se muestra
-  en el exe (antes la deteccion rota lo saltaba)
 
 ## Novedades de v17.2
 
@@ -190,7 +149,7 @@ en cada release con [ps2exe](https://github.com/MScholtes/ps2exe):
 ## Estructura del repositorio
 
 ```
-Shadowiex.ps1                  Programa principal (v17.9)
+Shadowiex.ps1                  Programa principal (v18.0)
 SHADOWIEX_LOGO.png / .ico      Logo oficial (icono del exe)
 .github/workflows/build-exe.yml Compila SHADOWIEX.exe en cada release (GUI, sin consola)
 MAS_AIO.cmd                    Microsoft Activation Scripts (activacion offline)
@@ -199,7 +158,7 @@ TSforge_Activation.cmd         TSforge por separado
 
 ## Creditos
 
-- Creado por **WDPN (WalterShadow2001)**
+- Creado por **Walter D.P. (WalterShadow2001)**
 - MAS: https://github.com/massgravel/Microsoft-Activation-Scripts
 - Drivers Chromebook: https://coolstar.org
 - ps2exe (compilacion del exe portable): https://github.com/MScholtes/ps2exe
