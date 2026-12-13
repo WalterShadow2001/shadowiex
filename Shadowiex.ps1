@@ -1,17 +1,18 @@
 <#
 .SYNOPSIS
-    SHADOWIEX v17.7 - Professional PC Toolkit
+    SHADOWIEX v17.8 - Professional PC Toolkit
 .DESCRIPTION
     Herramienta profesional de diagnostico, reparacion, instalacion y activacion.
     MAS AUTO-ACTUALIZABLE: al iniciar descarga solo la ultima version de
     MAS_AIO.cmd (hoy v3.14), con los switches nuevos de MAS v3 corregidos.
-    EASY DRIVER 1-CLICK: actualiza Driver Easy de verdad - cierra el
-    programa, DESINSTALA la version anterior (la causa de que "siguiera la
-    misma version" era que el instalador reparaba la instalacion previa),
-    descarga la ultima version OFICIAL desde drivereasy.com
-    (DriverEasy_Setup.exe, el fabricante publica siempre la mas reciente en
-    esa URL fija), instala en silencio y cierra la ventana que se abre al
-    terminar. Todo desde la fuente oficial, sin paquetes de terceros.
+    SDIO DRIVERS 1-CLICK: Driver Easy queda sustituido por Snappy Driver
+    Installer Origin (SDIO), 100% gratuito y open source (GPL), sin
+    licencias ni activaciones. El 1-CLICK desinstala Driver Easy si sigue
+    instalado, detecta la ultima version publicada en la pagina oficial del
+    autor (glenn.delahoy.com), descarga el ZIP oficial (con verificacion de
+    firma SHA256 en la version conocida), lo extrae en una carpeta
+    persistente (LOCALAPPDATA\SHADOWIEX\SDIO) y abre SDIO listo para
+    buscar e instalar drivers de los fabricantes.
     Indicador de progreso en TODAS las acciones: barra EN PROCESO animada
     en la barra de estado + aviso flotante COMPLETADO / ERROR al terminar.
     Descargas directas Office C2R (es-MX) y herramientas.
@@ -95,7 +96,7 @@ foreach ($line in $SplashLines) {
 }
 Write-Host ""
 Write-Host "  +===================================================+" -ForegroundColor DarkCyan
-Write-Host "  |            S H A D O W I E X   v17.7              |" -ForegroundColor Cyan
+Write-Host "  |            S H A D O W I E X   v17.8              |" -ForegroundColor Cyan
 Write-Host "  |    Professional PC Toolkit  +  MODO PORTABLE      |" -ForegroundColor Gray
 Write-Host "  +===================================================+" -ForegroundColor DarkCyan
 Write-Host ""
@@ -890,7 +891,7 @@ if ($Global:ShadowIsExe) {
     $Global:SplashForm.Controls.Add($SpTitle)
 
     $SpVer = New-Object System.Windows.Forms.Label
-    $SpVer.Text = "v17.7 PRO   +   MODO PORTABLE"
+    $SpVer.Text = "v17.8 PRO   +   MODO PORTABLE"
     $SpVer.Location = New-Object System.Drawing.Point(10, 208)
     $SpVer.Size = New-Object System.Drawing.Size(460, 18)
     $SpVer.Font = $Global:Fonts.Button
@@ -955,7 +956,7 @@ if ($Global:ShadowIsExe) {
 #  FORMULARIO PRINCIPAL
 # ============================================================================
 $Global:Form = New-Object System.Windows.Forms.Form
-$Global:Form.Text = "SHADOWIEX v17.7"
+$Global:Form.Text = "SHADOWIEX v17.8"
 $Global:Form.Size = New-Object System.Drawing.Size(1100, 750)
 $Global:Form.StartPosition = "CenterScreen"
 $Global:Form.BackColor = $Global:Theme.BG
@@ -1022,7 +1023,7 @@ $VersionChip.BackColor = $Global:Theme.Primary
 Set-RoundedRegion -Control $VersionChip -Radius 12
 $HeaderPanel.Controls.Add($VersionChip)
 $VersionChip.Controls.Add((New-Object System.Windows.Forms.Label -Property @{
-    Text = "v17.7 PRO"; Location = New-Object System.Drawing.Point(0, 4); Size = New-Object System.Drawing.Size(106, 16)
+    Text = "v17.8 PRO"; Location = New-Object System.Drawing.Point(0, 4); Size = New-Object System.Drawing.Size(106, 16)
     Font = $Global:Fonts.Small; ForeColor = [System.Drawing.Color]::White; TextAlign = [System.Drawing.ContentAlignment]::TopCenter
 }))
 
@@ -2068,7 +2069,7 @@ $OptCard.Controls.Add($OptBtn)
 
 
 # ============================================================================
-#  CHROMEBOOK TAB (drivers coolstar + Easy Driver + Ninite)
+#  CHROMEBOOK TAB (drivers coolstar + SDIO drivers + Ninite)
 # ============================================================================
 $CbScroll = New-Object System.Windows.Forms.Panel
 $CbScroll.Dock = [System.Windows.Forms.DockStyle]::Fill
@@ -2209,32 +2210,35 @@ Read-Host | Out-Null
 } })
 $CbDrvCard.Controls.Add($CbDrvBtn)
 
-# --- Card: EASY DRIVER (ACTUALIZACION A LA ULTIMA VERSION) ---
-$EdCard = New-Object System.Windows.Forms.Panel
-$EdCard.Location = New-Object System.Drawing.Point(525, 62)
-$EdCard.Size = New-Object System.Drawing.Size(500, 66)
-$EdCard.BackColor = $Global:Theme.SurfaceLight
-Set-RoundedRegion -Control $EdCard -Radius 6
-$CbScroll.Controls.Add($EdCard)
-$EdCard.Controls.Add((New-Object System.Windows.Forms.Label -Property @{
-    Text = "Easy Driver - Actualizar a la ultima version (drivereasy.com)"; Location = New-Object System.Drawing.Point(10, 8)
+# --- Card: SDIO DRIVERS (SNAPPY DRIVER INSTALLER ORIGIN - REEMPLAZA DRIVER EASY) ---
+$SdCard = New-Object System.Windows.Forms.Panel
+$SdCard.Location = New-Object System.Drawing.Point(525, 62)
+$SdCard.Size = New-Object System.Drawing.Size(500, 66)
+$SdCard.BackColor = $Global:Theme.SurfaceLight
+Set-RoundedRegion -Control $SdCard -Radius 6
+$CbScroll.Controls.Add($SdCard)
+$SdCard.Controls.Add((New-Object System.Windows.Forms.Label -Property @{
+    Text = "SDIO Drivers - Snappy Driver Installer Origin (100% gratis)"; Location = New-Object System.Drawing.Point(10, 8)
     Size = New-Object System.Drawing.Size(380, 18); Font = $Global:Fonts.Normal; ForeColor = $Global:Theme.TextMain
 }))
-$EdCard.Controls.Add((New-DescLabel -Text "Desinstala la version anterior, descarga la ultima oficial e instala en silencio - 1 click" -X 10 -Y 32 -W 380 -H 28))
-$EdBtn = New-Btn -Text "1-CLICK" -X 398 -Y 13 -W 92 -H 40 -Color "Accent"
-$EdBtn.Add_Click({ Invoke-Action -Name "EASY DRIVER 1-CLICK" -Btn $this -Act {
-    $R = [System.Windows.Forms.MessageBox]::Show("SHADOWIEX hara esto automaticamente:`n1. Cerrar Easy Driver (si esta abierto)`n2. DESINSTALAR la version anterior de Driver Easy`n3. Descargar la ultima version OFICIAL desde drivereasy.com`n4. Instalar en silencio y cerrar la ventana al terminar`n`nContinuar?", "SHADOWIEX - Easy Driver", 4, [System.Windows.Forms.MessageBoxIcon]::Information)
+$SdCard.Controls.Add((New-DescLabel -Text "Reemplazo de Driver Easy: open source, sin licencia ni activacion. Desinstala Driver Easy y abre SDIO listo para buscar drivers - 1 click" -X 10 -Y 32 -W 380 -H 28))
+$SdBtn = New-Btn -Text "1-CLICK" -X 398 -Y 13 -W 92 -H 40 -Color "Accent"
+$SdBtn.Add_Click({ Invoke-Action -Name "SDIO DRIVERS 1-CLICK" -Btn $this -Act {
+    $R = [System.Windows.Forms.MessageBox]::Show("SHADOWIEX reemplaza Driver Easy por SDIO (Snappy Driver Installer Origin):`n`nSDIO es 100% GRATIS y open source: no usa licencias, ni medicina, ni activacion.`n`nSHADOWIEX hara esto automaticamente:`n1. DESINSTALAR Driver Easy (si sigue instalado)`n2. Detectar la ULTIMA version publicada en la pagina oficial del autor (glenn.delahoy.com)`n3. Descargar el ZIP oficial y verificarlo`n4. Extraerlo en una carpeta fija y ABRIR SDIO listo para instalar tus drivers`n`nContinuar?", "SHADOWIEX - SDIO Drivers", 4, [System.Windows.Forms.MessageBoxIcon]::Information)
     if ($R -ne 6) { return }
-    Update-Status "Preparando Easy Driver (1-click)..."
-    Write-Log "Easy Driver 1-click iniciado"
-    $EdScript = @'
+    Update-Status "Preparando SDIO (1-click)..."
+    Write-Log "SDIO 1-click iniciado (reemplazo de Driver Easy)"
+    $SdScript = @'
 $ErrorActionPreference = 'Continue'
 [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
-Write-Host "=== SHADOWIEX - Easy Driver: actualizacion a la ultima version ===" -ForegroundColor Cyan
+Write-Host "=== SHADOWIEX - SDIO Drivers: Snappy Driver Installer Origin ===" -ForegroundColor Cyan
+Write-Host "    Reemplazo de Driver Easy - 100% gratis y open source (GPL)" -ForegroundColor DarkGray
 
-$work = Join-Path $env:TEMP "SHADOWIEX_EasyDriver"
+$work = Join-Path $env:TEMP "SHADOWIEX_SDIO"
 if (Test-Path $work) { Remove-Item $work -Recurse -Force -ErrorAction SilentlyContinue }
 New-Item -ItemType Directory -Force -Path $work | Out-Null
+$sdioHome = Join-Path $env:LOCALAPPDATA "SHADOWIEX\SDIO"
+New-Item -ItemType Directory -Force -Path $sdioHome | Out-Null
 
 function Get-DEInstalado {
     $found = $null
@@ -2249,15 +2253,15 @@ function Get-DEInstalado {
     return $found
 }
 
-Write-Host "[1/6] Cerrando Easy Driver (si esta abierto)..."
+Write-Host "[1/6] Cerrando Driver Easy y SDIO (si estan abiertos)..."
 Get-Process -Name "DriverEasy*" -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
+Get-Process -Name "SDIO*" -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
 Start-Sleep -Milliseconds 700
 
-Write-Host "[2/6] Buscando una version anterior de Driver Easy..."
+Write-Host "[2/6] Desinstalando Driver Easy (si sigue instalado)..."
 $prev = Get-DEInstalado
 if ($prev) {
-    Write-Host "  Encontrada: $($prev.DisplayName) v$($prev.DisplayVersion)" -ForegroundColor Yellow
-    Write-Host "[3/6] Desinstalando la version anterior (en silencio)..."
+    Write-Host "  Encontrado: $($prev.DisplayName) v$($prev.DisplayVersion)" -ForegroundColor Yellow
     $us = "$($prev.UninstallString)"
     try {
         if ($us -match 'msiexec' -and $us -match '\{[0-9A-Fa-f\-]{36}\}') {
@@ -2279,82 +2283,127 @@ if ($prev) {
         if (Test-Path $d) { Remove-Item $d -Recurse -Force -ErrorAction SilentlyContinue }
     }
     if (Get-DEInstalado) {
-        Write-Host "  La desinstalacion automatica no termino bien - desinstalacion manual asistida." -ForegroundColor Yellow
+        Write-Host "  La desinstalacion automatica no termino - desinstalacion manual asistida." -ForegroundColor Yellow
+        Write-Host "  (Si prefieres saltarte este paso, cierra el Panel y vuelve aqui.)"
         Start-Process appwiz.cpl
         Read-Host "  Desinstala 'Driver Easy' en la ventana que se abrio; luego vuelve aqui y presiona Enter" | Out-Null
     } else {
-        Write-Host "  OK - version anterior desinstalada" -ForegroundColor Green
+        Write-Host "  OK - Driver Easy desinstalado" -ForegroundColor Green
     }
 } else {
-    Write-Host "[3/6] No hay version anterior - instalacion limpia" -ForegroundColor Green
+    Write-Host "  No hay Driver Easy instalado - continuamos limpio" -ForegroundColor Green
 }
 
-Write-Host "[4/6] Descargando la ultima version oficial de drivereasy.com (~13 MB)..."
-$setup = Join-Path $work "DriverEasy_Setup.exe"
+$ua = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36'
+
+Write-Host "[3/6] Buscando la ultima version publicada de SDIO..."
+$sdioVer = $null
+try {
+    $wc0 = New-Object System.Net.WebClient
+    $wc0.Headers.Add('User-Agent', $ua)
+    $page = $wc0.DownloadString('https://www.glenn.delahoy.com/snappy-driver-installer-origin/')
+    $mats = [regex]::Matches($page, 'SDIO_([0-9][0-9.]*)\.zip')
+    foreach ($m in $mats) {
+        $v = $m.Groups[1].Value.Trim('.')
+        if ($v -match '^[0-9]+(\.[0-9]+)*$') {
+            try {
+                $vv = [version]$v
+                if (-not $sdioVer) { $sdioVer = $v }
+                else { try { if ($vv -gt [version]($sdioVer.Trim('.'))) { $sdioVer = $v } } catch { } }
+            } catch { }
+        }
+    }
+} catch { }
+if ($sdioVer) {
+    Write-Host "  Ultima version publicada: $sdioVer" -ForegroundColor Green
+} else {
+    $sdioVer = '2.0.9.894'
+    Write-Host "  No se pudo leer la pagina oficial - se usa la ultima version verificada: $sdioVer" -ForegroundColor Yellow
+}
+
+Write-Host "[4/6] Descargando SDIO v$sdioVer desde glenn.delahoy.com..."
+$zip = Join-Path $work "SDIO_$sdioVer.zip"
 $wc = New-Object System.Net.WebClient
-$wc.Headers.Add('User-Agent', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36')
+$wc.Headers.Add('User-Agent', $ua)
 $dlOk = $false
-foreach ($u in @('https://www.drivereasy.com/DriverEasy_Setup.exe', 'https://download.drivereasy.com/DriverEasy_Setup.exe')) {
+$urls = @("https://www.glenn.delahoy.com/downloads/sdio/SDIO_$sdioVer.zip")
+if ($sdioVer -ne '2.0.9.894') { $urls += 'https://www.glenn.delahoy.com/downloads/sdio/SDIO_2.0.9.894.zip' }
+foreach ($u in $urls) {
     try {
-        $wc.DownloadFile($u, $setup)
-        $sz = (Get-Item $setup -ErrorAction Stop).Length
-        $fs = [System.IO.File]::OpenRead($setup); $sig = New-Object byte[] 2; [void]$fs.Read($sig, 0, 2); $fs.Close()
-        if ($sz -lt 3MB) { throw "archivo incompleto ($([math]::Round($sz/1MB,2)) MB)" }
-        if ([System.Text.Encoding]::ASCII.GetString($sig) -ne 'MZ') { throw "el archivo no es un instalador valido" }
-        Write-Host "  OK: $([math]::Round($sz/1MB,1)) MB, instalador autentico de drivereasy.com" -ForegroundColor Green
+        $wc.DownloadFile($u, $zip)
+        $sz = (Get-Item $zip -ErrorAction Stop).Length
+        $fs = [System.IO.File]::OpenRead($zip); $sig = New-Object byte[] 2; [void]$fs.Read($sig, 0, 2); $fs.Close()
+        if ($sz -lt 2MB) { throw "archivo incompleto ($([math]::Round($sz/1MB,2)) MB)" }
+        if ([System.Text.Encoding]::ASCII.GetString($sig) -ne 'PK') { throw "el archivo descargado no es un ZIP valido" }
+        if ($u -match 'SDIO_2\.0\.9\.894\.zip') {
+            $real = (Get-FileHash $zip -Algorithm SHA256).Hash
+            if ($real -ne '9971D677907613DAD037D024483424E2C9613DAA5946D100942A78F5286FF6B9') { throw "la firma SHA256 del ZIP no coincide con la oficial" }
+            Write-Host "  Firma SHA256 verificada contra la oficial publicada" -ForegroundColor Green
+        }
+        Write-Host "  OK: $([math]::Round($sz/1MB,1)) MB, ZIP oficial de glenn.delahoy.com" -ForegroundColor Green
         $dlOk = $true
         break
     } catch {
         Write-Host "  Fallo la descarga: $($_.Exception.Message)" -ForegroundColor Yellow
-        if (Test-Path $setup) { Remove-Item $setup -Force -ErrorAction SilentlyContinue }
+        if (Test-Path $zip) { Remove-Item $zip -Force -ErrorAction SilentlyContinue }
     }
 }
 if (-not $dlOk) {
     Write-Host "Descarga automatica fallida - descarga manual asistida." -ForegroundColor Yellow
-    Start-Process "https://www.drivereasy.com/"
+    Start-Process "https://www.glenn.delahoy.com/snappy-driver-installer-origin/"
     Start-Process $work
-    Read-Host "  Descarga el DriverEasy_Setup.exe y colocalo en la carpeta abierta; luego presiona Enter" | Out-Null
-    if (Test-Path $setup) { $dlOk = $true }
+    Read-Host "  Descarga el ZIP de SDIO (boton de descarga) y colocalo en la carpeta abierta; luego presiona Enter" | Out-Null
+    $z2 = Get-ChildItem $work -Filter '*.zip' -ErrorAction SilentlyContinue | Sort-Object LastWriteTime -Descending | Select-Object -First 1
+    if ($z2) { $zip = $z2.FullName; $dlOk = $true }
 }
 if (-not $dlOk) {
-    Write-Host "No se encontro el instalador - se cerrara." -ForegroundColor Red
+    Write-Host "No se encontro el ZIP de SDIO - se cerrara." -ForegroundColor Red
     Read-Host "Presiona Enter para cerrar" | Out-Null
     exit
 }
 
-Write-Host "[5/6] Instalando Easy Driver en silencio..."
-$p = Start-Process $setup -ArgumentList '/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART' -Wait -PassThru
-Start-Sleep -Seconds 2
-$nueva = Get-DEInstalado
-if (-not $nueva) {
-    Write-Host "  El modo silencioso no completo - se abrira el instalador en modo normal." -ForegroundColor Yellow
-    Write-Host "  Pulsa Instalar y luego Finalizar en la ventana del instalador; aqui seguimos solos."
-    Start-Process $setup -Wait
-    Start-Sleep -Seconds 2
-    $nueva = Get-DEInstalado
-} else {
-    Write-Host "  OK (codigo $($p.ExitCode))" -ForegroundColor Green
+Write-Host "[5/6] Extrayendo SDIO en $sdioHome ..."
+try {
+    Expand-Archive -Path $zip -DestinationPath $sdioHome -Force
+} catch {
+    Write-Host "  ERROR al extraer: $($_.Exception.Message)" -ForegroundColor Red
+    Read-Host "Presiona Enter para cerrar" | Out-Null
+    exit
 }
+if ([IO.Path]::GetFileName($zip) -match '^SDIO_([0-9.]+)\.zip$') { $sdioVer = $Matches[1] }
+$baseDir = Join-Path $sdioHome "SDIO_$sdioVer"
+if (-not (Test-Path $baseDir)) { $baseDir = $sdioHome }
 
-Write-Host "[6/6] Cerrando la ventana que se abrio al terminar..."
-Get-Process -Name "DriverEasy*" -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
-Start-Sleep -Seconds 1
-if ($nueva) {
-    Write-Host "  Version instalada ahora: $($nueva.DisplayName) v$($nueva.DisplayVersion)" -ForegroundColor Green
-} else {
-    Write-Host "  No se pudo confirmar la version instalada - revisa el menu Inicio" -ForegroundColor Yellow
+Write-Host "[6/6] Abriendo SDIO..."
+$exe = $null
+if ([Environment]::Is64BitOperatingSystem) {
+    $exe = Get-ChildItem $baseDir -Recurse -Filter 'SDIO_x64*.exe' -ErrorAction SilentlyContinue | Select-Object -First 1
 }
-Remove-Item $setup -Force -ErrorAction SilentlyContinue
+if (-not $exe) {
+    $exe = Get-ChildItem $baseDir -Recurse -Filter 'SDIO_R*.exe' -ErrorAction SilentlyContinue | Where-Object { $_.Name -notlike 'SDIO_x64*' } | Select-Object -First 1
+}
+if (-not $exe) {
+    Write-Host "  ERROR: no se encontro el ejecutable de SDIO dentro del ZIP." -ForegroundColor Red
+    Read-Host "Presiona Enter para cerrar" | Out-Null
+    exit
+}
+Start-Process -FilePath $exe.FullName -WorkingDirectory $exe.DirectoryName
+Start-Sleep -Seconds 2
+Remove-Item $work -Recurse -Force -ErrorAction SilentlyContinue
 Write-Host ""
-Write-Host "=== COMPLETADO: Easy Driver actualizado a la ultima version ===" -ForegroundColor Cyan
+Write-Host "=== COMPLETADO: SDIO v$sdioVer abierto y listo ===" -ForegroundColor Cyan
+Write-Host "  En SDIO: pulsa el boton verde de PLAY para marcar e instalar todos los"
+Write-Host "  drivers faltantes de golpe, o elige solo los que quieras. Es gratuito."
+Write-Host "  Carpeta instalada (persistente): $baseDir"
+Write-Host ""
 Read-Host "Presiona Enter para cerrar" | Out-Null
 '@
-    $EdTmp = Join-Path $env:TEMP "SHADOWIEX_EasyDriver.ps1"
-    $EdScript | Out-File $EdTmp -Encoding UTF8 -Force
-    Start-Process powershell.exe -ArgumentList "-NoProfile","-ExecutionPolicy","Bypass","-File","`"$EdTmp`"" -Verb RunAs
-    Update-Status "Actualizador de Easy Driver iniciado (1-click)" "success"
+    $SdTmp = Join-Path $env:TEMP "SHADOWIEX_SDIO.ps1"
+    $SdScript | Out-File $SdTmp -Encoding UTF8 -Force
+    Start-Process powershell.exe -ArgumentList "-NoProfile","-ExecutionPolicy","Bypass","-File","`"$SdTmp`"" -Verb RunAs
+    Update-Status "Instalador de SDIO iniciado (1-click)" "success"
 } })
-$EdCard.Controls.Add($EdBtn)
+$SdCard.Controls.Add($SdBtn)
 
 # --- NINITE: INSTALADOR MULTIPLE ---
 $CbScroll.Controls.Add((New-Object System.Windows.Forms.Panel -Property @{
@@ -2472,7 +2521,7 @@ $CbInfo.Controls.Add((New-Object System.Windows.Forms.Label -Property @{
 $CbSteps = @(
     "PASO 1 - DRIVERS BASE:      el boton INSTALAR detecta tu Chromebook e instala TPM, EC, touchpad y touchscreen.",
     "PASO 2 - AUDIO Y GRAFICOS:  al terminar se abre coolstar.org con la guia de drivers de tu modelo exacto.",
-    "PASO 3 - EASY DRIVER:       1-CLICK desinstala la version anterior e instala la ultima para buscar drivers restantes.",
+    "PASO 3 - SDIO DRIVERS:      1-CLICK reemplaza Driver Easy por SDIO (gratis, sin licencia) y lo abre listo para los drivers restantes.",
     "PASO 4 - PROGRAMAS:         marca en Ninite y pulsa DESCARGAR E INSTALAR para dejar el equipo listo."
 )
 $CbStepY = 32
@@ -2591,11 +2640,11 @@ function Update-PortState {
     if ($srcTxt.Length -gt 50) { $srcTxt = $srcTxt.Substring(0, 47) + "..." }
     $Global:PortLblSrc.Text = $srcTxt
     $Global:PortLblData.Text = $Global:DataDir
-    $verTxt = "v17.7"
+    $verTxt = "v17.8"
     if ($Global:IsExe -and $Global:AppPath -and (Test-Path $Global:AppPath)) {
         try {
             $kb = [math]::Round((Get-Item $Global:AppPath).Length / 1KB, 0)
-            $verTxt = "v17.7  -  ${kb} KB"
+            $verTxt = "v17.8  -  ${kb} KB"
         } catch {}
     }
     $Global:PortLblVer.Text = $verTxt
@@ -2789,7 +2838,7 @@ $Global:PortCopyBtn.Add_Click({ Invoke-Action -Name "CREAR USB PORTABLE" -Btn $t
         $leeme = @(
             "SHADOWIEX PORTABLE - USB",
             "========================",
-            "Creado con SHADOWIEX v17.7 el $(Get-Date -Format 'yyyy-MM-dd HH:mm')",
+            "Creado con SHADOWIEX v17.8 el $(Get-Date -Format 'yyyy-MM-dd HH:mm')",
             "",
             "COMO USARLO:",
             "  1. Conecta este USB a cualquier PC con Windows 10 u 11.",
@@ -3473,7 +3522,7 @@ $CreditPanel.Location = New-Object System.Drawing.Point(15, $toolsY)
 $CreditPanel.Size = New-Object System.Drawing.Size(500, 70)
 $CreditPanel.BackColor = $Global:Theme.Surface
 $ConfigScroll.Controls.Add($CreditPanel)
-$CreditPanel.Controls.Add((New-Object System.Windows.Forms.Label -Property @{Text = "SHADOWIEX v17.7 Professional PC Toolkit"; Location = New-Object System.Drawing.Point(15, 10); Size = New-Object System.Drawing.Size(470, 20); Font = $Global:Fonts.Header; ForeColor = $Global:Theme.TextDim}))
+$CreditPanel.Controls.Add((New-Object System.Windows.Forms.Label -Property @{Text = "SHADOWIEX v17.8 Professional PC Toolkit"; Location = New-Object System.Drawing.Point(15, 10); Size = New-Object System.Drawing.Size(470, 20); Font = $Global:Fonts.Header; ForeColor = $Global:Theme.TextDim}))
 $CreditPanel.Controls.Add((New-Object System.Windows.Forms.Label -Property @{Text = "Creado por WDPN (WalterShadow2001)"; Location = New-Object System.Drawing.Point(15, 32); Size = New-Object System.Drawing.Size(470, 16); Font = $Global:Fonts.Small; ForeColor = $Global:Theme.TextMuted}))
 $CreditPanel.Controls.Add((New-Object System.Windows.Forms.Label -Property @{Text = "github.com/WalterShadow2001/shadowiex  |  shadowiex.vercel.app"; Location = New-Object System.Drawing.Point(15, 50); Size = New-Object System.Drawing.Size(470, 16); Font = $Global:Fonts.Small; ForeColor = $Global:Theme.TextDim}))
 
@@ -3541,7 +3590,7 @@ $Global:Form.Controls.Add($StatusStrip)
 # Al mostrar la ventana: auto-actualizar MAS (descarga silenciosa de la
 # ultima version de MAS_AIO.cmd con % de progreso en la barra de estado).
 $Global:Form.Add_Shown({ Start-MASAutoUpdate })
-Write-Log "SHADOWIEX v17.7 iniciado"
-Update-Status "SHADOWIEX v17.7 Professional - Listo"
+Write-Log "SHADOWIEX v17.8 iniciado"
+Update-Status "SHADOWIEX v17.8 Professional - Listo"
 if ($Global:SplashForm) { try { $Global:SplashForm.Close(); $Global:SplashForm.Dispose() } catch {} }
 [void]$Global:Form.ShowDialog()

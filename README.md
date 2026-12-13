@@ -1,4 +1,4 @@
-# SHADOWIEX v17.6 - Professional PC Toolkit (Portable)
+# SHADOWIEX v17.8 - Professional PC Toolkit (Portable)
 
 Herramienta profesional de mantenimiento para Windows 10/11, en espanol y 100% gratuita.
 Diagnostico, reparacion, instalaciones, activacion, optimizacion, soporte para Chromebooks
@@ -8,8 +8,8 @@ o desde un USB, en cualquier PC.
 ## Descarga
 
 - **Pagina oficial (recomendada):** https://shadowiex.vercel.app
-- Ejecutable portable: [SHADOWIEX.exe (v17.6)](https://github.com/WalterShadow2001/shadowiex/releases/latest/download/SHADOWIEX.exe)
-- Script de PowerShell: [Shadowiex.ps1 (v17.6)](https://github.com/WalterShadow2001/shadowiex/releases/latest/download/Shadowiex.ps1)
+- Ejecutable portable: [SHADOWIEX.exe (v17.8)](https://github.com/WalterShadow2001/shadowiex/releases/latest/download/SHADOWIEX.exe)
+- Script de PowerShell: [Shadowiex.ps1 (v17.8)](https://github.com/WalterShadow2001/shadowiex/releases/latest/download/Shadowiex.ps1)
 
 ### Opcion 1 - Ejecutable portable (recomendada)
 
@@ -54,7 +54,7 @@ en cada release con [ps2exe](https://github.com/MScholtes/ps2exe):
 | REPARAR | SFC, DISM, CHKDSK, restablecer red, reparar Windows Update |
 | INSTALAR | Programas via Winget/Chocolatey + Office C2R es-MX directo de Microsoft |
 | PORTABLE | Estado del modo portable, crear USB portable, descargar .exe |
-| CHROMEBOOK | Drivers coolstar.org, Easy Driver (actualizable 1-CLICK desde la fuente oficial) y Ninite |
+| CHROMEBOOK | Drivers coolstar.org, SDIO Snappy Driver Origin (gratis, 1-CLICK) y Ninite |
 | ACTIVAR | MAS integrado AUTO-ACTUALIZABLE: HWID, TSforge, Ohook, KMS (Win/Office) |
 | OPTIMIZAR | Tweaks de rendimiento, Chris Titus WinUtil, Optimizer |
 | CONFIG | Herramientas de Windows, registro del programa, sitio oficial |
@@ -63,6 +63,20 @@ en cada release con [ps2exe](https://github.com/MScholtes/ps2exe):
 
 - Windows 10 u 11
 - Permisos de administrador (se solicitan automaticamente al abrir)
+
+## Novedades de v17.8
+
+- **Driver Easy sustituido por SDIO (Snappy Driver Installer Origin)**: SDIO
+  es 100% gratuito y open source (GPL): no necesita licencia, medicina ni
+  activacion, y nunca deja de funcionar con las actualizaciones. El 1-CLICK
+  desinstala Driver Easy si sigue instalado, detecta la ultima version
+  publicada en la pagina oficial del autor (glenn.delahoy.com), descarga el
+  ZIP oficial (verificando su firma SHA256 en la version conocida), lo extrae
+  en una carpeta persistente y abre SDIO listo para buscar e instalar
+  drivers oficiales de los fabricantes.
+- **Sin dependencias de software de pago**: las funciones de Driver Easy Pro
+  requieren licencia oficial; SDIO ofrece lo mismo (escanear, descargar e
+  instalar drivers) de forma completamente libre y actualizada.
 
 ## Novedades de v17.7
 
@@ -162,7 +176,7 @@ en cada release con [ps2exe](https://github.com/MScholtes/ps2exe):
 ## Estructura del repositorio
 
 ```
-Shadowiex.ps1                  Programa principal (v17.6)
+Shadowiex.ps1                  Programa principal (v17.8)
 SHADOWIEX_LOGO.png / .ico      Logo oficial (icono del exe)
 .github/workflows/build-exe.yml Compila SHADOWIEX.exe en cada release (GUI, sin consola)
 MAS_AIO.cmd                    Microsoft Activation Scripts (activacion offline)
