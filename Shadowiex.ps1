@@ -1,13 +1,17 @@
 <#
 .SYNOPSIS
-    SHADOWIEX v17.6 - Professional PC Toolkit
+    SHADOWIEX v17.7 - Professional PC Toolkit
 .DESCRIPTION
     Herramienta profesional de diagnostico, reparacion, instalacion y activacion.
     MAS AUTO-ACTUALIZABLE: al iniciar descarga solo la ultima version de
     MAS_AIO.cmd (hoy v3.14), con los switches nuevos de MAS v3 corregidos.
-    EASY DRIVER 1-CLICK: version 2026 (v7.2.3.6590) de la pagina oficial de
-    zdescargas, descarga multi-espejo (PixelDrain/MediaFire), validacion de
-    firma RAR y continuacion manual asistida si todos los espejos fallan.
+    EASY DRIVER 1-CLICK: actualiza Driver Easy de verdad - cierra el
+    programa, DESINSTALA la version anterior (la causa de que "siguiera la
+    misma version" era que el instalador reparaba la instalacion previa),
+    descarga la ultima version OFICIAL desde drivereasy.com
+    (DriverEasy_Setup.exe, el fabricante publica siempre la mas reciente en
+    esa URL fija), instala en silencio y cierra la ventana que se abre al
+    terminar. Todo desde la fuente oficial, sin paquetes de terceros.
     Indicador de progreso en TODAS las acciones: barra EN PROCESO animada
     en la barra de estado + aviso flotante COMPLETADO / ERROR al terminar.
     Descargas directas Office C2R (es-MX) y herramientas.
@@ -91,7 +95,7 @@ foreach ($line in $SplashLines) {
 }
 Write-Host ""
 Write-Host "  +===================================================+" -ForegroundColor DarkCyan
-Write-Host "  |            S H A D O W I E X   v17.6              |" -ForegroundColor Cyan
+Write-Host "  |            S H A D O W I E X   v17.7              |" -ForegroundColor Cyan
 Write-Host "  |    Professional PC Toolkit  +  MODO PORTABLE      |" -ForegroundColor Gray
 Write-Host "  +===================================================+" -ForegroundColor DarkCyan
 Write-Host ""
@@ -886,7 +890,7 @@ if ($Global:ShadowIsExe) {
     $Global:SplashForm.Controls.Add($SpTitle)
 
     $SpVer = New-Object System.Windows.Forms.Label
-    $SpVer.Text = "v17.6 PRO   +   MODO PORTABLE"
+    $SpVer.Text = "v17.7 PRO   +   MODO PORTABLE"
     $SpVer.Location = New-Object System.Drawing.Point(10, 208)
     $SpVer.Size = New-Object System.Drawing.Size(460, 18)
     $SpVer.Font = $Global:Fonts.Button
@@ -951,7 +955,7 @@ if ($Global:ShadowIsExe) {
 #  FORMULARIO PRINCIPAL
 # ============================================================================
 $Global:Form = New-Object System.Windows.Forms.Form
-$Global:Form.Text = "SHADOWIEX v17.6"
+$Global:Form.Text = "SHADOWIEX v17.7"
 $Global:Form.Size = New-Object System.Drawing.Size(1100, 750)
 $Global:Form.StartPosition = "CenterScreen"
 $Global:Form.BackColor = $Global:Theme.BG
@@ -1018,7 +1022,7 @@ $VersionChip.BackColor = $Global:Theme.Primary
 Set-RoundedRegion -Control $VersionChip -Radius 12
 $HeaderPanel.Controls.Add($VersionChip)
 $VersionChip.Controls.Add((New-Object System.Windows.Forms.Label -Property @{
-    Text = "v17.6 PRO"; Location = New-Object System.Drawing.Point(0, 4); Size = New-Object System.Drawing.Size(106, 16)
+    Text = "v17.7 PRO"; Location = New-Object System.Drawing.Point(0, 4); Size = New-Object System.Drawing.Size(106, 16)
     Font = $Global:Fonts.Small; ForeColor = [System.Drawing.Color]::White; TextAlign = [System.Drawing.ContentAlignment]::TopCenter
 }))
 
@@ -2205,7 +2209,7 @@ Read-Host | Out-Null
 } })
 $CbDrvCard.Controls.Add($CbDrvBtn)
 
-# --- Card: EASY DRIVER PRO (ZDESCARGAS) ---
+# --- Card: EASY DRIVER (ACTUALIZACION A LA ULTIMA VERSION) ---
 $EdCard = New-Object System.Windows.Forms.Panel
 $EdCard.Location = New-Object System.Drawing.Point(525, 62)
 $EdCard.Size = New-Object System.Drawing.Size(500, 66)
@@ -2213,176 +2217,145 @@ $EdCard.BackColor = $Global:Theme.SurfaceLight
 Set-RoundedRegion -Control $EdCard -Radius 6
 $CbScroll.Controls.Add($EdCard)
 $EdCard.Controls.Add((New-Object System.Windows.Forms.Label -Property @{
-    Text = "Easy Driver Pro 2026 (v7.2.3) + Medicina (zdescargas.org)"; Location = New-Object System.Drawing.Point(10, 8)
+    Text = "Easy Driver - Actualizar a la ultima version (drivereasy.com)"; Location = New-Object System.Drawing.Point(10, 8)
     Size = New-Object System.Drawing.Size(380, 18); Font = $Global:Fonts.Normal; ForeColor = $Global:Theme.TextMain
 }))
-$EdCard.Controls.Add((New-DescLabel -Text "Version 2026: descarga, instala, aplica medicina y ejecuta - 1 click" -X 10 -Y 32 -W 380 -H 28))
+$EdCard.Controls.Add((New-DescLabel -Text "Desinstala la version anterior, descarga la ultima oficial e instala en silencio - 1 click" -X 10 -Y 32 -W 380 -H 28))
 $EdBtn = New-Btn -Text "1-CLICK" -X 398 -Y 13 -W 92 -H 40 -Color "Accent"
 $EdBtn.Add_Click({ Invoke-Action -Name "EASY DRIVER 1-CLICK" -Btn $this -Act {
-    $R = [System.Windows.Forms.MessageBox]::Show("Se descargara e instalara Easy Driver Pro 2026 (v7.2.3.6590, la mas actual) desde los servidores de zdescargas.org.`nSe aplicara la medicina automaticamente y quedara listo para usar.`n`nContinuar?", "SHADOWIEX - Easy Driver", 4, [System.Windows.Forms.MessageBoxIcon]::Information)
+    $R = [System.Windows.Forms.MessageBox]::Show("SHADOWIEX hara esto automaticamente:`n1. Cerrar Easy Driver (si esta abierto)`n2. DESINSTALAR la version anterior de Driver Easy`n3. Descargar la ultima version OFICIAL desde drivereasy.com`n4. Instalar en silencio y cerrar la ventana al terminar`n`nContinuar?", "SHADOWIEX - Easy Driver", 4, [System.Windows.Forms.MessageBoxIcon]::Information)
     if ($R -ne 6) { return }
-    Update-Status "Preparando Easy Driver Pro (1-click)..."
-    Write-Log "Easy Driver Pro 1-click iniciado"
+    Update-Status "Preparando Easy Driver (1-click)..."
+    Write-Log "Easy Driver 1-click iniciado"
     $EdScript = @'
 $ErrorActionPreference = 'Continue'
 [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
-Write-Host "=== SHADOWIEX - Easy Driver Pro (zdescargas.org) ===" -ForegroundColor Cyan
-$work = Join-Path $env:TEMP "SHADOWIEX_EasyDriver"
-New-Item -ItemType Directory -Force -Path $work | Out-Null
-$rar = Join-Path $work "EasyDriverPro.rar"
+Write-Host "=== SHADOWIEX - Easy Driver: actualizacion a la ultima version ===" -ForegroundColor Cyan
 
-Write-Host "[1/6] Descargando Easy Driver Pro 2026 v7.2.3.6590 (~14 MB)..."
-$dlOk = $false
+$work = Join-Path $env:TEMP "SHADOWIEX_EasyDriver"
+if (Test-Path $work) { Remove-Item $work -Recurse -Force -ErrorAction SilentlyContinue }
+New-Item -ItemType Directory -Force -Path $work | Out-Null
+
+function Get-DEInstalado {
+    $found = $null
+    foreach ($k in @("HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall",
+                     "HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall",
+                     "HKCU:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall")) {
+        Get-ChildItem $k -ErrorAction SilentlyContinue | ForEach-Object {
+            $ip = Get-ItemProperty $_.PSPath -ErrorAction SilentlyContinue
+            if ($ip -and -not $found -and $ip.DisplayName -like '*Driver Easy*') { $found = $ip }
+        }
+    }
+    return $found
+}
+
+Write-Host "[1/6] Cerrando Easy Driver (si esta abierto)..."
+Get-Process -Name "DriverEasy*" -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
+Start-Sleep -Milliseconds 700
+
+Write-Host "[2/6] Buscando una version anterior de Driver Easy..."
+$prev = Get-DEInstalado
+if ($prev) {
+    Write-Host "  Encontrada: $($prev.DisplayName) v$($prev.DisplayVersion)" -ForegroundColor Yellow
+    Write-Host "[3/6] Desinstalando la version anterior (en silencio)..."
+    $us = "$($prev.UninstallString)"
+    try {
+        if ($us -match 'msiexec' -and $us -match '\{[0-9A-Fa-f\-]{36}\}') {
+            Start-Process msiexec.exe -ArgumentList "/x $($Matches[0]) /qn /norestart" -Wait
+        } else {
+            $uExe = $null; $uBase = $null
+            if ($us -match '^"([^"]+)"') { $uExe = $Matches[1]; $uBase = $us.Substring($uExe.Length + 2).Trim('"').Trim() }
+            else { $uParts = $us -split ' ', 2; $uExe = $uParts[0]; if ($uParts.Count -gt 1) { $uBase = $uParts[1].Trim('"').Trim() } }
+            if ($uExe -and (Test-Path $uExe)) {
+                $uArgs = @('/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART')
+                if ($uBase) { $uArgs = @($uBase) + $uArgs }
+                Start-Process -FilePath $uExe -ArgumentList $uArgs -Wait
+            }
+        }
+    } catch { }
+    Get-Process -Name "DriverEasy*" -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
+    Start-Sleep -Seconds 2
+    foreach ($d in @("C:\Program Files\Easeware\DriverEasy", "C:\Program Files (x86)\Easeware\DriverEasy")) {
+        if (Test-Path $d) { Remove-Item $d -Recurse -Force -ErrorAction SilentlyContinue }
+    }
+    if (Get-DEInstalado) {
+        Write-Host "  La desinstalacion automatica no termino bien - desinstalacion manual asistida." -ForegroundColor Yellow
+        Start-Process appwiz.cpl
+        Read-Host "  Desinstala 'Driver Easy' en la ventana que se abrio; luego vuelve aqui y presiona Enter" | Out-Null
+    } else {
+        Write-Host "  OK - version anterior desinstalada" -ForegroundColor Green
+    }
+} else {
+    Write-Host "[3/6] No hay version anterior - instalacion limpia" -ForegroundColor Green
+}
+
+Write-Host "[4/6] Descargando la ultima version oficial de drivereasy.com (~13 MB)..."
+$setup = Join-Path $work "DriverEasy_Setup.exe"
 $wc = New-Object System.Net.WebClient
 $wc.Headers.Add('User-Agent', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36')
-# Espejos de la version 2026 (DEPRO.v7.2.3.6590.ZDORG.rar) publicada en la
-# pagina oficial de zdescargas. Verificados: PixelDrain sirve el archivo de
-# forma directa (14837536 bytes); MediaFire publica el enlace directo dentro
-# del HTML de la pagina del archivo.
-$espejos = @(
-    @{ Nombre = 'PixelDrain'; Url = 'https://pixeldrain.com/api/file/A7mQ7zfw'; Scrape = $false },
-    @{ Nombre = 'MediaFire';  Url = 'https://www.mediafire.com/file/e618eq178x3bsil/DEPRO.v7.2.3.6590.ZDORG.rar/file'; Scrape = $true }
-)
-foreach ($esp in $espejos) {
+$dlOk = $false
+foreach ($u in @('https://www.drivereasy.com/DriverEasy_Setup.exe', 'https://download.drivereasy.com/DriverEasy_Setup.exe')) {
     try {
-        Write-Host "  Probando espejo $($esp.Nombre)..."
-        $urlEsp = $esp.Url
-        if ($esp.Scrape) {
-            $pagEsp = $wc.DownloadString($esp.Url)
-            if (-not ($pagEsp -match 'https://download\d+\.mediafire\.com/\S+?\.rar')) { throw "enlace directo no encontrado en la pagina de MediaFire" }
-            $urlEsp = $Matches[0]
-            Write-Host "    Enlace directo resuelto."
-        }
-        $wc.DownloadFile($urlEsp, $rar)
-        if (-not (Test-Path $rar)) { throw "el archivo no se guardo" }
-        $szEsp = (Get-Item $rar).Length
-        if ($szEsp -lt 4MB) { throw "archivo incompleto ($([math]::Round($szEsp/1MB,2)) MB)" }
-        $fsEsp = [System.IO.File]::OpenRead($rar)
-        $sigEsp = New-Object byte[] 4
-        [void]$fsEsp.Read($sigEsp, 0, 4)
-        $fsEsp.Close()
-        if ([System.Text.Encoding]::ASCII.GetString($sigEsp) -ne 'Rar!') { throw "el archivo descargado no es un RAR valido" }
-        Write-Host "  OK - $($esp.Nombre): $([math]::Round($szEsp/1MB,1)) MB, RAR autentico" -ForegroundColor Green
+        $wc.DownloadFile($u, $setup)
+        $sz = (Get-Item $setup -ErrorAction Stop).Length
+        $fs = [System.IO.File]::OpenRead($setup); $sig = New-Object byte[] 2; [void]$fs.Read($sig, 0, 2); $fs.Close()
+        if ($sz -lt 3MB) { throw "archivo incompleto ($([math]::Round($sz/1MB,2)) MB)" }
+        if ([System.Text.Encoding]::ASCII.GetString($sig) -ne 'MZ') { throw "el archivo no es un instalador valido" }
+        Write-Host "  OK: $([math]::Round($sz/1MB,1)) MB, instalador autentico de drivereasy.com" -ForegroundColor Green
         $dlOk = $true
         break
     } catch {
-        Write-Host "  $($esp.Nombre) fallo: $($_.Exception.Message)" -ForegroundColor Yellow
-        try { if (Test-Path $rar) { Remove-Item -Force $rar -EA 0 } } catch {}
+        Write-Host "  Fallo la descarga: $($_.Exception.Message)" -ForegroundColor Yellow
+        if (Test-Path $setup) { Remove-Item $setup -Force -ErrorAction SilentlyContinue }
     }
 }
 if (-not $dlOk) {
-    Write-Host "Ningun espejo automatico respondio - descarga manual asistida." -ForegroundColor Yellow
-    Start-Process "https://www.zdescargas.org/driver-easy-pro-2026-full-espanol"
+    Write-Host "Descarga automatica fallida - descarga manual asistida." -ForegroundColor Yellow
+    Start-Process "https://www.drivereasy.com/"
     Start-Process $work
-    Write-Host "En la pagina pulsa GDrive / Mediafire / MEGA de la version 2026 (7.2.3.6590)."
-    Write-Host "Enlaces directos de esa version:"
-    Write-Host "  MEGA:       https://mega.nz/file/83xjCSIJ#A5eXSh3wiRP25rnM1cpqbLbzsvjtmq9iumUJe3kQ3zI"
-    Write-Host "  PixelDrain: https://pixeldrain.com/u/A7mQ7zfw"
-    Write-Host "Coloca el RAR descargado en esta carpeta (ya esta abierta):"
-    Write-Host "  $work"
-    Write-Host "Contrasena del RAR: www.zdescargas.org"
-    Read-Host "Cuando el RAR este en la carpeta, presiona Enter para continuar" | Out-Null
-    $manualEsp = Get-ChildItem $work -Filter *.rar -EA 0 | Sort-Object Length -Descending | Select-Object -First 1
-    if ($manualEsp) {
-        $rar = $manualEsp.FullName
-        $dlOk = $true
-        Write-Host "  OK - RAR manual detectado: $($manualEsp.Name) ($([math]::Round($manualEsp.Length/1MB,1)) MB)" -ForegroundColor Green
-    } else {
-        Write-Host "  No se encontro ningun RAR en la carpeta - se cerrara." -ForegroundColor Red
-        Read-Host "Presiona Enter para cerrar" | Out-Null
-        exit
-    }
+    Read-Host "  Descarga el DriverEasy_Setup.exe y colocalo en la carpeta abierta; luego presiona Enter" | Out-Null
+    if (Test-Path $setup) { $dlOk = $true }
 }
-
-$exDir = Join-Path $work "extraido"
-New-Item -ItemType Directory -Force -Path $exDir | Out-Null
-Write-Host "[2/6] Extrayendo RAR..."
-$extracted = $false
-$7z = "C:\Program Files\7-Zip\7z.exe"
-if (-not (Test-Path $7z)) {
-    Write-Host "  7-Zip no encontrado - instalando..."
-    try { Start-Process winget -ArgumentList "install","--id","7zip.7zip","-e","--silent","--accept-source-agreements","--accept-package-agreements" -Wait -WindowStyle Hidden } catch {}
-    try { Start-Process choco -ArgumentList "install","7zip","-y","-f" -Wait -WindowStyle Hidden } catch {}
-}
-if (Test-Path $7z) {
-    & $7z x -y "-pwww.zdescargas.org" "-o$exDir" $rar | Out-Null
-    $extracted = $true
-    Write-Host "  OK (7-Zip)" -ForegroundColor Green
-} else {
-    $unrar = "C:\Program Files\WinRAR\UnRAR.exe"
-    if (Test-Path $unrar) {
-        & $unrar x -y "-pwww.zdescargas.org" $rar "$($exDir)\" | Out-Null
-        $extracted = $true
-        Write-Host "  OK (WinRAR)" -ForegroundColor Green
-    } else {
-        Write-Host "  Probando tar.exe (Windows 11)..."
-        & tar.exe -xf $rar -C $exDir 2>$null
-        if ($LASTEXITCODE -eq 0) { $extracted = $true; Write-Host "  OK (tar)" -ForegroundColor Green }
-    }
-}
-if (-not $extracted) {
-    Write-Host "  No se pudo extraer automaticamente." -ForegroundColor Red
-    Write-Host "  Carpeta abierta: extrae el RAR con contrasena www.zdescargas.org"
-    Start-Process $work
+if (-not $dlOk) {
+    Write-Host "No se encontro el instalador - se cerrara." -ForegroundColor Red
     Read-Host "Presiona Enter para cerrar" | Out-Null
     exit
 }
 
-$setup = Get-ChildItem $exDir -Recurse -Filter "DriverEasy_Setup.exe" -EA 0 | Select-Object -First 1
-if (-not $setup) {
-    Write-Host "  No se encontro DriverEasy_Setup.exe" -ForegroundColor Red
-    Start-Process $exDir
-    Read-Host "Presiona Enter para cerrar" | Out-Null
-    exit
-}
-
-Write-Host "[3/6] Instalando Easy Driver Pro (silencioso)..."
-Stop-Process -Name "DriverEasy" -Force -EA 0
-$p = Start-Process $setup.FullName -ArgumentList '/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART' -Wait -PassThru
-Write-Host "  OK (codigo $($p.ExitCode))" -ForegroundColor Green
-
-Write-Host "[4/6] Detectando carpeta de instalacion..."
-$inst = $null
-foreach ($k in @("HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall","HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall")) {
-    Get-ChildItem $k -EA 0 | ForEach-Object {
-        $ip = Get-ItemProperty $_.PSPath -EA 0
-        if ($ip.DisplayName -like '*Driver Easy*' -and $ip.InstallLocation) { $inst = $ip.InstallLocation }
-    }
-    if ($inst) { break }
-}
-if (-not $inst) {
-    foreach ($p2 in @("C:\Program Files\Easeware\DriverEasy","C:\Program Files (x86)\Easeware\DriverEasy")) {
-        if (Test-Path $p2) { $inst = $p2; break }
-    }
-}
-if (-not $inst) { Write-Host "  ADVERTENCIA: no se detecto la carpeta" -ForegroundColor Yellow }
-else { Write-Host "  $inst" -ForegroundColor Green }
-
-$med = Get-ChildItem $exDir -Recurse -Directory -Filter "Medicina" -EA 0 | Select-Object -First 1
-if ($med -and $inst) {
-    Write-Host "[5/6] Aplicando medicina..."
-    Copy-Item "$($med.FullName)\*" $inst -Recurse -Force
-    Write-Host "  OK" -ForegroundColor Green
+Write-Host "[5/6] Instalando Easy Driver en silencio..."
+$p = Start-Process $setup -ArgumentList '/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART' -Wait -PassThru
+Start-Sleep -Seconds 2
+$nueva = Get-DEInstalado
+if (-not $nueva) {
+    Write-Host "  El modo silencioso no completo - se abrira el instalador en modo normal." -ForegroundColor Yellow
+    Write-Host "  Pulsa Instalar y luego Finalizar en la ventana del instalador; aqui seguimos solos."
+    Start-Process $setup -Wait
+    Start-Sleep -Seconds 2
+    $nueva = Get-DEInstalado
 } else {
-    Write-Host "[5/6] Medicina no encontrada - copia manual:" -ForegroundColor Yellow
-    if ($med) { Write-Host "  $($med.FullName) -> $inst" }
+    Write-Host "  OK (codigo $($p.ExitCode))" -ForegroundColor Green
 }
 
-$deExe = if ($inst) { Join-Path $inst "DriverEasy.exe" } else { $null }
-Write-Host "[6/6] Iniciando Easy Driver..."
-if ($deExe -and (Test-Path $deExe)) { Start-Process $deExe; Write-Host "  Listo - Easy Driver Pro activo" -ForegroundColor Green }
-else { Write-Host "  Inicia Easy Driver desde el menu Inicio" -ForegroundColor Yellow }
-
+Write-Host "[6/6] Cerrando la ventana que se abrio al terminar..."
+Get-Process -Name "DriverEasy*" -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
+Start-Sleep -Seconds 1
+if ($nueva) {
+    Write-Host "  Version instalada ahora: $($nueva.DisplayName) v$($nueva.DisplayVersion)" -ForegroundColor Green
+} else {
+    Write-Host "  No se pudo confirmar la version instalada - revisa el menu Inicio" -ForegroundColor Yellow
+}
+Remove-Item $setup -Force -ErrorAction SilentlyContinue
 Write-Host ""
-Write-Host "=== COMPLETADO ===" -ForegroundColor Cyan
+Write-Host "=== COMPLETADO: Easy Driver actualizado a la ultima version ===" -ForegroundColor Cyan
 Read-Host "Presiona Enter para cerrar" | Out-Null
 '@
     $EdTmp = Join-Path $env:TEMP "SHADOWIEX_EasyDriver.ps1"
     $EdScript | Out-File $EdTmp -Encoding UTF8 -Force
     Start-Process powershell.exe -ArgumentList "-NoProfile","-ExecutionPolicy","Bypass","-File","`"$EdTmp`"" -Verb RunAs
-    Update-Status "Easy Driver Pro iniciado (1-click)" "success"
+    Update-Status "Actualizador de Easy Driver iniciado (1-click)" "success"
 } })
 $EdCard.Controls.Add($EdBtn)
+
 # --- NINITE: INSTALADOR MULTIPLE ---
 $CbScroll.Controls.Add((New-Object System.Windows.Forms.Panel -Property @{
     Location = New-Object System.Drawing.Point(15, 142)
@@ -2499,7 +2472,7 @@ $CbInfo.Controls.Add((New-Object System.Windows.Forms.Label -Property @{
 $CbSteps = @(
     "PASO 1 - DRIVERS BASE:      el boton INSTALAR detecta tu Chromebook e instala TPM, EC, touchpad y touchscreen.",
     "PASO 2 - AUDIO Y GRAFICOS:  al terminar se abre coolstar.org con la guia de drivers de tu modelo exacto.",
-    "PASO 3 - EASY DRIVER:       1-CLICK instala y parcha Easy Driver Pro para buscar cualquier driver restante.",
+    "PASO 3 - EASY DRIVER:       1-CLICK desinstala la version anterior e instala la ultima para buscar drivers restantes.",
     "PASO 4 - PROGRAMAS:         marca en Ninite y pulsa DESCARGAR E INSTALAR para dejar el equipo listo."
 )
 $CbStepY = 32
@@ -2618,11 +2591,11 @@ function Update-PortState {
     if ($srcTxt.Length -gt 50) { $srcTxt = $srcTxt.Substring(0, 47) + "..." }
     $Global:PortLblSrc.Text = $srcTxt
     $Global:PortLblData.Text = $Global:DataDir
-    $verTxt = "v17.6"
+    $verTxt = "v17.7"
     if ($Global:IsExe -and $Global:AppPath -and (Test-Path $Global:AppPath)) {
         try {
             $kb = [math]::Round((Get-Item $Global:AppPath).Length / 1KB, 0)
-            $verTxt = "v17.6  -  ${kb} KB"
+            $verTxt = "v17.7  -  ${kb} KB"
         } catch {}
     }
     $Global:PortLblVer.Text = $verTxt
@@ -2816,7 +2789,7 @@ $Global:PortCopyBtn.Add_Click({ Invoke-Action -Name "CREAR USB PORTABLE" -Btn $t
         $leeme = @(
             "SHADOWIEX PORTABLE - USB",
             "========================",
-            "Creado con SHADOWIEX v17.6 el $(Get-Date -Format 'yyyy-MM-dd HH:mm')",
+            "Creado con SHADOWIEX v17.7 el $(Get-Date -Format 'yyyy-MM-dd HH:mm')",
             "",
             "COMO USARLO:",
             "  1. Conecta este USB a cualquier PC con Windows 10 u 11.",
@@ -3500,7 +3473,7 @@ $CreditPanel.Location = New-Object System.Drawing.Point(15, $toolsY)
 $CreditPanel.Size = New-Object System.Drawing.Size(500, 70)
 $CreditPanel.BackColor = $Global:Theme.Surface
 $ConfigScroll.Controls.Add($CreditPanel)
-$CreditPanel.Controls.Add((New-Object System.Windows.Forms.Label -Property @{Text = "SHADOWIEX v17.6 Professional PC Toolkit"; Location = New-Object System.Drawing.Point(15, 10); Size = New-Object System.Drawing.Size(470, 20); Font = $Global:Fonts.Header; ForeColor = $Global:Theme.TextDim}))
+$CreditPanel.Controls.Add((New-Object System.Windows.Forms.Label -Property @{Text = "SHADOWIEX v17.7 Professional PC Toolkit"; Location = New-Object System.Drawing.Point(15, 10); Size = New-Object System.Drawing.Size(470, 20); Font = $Global:Fonts.Header; ForeColor = $Global:Theme.TextDim}))
 $CreditPanel.Controls.Add((New-Object System.Windows.Forms.Label -Property @{Text = "Creado por WDPN (WalterShadow2001)"; Location = New-Object System.Drawing.Point(15, 32); Size = New-Object System.Drawing.Size(470, 16); Font = $Global:Fonts.Small; ForeColor = $Global:Theme.TextMuted}))
 $CreditPanel.Controls.Add((New-Object System.Windows.Forms.Label -Property @{Text = "github.com/WalterShadow2001/shadowiex  |  shadowiex.vercel.app"; Location = New-Object System.Drawing.Point(15, 50); Size = New-Object System.Drawing.Size(470, 16); Font = $Global:Fonts.Small; ForeColor = $Global:Theme.TextDim}))
 
@@ -3568,7 +3541,7 @@ $Global:Form.Controls.Add($StatusStrip)
 # Al mostrar la ventana: auto-actualizar MAS (descarga silenciosa de la
 # ultima version de MAS_AIO.cmd con % de progreso en la barra de estado).
 $Global:Form.Add_Shown({ Start-MASAutoUpdate })
-Write-Log "SHADOWIEX v17.6 iniciado"
-Update-Status "SHADOWIEX v17.6 Professional - Listo"
+Write-Log "SHADOWIEX v17.7 iniciado"
+Update-Status "SHADOWIEX v17.7 Professional - Listo"
 if ($Global:SplashForm) { try { $Global:SplashForm.Close(); $Global:SplashForm.Dispose() } catch {} }
 [void]$Global:Form.ShowDialog()

@@ -54,7 +54,7 @@ en cada release con [ps2exe](https://github.com/MScholtes/ps2exe):
 | REPARAR | SFC, DISM, CHKDSK, restablecer red, reparar Windows Update |
 | INSTALAR | Programas via Winget/Chocolatey + Office C2R es-MX directo de Microsoft |
 | PORTABLE | Estado del modo portable, crear USB portable, descargar .exe |
-| CHROMEBOOK | Drivers coolstar.org, Easy Driver 2026 y Ninite para Chromebooks con Windows |
+| CHROMEBOOK | Drivers coolstar.org, Easy Driver (actualizable 1-CLICK desde la fuente oficial) y Ninite |
 | ACTIVAR | MAS integrado AUTO-ACTUALIZABLE: HWID, TSforge, Ohook, KMS (Win/Office) |
 | OPTIMIZAR | Tweaks de rendimiento, Chris Titus WinUtil, Optimizer |
 | CONFIG | Herramientas de Windows, registro del programa, sitio oficial |
@@ -64,21 +64,25 @@ en cada release con [ps2exe](https://github.com/MScholtes/ps2exe):
 - Windows 10 u 11
 - Permisos de administrador (se solicitan automaticamente al abrir)
 
+## Novedades de v17.7
+
+- **Easy Driver 1-CLICK ahora si actualiza**: si ya tenias Driver Easy
+  instalado, el instalador solo "reparaba" la instalacion y la version
+  quedaba siempre igual. El 1-CLICK ahora cierra Easy Driver, DESINSTALA la
+  version anterior, descarga la ultima version OFICIAL de drivereasy.com,
+  instala en silencio, cierra la ventana que se abre al terminar y muestra
+  la version instalada.
+- **Fuente oficial del fabricante**: Driver Easy se descarga directamente de
+  drivereasy.com (el fabricante publica siempre la version mas reciente en
+  `DriverEasy_Setup.exe`). Se retiro la descarga de paquetes de terceros con
+  parches no oficiales; para las funciones Pro se necesita una licencia
+  oficial.
+
 ## Novedades de v17.6
 
-- **Easy Driver Pro actualizado a la version 2026 (7.2.3.6590)**: el 1-CLICK de
-  la pestana CHROMEBOOK descargaba una version antiquisima (la 5.6.2 de 2018,
-  publicada en la tabla de "versiones anteriores" de la misma pagina); ahora
-  descarga la version mas reciente publicada en zdescargas.org
-  (`DEPRO.v7.2.3.6590.ZDORG.rar`, ~14 MB) con su medicina incluida.
-- **Descarga multi-espejo con validacion**: prueba primero PixelDrain (descarga
-  directa, archivo de 14.8 MB verificado) y luego MediaFire (resuelve el enlace
-  directo automaticamente); antes de instalar comprueba el tamano minimo y la
-  firma RAR del archivo descargado.
-- **Continuacion manual asistida**: si ningun espejo automatico funciona, abre
-  la pagina oficial y la carpeta de trabajo, te muestra los enlaces directos
-  (MEGA / PixelDrain) y espera a que coloques el RAR; despues el 1-CLICK
-  continua solo (extraer, instalar, medicina, ejecutar).
+- Easy Driver 1-CLICK: descarga multi-espejo con validacion de archivo y
+  continuacion manual asistida (flujo reemplazado por completo en v17.7 por
+  la actualizacion automatica desde la fuente oficial del fabricante).
 
 ## Novedades de v17.5
 
