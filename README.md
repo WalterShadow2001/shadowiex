@@ -1,4 +1,4 @@
-# SHADOWIEX v17.5 - Professional PC Toolkit (Portable)
+# SHADOWIEX v17.6 - Professional PC Toolkit (Portable)
 
 Herramienta profesional de mantenimiento para Windows 10/11, en espanol y 100% gratuita.
 Diagnostico, reparacion, instalaciones, activacion, optimizacion, soporte para Chromebooks
@@ -8,8 +8,8 @@ o desde un USB, en cualquier PC.
 ## Descarga
 
 - **Pagina oficial (recomendada):** https://shadowiex.vercel.app
-- Ejecutable portable: [SHADOWIEX.exe (v17.5)](https://github.com/WalterShadow2001/shadowiex/releases/latest/download/SHADOWIEX.exe)
-- Script de PowerShell: [Shadowiex.ps1 (v17.5)](https://github.com/WalterShadow2001/shadowiex/releases/latest/download/Shadowiex.ps1)
+- Ejecutable portable: [SHADOWIEX.exe (v17.6)](https://github.com/WalterShadow2001/shadowiex/releases/latest/download/SHADOWIEX.exe)
+- Script de PowerShell: [Shadowiex.ps1 (v17.6)](https://github.com/WalterShadow2001/shadowiex/releases/latest/download/Shadowiex.ps1)
 
 ### Opcion 1 - Ejecutable portable (recomendada)
 
@@ -54,7 +54,7 @@ en cada release con [ps2exe](https://github.com/MScholtes/ps2exe):
 | REPARAR | SFC, DISM, CHKDSK, restablecer red, reparar Windows Update |
 | INSTALAR | Programas via Winget/Chocolatey + Office C2R es-MX directo de Microsoft |
 | PORTABLE | Estado del modo portable, crear USB portable, descargar .exe |
-| CHROMEBOOK | Drivers coolstar.org, Easy Driver y Ninite para Chromebooks con Windows |
+| CHROMEBOOK | Drivers coolstar.org, Easy Driver 2026 y Ninite para Chromebooks con Windows |
 | ACTIVAR | MAS integrado AUTO-ACTUALIZABLE: HWID, TSforge, Ohook, KMS (Win/Office) |
 | OPTIMIZAR | Tweaks de rendimiento, Chris Titus WinUtil, Optimizer |
 | CONFIG | Herramientas de Windows, registro del programa, sitio oficial |
@@ -63,6 +63,22 @@ en cada release con [ps2exe](https://github.com/MScholtes/ps2exe):
 
 - Windows 10 u 11
 - Permisos de administrador (se solicitan automaticamente al abrir)
+
+## Novedades de v17.6
+
+- **Easy Driver Pro actualizado a la version 2026 (7.2.3.6590)**: el 1-CLICK de
+  la pestana CHROMEBOOK descargaba una version antiquisima (la 5.6.2 de 2018,
+  publicada en la tabla de "versiones anteriores" de la misma pagina); ahora
+  descarga la version mas reciente publicada en zdescargas.org
+  (`DEPRO.v7.2.3.6590.ZDORG.rar`, ~14 MB) con su medicina incluida.
+- **Descarga multi-espejo con validacion**: prueba primero PixelDrain (descarga
+  directa, archivo de 14.8 MB verificado) y luego MediaFire (resuelve el enlace
+  directo automaticamente); antes de instalar comprueba el tamano minimo y la
+  firma RAR del archivo descargado.
+- **Continuacion manual asistida**: si ningun espejo automatico funciona, abre
+  la pagina oficial y la carpeta de trabajo, te muestra los enlaces directos
+  (MEGA / PixelDrain) y espera a que coloques el RAR; despues el 1-CLICK
+  continua solo (extraer, instalar, medicina, ejecutar).
 
 ## Novedades de v17.5
 
@@ -142,7 +158,7 @@ en cada release con [ps2exe](https://github.com/MScholtes/ps2exe):
 ## Estructura del repositorio
 
 ```
-Shadowiex.ps1                  Programa principal (v17.5)
+Shadowiex.ps1                  Programa principal (v17.6)
 SHADOWIEX_LOGO.png / .ico      Logo oficial (icono del exe)
 .github/workflows/build-exe.yml Compila SHADOWIEX.exe en cada release (GUI, sin consola)
 MAS_AIO.cmd                    Microsoft Activation Scripts (activacion offline)

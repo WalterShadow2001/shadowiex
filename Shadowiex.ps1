@@ -1,10 +1,13 @@
 <#
 .SYNOPSIS
-    SHADOWIEX v17.5 - Professional PC Toolkit
+    SHADOWIEX v17.6 - Professional PC Toolkit
 .DESCRIPTION
     Herramienta profesional de diagnostico, reparacion, instalacion y activacion.
     MAS AUTO-ACTUALIZABLE: al iniciar descarga solo la ultima version de
     MAS_AIO.cmd (hoy v3.14), con los switches nuevos de MAS v3 corregidos.
+    EASY DRIVER 1-CLICK: version 2026 (v7.2.3.6590) de la pagina oficial de
+    zdescargas, descarga multi-espejo (PixelDrain/MediaFire), validacion de
+    firma RAR y continuacion manual asistida si todos los espejos fallan.
     Indicador de progreso en TODAS las acciones: barra EN PROCESO animada
     en la barra de estado + aviso flotante COMPLETADO / ERROR al terminar.
     Descargas directas Office C2R (es-MX) y herramientas.
@@ -88,7 +91,7 @@ foreach ($line in $SplashLines) {
 }
 Write-Host ""
 Write-Host "  +===================================================+" -ForegroundColor DarkCyan
-Write-Host "  |            S H A D O W I E X   v17.5              |" -ForegroundColor Cyan
+Write-Host "  |            S H A D O W I E X   v17.6              |" -ForegroundColor Cyan
 Write-Host "  |    Professional PC Toolkit  +  MODO PORTABLE      |" -ForegroundColor Gray
 Write-Host "  +===================================================+" -ForegroundColor DarkCyan
 Write-Host ""
@@ -883,7 +886,7 @@ if ($Global:ShadowIsExe) {
     $Global:SplashForm.Controls.Add($SpTitle)
 
     $SpVer = New-Object System.Windows.Forms.Label
-    $SpVer.Text = "v17.5 PRO   +   MODO PORTABLE"
+    $SpVer.Text = "v17.6 PRO   +   MODO PORTABLE"
     $SpVer.Location = New-Object System.Drawing.Point(10, 208)
     $SpVer.Size = New-Object System.Drawing.Size(460, 18)
     $SpVer.Font = $Global:Fonts.Button
@@ -948,7 +951,7 @@ if ($Global:ShadowIsExe) {
 #  FORMULARIO PRINCIPAL
 # ============================================================================
 $Global:Form = New-Object System.Windows.Forms.Form
-$Global:Form.Text = "SHADOWIEX v17.5"
+$Global:Form.Text = "SHADOWIEX v17.6"
 $Global:Form.Size = New-Object System.Drawing.Size(1100, 750)
 $Global:Form.StartPosition = "CenterScreen"
 $Global:Form.BackColor = $Global:Theme.BG
@@ -1015,7 +1018,7 @@ $VersionChip.BackColor = $Global:Theme.Primary
 Set-RoundedRegion -Control $VersionChip -Radius 12
 $HeaderPanel.Controls.Add($VersionChip)
 $VersionChip.Controls.Add((New-Object System.Windows.Forms.Label -Property @{
-    Text = "v17.5 PRO"; Location = New-Object System.Drawing.Point(0, 4); Size = New-Object System.Drawing.Size(106, 16)
+    Text = "v17.6 PRO"; Location = New-Object System.Drawing.Point(0, 4); Size = New-Object System.Drawing.Size(106, 16)
     Font = $Global:Fonts.Small; ForeColor = [System.Drawing.Color]::White; TextAlign = [System.Drawing.ContentAlignment]::TopCenter
 }))
 
@@ -2210,13 +2213,13 @@ $EdCard.BackColor = $Global:Theme.SurfaceLight
 Set-RoundedRegion -Control $EdCard -Radius 6
 $CbScroll.Controls.Add($EdCard)
 $EdCard.Controls.Add((New-Object System.Windows.Forms.Label -Property @{
-    Text = "Easy Driver Pro + Medicina (zdescargas.org)"; Location = New-Object System.Drawing.Point(10, 8)
+    Text = "Easy Driver Pro 2026 (v7.2.3) + Medicina (zdescargas.org)"; Location = New-Object System.Drawing.Point(10, 8)
     Size = New-Object System.Drawing.Size(380, 18); Font = $Global:Fonts.Normal; ForeColor = $Global:Theme.TextMain
 }))
-$EdCard.Controls.Add((New-DescLabel -Text "Descarga, instala, aplica medicina y ejecuta - 1 click" -X 10 -Y 32 -W 380 -H 28))
+$EdCard.Controls.Add((New-DescLabel -Text "Version 2026: descarga, instala, aplica medicina y ejecuta - 1 click" -X 10 -Y 32 -W 380 -H 28))
 $EdBtn = New-Btn -Text "1-CLICK" -X 398 -Y 13 -W 92 -H 40 -Color "Accent"
 $EdBtn.Add_Click({ Invoke-Action -Name "EASY DRIVER 1-CLICK" -Btn $this -Act {
-    $R = [System.Windows.Forms.MessageBox]::Show("Se descargara e instalara Easy Driver Pro desde zdescargas.org.`nSe aplicara la medicina automaticamente y quedara listo para usar.`n`nContinuar?", "SHADOWIEX - Easy Driver", 4, [System.Windows.Forms.MessageBoxIcon]::Information)
+    $R = [System.Windows.Forms.MessageBox]::Show("Se descargara e instalara Easy Driver Pro 2026 (v7.2.3.6590, la mas actual) desde los servidores de zdescargas.org.`nSe aplicara la medicina automaticamente y quedara listo para usar.`n`nContinuar?", "SHADOWIEX - Easy Driver", 4, [System.Windows.Forms.MessageBoxIcon]::Information)
     if ($R -ne 6) { return }
     Update-Status "Preparando Easy Driver Pro (1-click)..."
     Write-Log "Easy Driver Pro 1-click iniciado"
@@ -2228,24 +2231,67 @@ $work = Join-Path $env:TEMP "SHADOWIEX_EasyDriver"
 New-Item -ItemType Directory -Force -Path $work | Out-Null
 $rar = Join-Path $work "EasyDriverPro.rar"
 
-Write-Host "[1/6] Descargando Easy Driver Pro (4.6 MB)..."
-$dlOk = $true
-try {
-    $wc = New-Object System.Net.WebClient
-    $wc.Headers.Add('User-Agent', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64)')
-    $wc.DownloadFile('https://drive.usercontent.google.com/download?id=1jNUNFvCDJftiZLgMoO--HGVxSELd_osI&export=download&confirm=t', $rar)
-    if (-not (Test-Path $rar) -or (Get-Item $rar).Length -lt 1MB) { throw "archivo invalido" }
-    Write-Host "  OK ($([math]::Round((Get-Item $rar).Length/1MB,1)) MB)" -ForegroundColor Green
-} catch {
-    Write-Host "  ERROR: $($_.Exception.Message)" -ForegroundColor Red
-    $dlOk = $false
+Write-Host "[1/6] Descargando Easy Driver Pro 2026 v7.2.3.6590 (~14 MB)..."
+$dlOk = $false
+$wc = New-Object System.Net.WebClient
+$wc.Headers.Add('User-Agent', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36')
+# Espejos de la version 2026 (DEPRO.v7.2.3.6590.ZDORG.rar) publicada en la
+# pagina oficial de zdescargas. Verificados: PixelDrain sirve el archivo de
+# forma directa (14837536 bytes); MediaFire publica el enlace directo dentro
+# del HTML de la pagina del archivo.
+$espejos = @(
+    @{ Nombre = 'PixelDrain'; Url = 'https://pixeldrain.com/api/file/A7mQ7zfw'; Scrape = $false },
+    @{ Nombre = 'MediaFire';  Url = 'https://www.mediafire.com/file/e618eq178x3bsil/DEPRO.v7.2.3.6590.ZDORG.rar/file'; Scrape = $true }
+)
+foreach ($esp in $espejos) {
+    try {
+        Write-Host "  Probando espejo $($esp.Nombre)..."
+        $urlEsp = $esp.Url
+        if ($esp.Scrape) {
+            $pagEsp = $wc.DownloadString($esp.Url)
+            if (-not ($pagEsp -match 'https://download\d+\.mediafire\.com/\S+?\.rar')) { throw "enlace directo no encontrado en la pagina de MediaFire" }
+            $urlEsp = $Matches[0]
+            Write-Host "    Enlace directo resuelto."
+        }
+        $wc.DownloadFile($urlEsp, $rar)
+        if (-not (Test-Path $rar)) { throw "el archivo no se guardo" }
+        $szEsp = (Get-Item $rar).Length
+        if ($szEsp -lt 4MB) { throw "archivo incompleto ($([math]::Round($szEsp/1MB,2)) MB)" }
+        $fsEsp = [System.IO.File]::OpenRead($rar)
+        $sigEsp = New-Object byte[] 4
+        [void]$fsEsp.Read($sigEsp, 0, 4)
+        $fsEsp.Close()
+        if ([System.Text.Encoding]::ASCII.GetString($sigEsp) -ne 'Rar!') { throw "el archivo descargado no es un RAR valido" }
+        Write-Host "  OK - $($esp.Nombre): $([math]::Round($szEsp/1MB,1)) MB, RAR autentico" -ForegroundColor Green
+        $dlOk = $true
+        break
+    } catch {
+        Write-Host "  $($esp.Nombre) fallo: $($_.Exception.Message)" -ForegroundColor Yellow
+        try { if (Test-Path $rar) { Remove-Item -Force $rar -EA 0 } } catch {}
+    }
 }
 if (-not $dlOk) {
-    Write-Host "Abriendo zdescargas.org para descarga manual..." -ForegroundColor Yellow
+    Write-Host "Ningun espejo automatico respondio - descarga manual asistida." -ForegroundColor Yellow
     Start-Process "https://www.zdescargas.org/driver-easy-pro-2026-full-espanol"
-    Write-Host "Contrasena del RAR (si la pide): www.zdescargas.org"
-    Read-Host "Presiona Enter para cerrar" | Out-Null
-    exit
+    Start-Process $work
+    Write-Host "En la pagina pulsa GDrive / Mediafire / MEGA de la version 2026 (7.2.3.6590)."
+    Write-Host "Enlaces directos de esa version:"
+    Write-Host "  MEGA:       https://mega.nz/file/83xjCSIJ#A5eXSh3wiRP25rnM1cpqbLbzsvjtmq9iumUJe3kQ3zI"
+    Write-Host "  PixelDrain: https://pixeldrain.com/u/A7mQ7zfw"
+    Write-Host "Coloca el RAR descargado en esta carpeta (ya esta abierta):"
+    Write-Host "  $work"
+    Write-Host "Contrasena del RAR: www.zdescargas.org"
+    Read-Host "Cuando el RAR este en la carpeta, presiona Enter para continuar" | Out-Null
+    $manualEsp = Get-ChildItem $work -Filter *.rar -EA 0 | Sort-Object Length -Descending | Select-Object -First 1
+    if ($manualEsp) {
+        $rar = $manualEsp.FullName
+        $dlOk = $true
+        Write-Host "  OK - RAR manual detectado: $($manualEsp.Name) ($([math]::Round($manualEsp.Length/1MB,1)) MB)" -ForegroundColor Green
+    } else {
+        Write-Host "  No se encontro ningun RAR en la carpeta - se cerrara." -ForegroundColor Red
+        Read-Host "Presiona Enter para cerrar" | Out-Null
+        exit
+    }
 }
 
 $exDir = Join-Path $work "extraido"
@@ -2572,11 +2618,11 @@ function Update-PortState {
     if ($srcTxt.Length -gt 50) { $srcTxt = $srcTxt.Substring(0, 47) + "..." }
     $Global:PortLblSrc.Text = $srcTxt
     $Global:PortLblData.Text = $Global:DataDir
-    $verTxt = "v17.5"
+    $verTxt = "v17.6"
     if ($Global:IsExe -and $Global:AppPath -and (Test-Path $Global:AppPath)) {
         try {
             $kb = [math]::Round((Get-Item $Global:AppPath).Length / 1KB, 0)
-            $verTxt = "v17.5  -  ${kb} KB"
+            $verTxt = "v17.6  -  ${kb} KB"
         } catch {}
     }
     $Global:PortLblVer.Text = $verTxt
@@ -2770,7 +2816,7 @@ $Global:PortCopyBtn.Add_Click({ Invoke-Action -Name "CREAR USB PORTABLE" -Btn $t
         $leeme = @(
             "SHADOWIEX PORTABLE - USB",
             "========================",
-            "Creado con SHADOWIEX v17.5 el $(Get-Date -Format 'yyyy-MM-dd HH:mm')",
+            "Creado con SHADOWIEX v17.6 el $(Get-Date -Format 'yyyy-MM-dd HH:mm')",
             "",
             "COMO USARLO:",
             "  1. Conecta este USB a cualquier PC con Windows 10 u 11.",
@@ -3454,7 +3500,7 @@ $CreditPanel.Location = New-Object System.Drawing.Point(15, $toolsY)
 $CreditPanel.Size = New-Object System.Drawing.Size(500, 70)
 $CreditPanel.BackColor = $Global:Theme.Surface
 $ConfigScroll.Controls.Add($CreditPanel)
-$CreditPanel.Controls.Add((New-Object System.Windows.Forms.Label -Property @{Text = "SHADOWIEX v17.5 Professional PC Toolkit"; Location = New-Object System.Drawing.Point(15, 10); Size = New-Object System.Drawing.Size(470, 20); Font = $Global:Fonts.Header; ForeColor = $Global:Theme.TextDim}))
+$CreditPanel.Controls.Add((New-Object System.Windows.Forms.Label -Property @{Text = "SHADOWIEX v17.6 Professional PC Toolkit"; Location = New-Object System.Drawing.Point(15, 10); Size = New-Object System.Drawing.Size(470, 20); Font = $Global:Fonts.Header; ForeColor = $Global:Theme.TextDim}))
 $CreditPanel.Controls.Add((New-Object System.Windows.Forms.Label -Property @{Text = "Creado por WDPN (WalterShadow2001)"; Location = New-Object System.Drawing.Point(15, 32); Size = New-Object System.Drawing.Size(470, 16); Font = $Global:Fonts.Small; ForeColor = $Global:Theme.TextMuted}))
 $CreditPanel.Controls.Add((New-Object System.Windows.Forms.Label -Property @{Text = "github.com/WalterShadow2001/shadowiex  |  shadowiex.vercel.app"; Location = New-Object System.Drawing.Point(15, 50); Size = New-Object System.Drawing.Size(470, 16); Font = $Global:Fonts.Small; ForeColor = $Global:Theme.TextDim}))
 
@@ -3522,7 +3568,7 @@ $Global:Form.Controls.Add($StatusStrip)
 # Al mostrar la ventana: auto-actualizar MAS (descarga silenciosa de la
 # ultima version de MAS_AIO.cmd con % de progreso en la barra de estado).
 $Global:Form.Add_Shown({ Start-MASAutoUpdate })
-Write-Log "SHADOWIEX v17.5 iniciado"
-Update-Status "SHADOWIEX v17.5 Professional - Listo"
+Write-Log "SHADOWIEX v17.6 iniciado"
+Update-Status "SHADOWIEX v17.6 Professional - Listo"
 if ($Global:SplashForm) { try { $Global:SplashForm.Close(); $Global:SplashForm.Dispose() } catch {} }
 [void]$Global:Form.ShowDialog()
