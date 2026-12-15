@@ -1,4 +1,4 @@
-# SHADOWIEX v18.0 - Professional PC Toolkit (Portable)
+# SHADOWIEX v18.1 - Professional PC Toolkit (Portable)
 
 Herramienta profesional de mantenimiento para Windows 10/11, en espanol y 100% gratuita.
 Diagnostico, reparacion, instalaciones, activacion, optimizacion, soporte para Chromebooks
@@ -8,8 +8,8 @@ o desde un USB, en cualquier PC.
 ## Descarga
 
 - **Pagina oficial (recomendada):** https://shadowiex.vercel.app
-- Ejecutable portable: [SHADOWIEX.exe (v18.0)](https://github.com/WalterShadow2001/shadowiex/releases/latest/download/SHADOWIEX.exe)
-- Script de PowerShell: [Shadowiex.ps1 (v18.0)](https://github.com/WalterShadow2001/shadowiex/releases/latest/download/Shadowiex.ps1)
+- Ejecutable portable: [SHADOWIEX.exe (v18.1)](https://github.com/WalterShadow2001/shadowiex/releases/latest/download/SHADOWIEX.exe)
+- Script de PowerShell: [Shadowiex.ps1 (v18.1)](https://github.com/WalterShadow2001/shadowiex/releases/latest/download/Shadowiex.ps1)
 
 ### Opcion 1 - Ejecutable portable (recomendada)
 
@@ -46,7 +46,7 @@ en cada release con [ps2exe](https://github.com/MScholtes/ps2exe):
 - Icono propio y splash original
 - Descarga del exe y creacion del USB directamente desde la pestana PORTABLE
 
-## Modulos (8 pestanas)
+## Modulos (9 pestanas)
 
 | Pestana | Funcion |
 |---|---|
@@ -54,6 +54,7 @@ en cada release con [ps2exe](https://github.com/MScholtes/ps2exe):
 | REPARAR | SFC, DISM, CHKDSK, restablecer red, reparar Windows Update |
 | INSTALAR | Programas via Winget/Chocolatey + Office C2R es-MX directo de Microsoft |
 | PORTABLE | Estado del modo portable, crear USB portable, descargar .exe |
+| USB | Formateo, reparacion y recuperacion de memorias USB: diagnostico del "inserte/conecte el USB" aunque ya esta conectado, asignar letra, quitar solo lectura, CHKDSK, virus de accesos directos, rescate/copia, archivos borrados (Windows File Recovery), PhotoRec/TestDisk para RAW o particion perdida y formateo seguro exFAT/FAT32/NTFS |
 | CHROMEBOOK | Drivers coolstar.org, motor nativo SHADOWIEX Drivers (catalogo Microsoft) y Ninite |
 | ACTIVAR | MAS integrado AUTO-ACTUALIZABLE: HWID, TSforge, Ohook, KMS (Win/Office) |
 | OPTIMIZAR | Tweaks de rendimiento, Chris Titus WinUtil, Optimizer |
@@ -63,6 +64,21 @@ en cada release con [ps2exe](https://github.com/MScholtes/ps2exe):
 
 - Windows 10 u 11
 - Permisos de administrador (se solicitan automaticamente al abrir)
+
+## Novedades de v18.1
+
+- **Nueva pestana USB - formateo, reparacion y recuperacion**: detecta discos
+  USB aunque el Explorador no los vea (sin letra, RAW, sin particion o
+  reportando 0 bytes) y diagnostica en lenguaje simple por que Windows pide
+  conectar/insertar el USB aunque ya esta conectado. Reparar sin borrar:
+  asignar letra, quitar solo lectura (disco + registro WriteProtect),
+  reescanear dispositivos, CHKDSK y limpieza del virus de accesos directos
+  (desoculta carpetas, .lnk/autorun a cuarentena). Recuperar siempre a otra
+  unidad: copia/rescate de todo lo legible, archivos borrados con Windows
+  File Recovery y PhotoRec/TestDisk oficiales (descarga unica, portables)
+  para RAW, formateados o particion perdida. Formateo exFAT/FAT32/NTFS
+  rapido o completo, crea la particion si no existe, con doble confirmacion
+  escrita. Seguridad: solo discos USB, nunca el disco de Windows.
 
 ## Novedades de v18.0
 
@@ -149,7 +165,7 @@ en cada release con [ps2exe](https://github.com/MScholtes/ps2exe):
 ## Estructura del repositorio
 
 ```
-Shadowiex.ps1                  Programa principal (v18.0)
+Shadowiex.ps1                  Programa principal (v18.1)
 SHADOWIEX_LOGO.png / .ico      Logo oficial (icono del exe)
 .github/workflows/build-exe.yml Compila SHADOWIEX.exe en cada release (GUI, sin consola)
 MAS_AIO.cmd                    Microsoft Activation Scripts (activacion offline)
