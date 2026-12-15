@@ -59,7 +59,7 @@ jobs:
         run: |
           $tag = "${{ github.event.release.tag_name }}"
           Write-Host "Subiendo SHADOWIEX.exe al release $tag"
-          gh release upload $tag .\SHADOWIEX.exe --clobber --repo "$env:GITHUB_REPOSITORY"
+          gh release upload $tag .\SHADOWIEX.exe .\Shadowiex.ps1 --clobber --repo "$env:GITHUB_REPOSITORY"
 
       - name: Upload artifact (manual runs)
         if: github.event_name != 'release'
