@@ -1,6 +1,6 @@
 <#
 .SYNOPSIS
-    SHADOWIEX v18.0 - Professional PC Toolkit
+    SHADOWIEX v18.1 - Professional PC Toolkit
 .DESCRIPTION
     Herramienta profesional de diagnostico, reparacion, instalacion y activacion.
     MAS AUTO-ACTUALIZABLE: al iniciar descarga solo la ultima version de
@@ -21,7 +21,7 @@
     Descargas directas Office C2R (es-MX) y herramientas.
     Modo PORTABLE: SHADOWIEX.exe en un solo archivo, sin instalacion (USB o disco).
     El .exe es GUI puro: abre directo en ventana, sin consola de PowerShell.
-    8 pestanas: DIAGNOSTICO, REPARAR, INSTALAR, PORTABLE, CHROMEBOOK, ACTIVAR, OPTIMIZAR, CONFIG
+    9 pestanas: DIAGNOSTICO, REPARAR, INSTALAR, PORTABLE, USB, CHROMEBOOK, ACTIVAR, OPTIMIZAR, CONFIG
 .NOTES
     Autor: Walter D.P. (WalterShadow2001)
     Repositorio: github.com/WalterShadow2001/shadowiex
@@ -99,7 +99,7 @@ foreach ($line in $SplashLines) {
 }
 Write-Host ""
 Write-Host "  +===================================================+" -ForegroundColor DarkCyan
-Write-Host "  |            S H A D O W I E X   v18.0              |" -ForegroundColor Cyan
+Write-Host "  |            S H A D O W I E X   v18.1              |" -ForegroundColor Cyan
 Write-Host "  |    Professional PC Toolkit  +  MODO PORTABLE      |" -ForegroundColor Gray
 Write-Host "  |               Creado por Walter D.P.              |" -ForegroundColor DarkGray
 Write-Host "  +===================================================+" -ForegroundColor DarkCyan
@@ -895,7 +895,7 @@ if ($Global:ShadowIsExe) {
     $Global:SplashForm.Controls.Add($SpTitle)
 
     $SpVer = New-Object System.Windows.Forms.Label
-    $SpVer.Text = "v18.0 PRO   +   MODO PORTABLE"
+    $SpVer.Text = "v18.1 PRO   +   MODO PORTABLE"
     $SpVer.Location = New-Object System.Drawing.Point(10, 208)
     $SpVer.Size = New-Object System.Drawing.Size(460, 18)
     $SpVer.Font = $Global:Fonts.Button
@@ -960,7 +960,7 @@ if ($Global:ShadowIsExe) {
 #  FORMULARIO PRINCIPAL
 # ============================================================================
 $Global:Form = New-Object System.Windows.Forms.Form
-$Global:Form.Text = "SHADOWIEX v18.0"
+$Global:Form.Text = "SHADOWIEX v18.1"
 $Global:Form.Size = New-Object System.Drawing.Size(1100, 750)
 $Global:Form.StartPosition = "CenterScreen"
 $Global:Form.BackColor = $Global:Theme.BG
@@ -1027,7 +1027,7 @@ $VersionChip.BackColor = $Global:Theme.Primary
 Set-RoundedRegion -Control $VersionChip -Radius 12
 $HeaderPanel.Controls.Add($VersionChip)
 $VersionChip.Controls.Add((New-Object System.Windows.Forms.Label -Property @{
-    Text = "v18.0 PRO"; Location = New-Object System.Drawing.Point(0, 4); Size = New-Object System.Drawing.Size(106, 16)
+    Text = "v18.1 PRO"; Location = New-Object System.Drawing.Point(0, 4); Size = New-Object System.Drawing.Size(106, 16)
     Font = $Global:Fonts.Small; ForeColor = [System.Drawing.Color]::White; TextAlign = [System.Drawing.ContentAlignment]::TopCenter
 }))
 
@@ -1092,7 +1092,7 @@ $TabControl.Dock = [System.Windows.Forms.DockStyle]::Fill
 $TabControl.BackColor = $Global:Theme.BG
 $TabControl.Appearance = [System.Windows.Forms.TabAppearance]::FlatButtons
 $TabControl.DrawMode = [System.Windows.Forms.TabDrawMode]::OwnerDrawFixed
-$TabControl.ItemSize = New-Object System.Drawing.Size(128, 36)
+$TabControl.ItemSize = New-Object System.Drawing.Size(114, 36)
 $TabControl.Font = $Global:Fonts.Button
 $TabControl.Padding = New-Object System.Drawing.Point(10, 4)
 
@@ -1100,12 +1100,13 @@ $TabDiag    = New-Object System.Windows.Forms.TabPage; $TabDiag.Text = "DIAGNOST
 $TabRepair  = New-Object System.Windows.Forms.TabPage; $TabRepair.Text = "REPARAR";     $TabRepair.BackColor = $Global:Theme.BG; $TabRepair.Padding = New-Object System.Windows.Forms.Padding(20)
 $TabInstall = New-Object System.Windows.Forms.TabPage; $TabInstall.Text = "INSTALAR";    $TabInstall.BackColor = $Global:Theme.BG; $TabInstall.Padding = New-Object System.Windows.Forms.Padding(20)
 $TabPort    = New-Object System.Windows.Forms.TabPage; $TabPort.Text = "PORTABLE";     $TabPort.BackColor = $Global:Theme.BG; $TabPort.Padding = New-Object System.Windows.Forms.Padding(20)
+$TabUsb     = New-Object System.Windows.Forms.TabPage; $TabUsb.Text = "USB";           $TabUsb.BackColor = $Global:Theme.BG; $TabUsb.Padding = New-Object System.Windows.Forms.Padding(20)
 $TabAct     = New-Object System.Windows.Forms.TabPage; $TabAct.Text = "ACTIVAR";      $TabAct.BackColor = $Global:Theme.BG; $TabAct.Padding = New-Object System.Windows.Forms.Padding(20)
 $TabTweaks  = New-Object System.Windows.Forms.TabPage; $TabTweaks.Text = "OPTIMIZAR";   $TabTweaks.BackColor = $Global:Theme.BG; $TabTweaks.Padding = New-Object System.Windows.Forms.Padding(20)
 $TabConfig  = New-Object System.Windows.Forms.TabPage; $TabConfig.Text = "CONFIG";       $TabConfig.BackColor = $Global:Theme.BG; $TabConfig.Padding = New-Object System.Windows.Forms.Padding(20)
 $TabChromebook = New-Object System.Windows.Forms.TabPage; $TabChromebook.Text = "CHROMEBOOK"; $TabChromebook.BackColor = $Global:Theme.BG; $TabChromebook.Padding = New-Object System.Windows.Forms.Padding(20)
 
-$TabControl.Controls.AddRange(@($TabDiag, $TabRepair, $TabInstall, $TabPort, $TabChromebook, $TabAct, $TabTweaks, $TabConfig))
+$TabControl.Controls.AddRange(@($TabDiag, $TabRepair, $TabInstall, $TabPort, $TabUsb, $TabChromebook, $TabAct, $TabTweaks, $TabConfig))
 $Global:Form.Controls.Add($TabControl)
 # Al frente del z-order: WinForms acopla en orden inverso, asi el TabControl
 # es el ULTIMO en acoplarse y llena el hueco entre el header (Dock Top) y la
@@ -2805,11 +2806,11 @@ function Update-PortState {
     if ($srcTxt.Length -gt 50) { $srcTxt = $srcTxt.Substring(0, 47) + "..." }
     $Global:PortLblSrc.Text = $srcTxt
     $Global:PortLblData.Text = $Global:DataDir
-    $verTxt = "v18.0"
+    $verTxt = "v18.1"
     if ($Global:IsExe -and $Global:AppPath -and (Test-Path $Global:AppPath)) {
         try {
             $kb = [math]::Round((Get-Item $Global:AppPath).Length / 1KB, 0)
-            $verTxt = "v18.0  -  ${kb} KB"
+            $verTxt = "v18.1  -  ${kb} KB"
         } catch {}
     }
     $Global:PortLblVer.Text = $verTxt
@@ -3007,7 +3008,7 @@ $Global:PortCopyBtn.Add_Click({ Invoke-Action -Name "CREAR USB PORTABLE" -Btn $t
         $leeme = @(
             "SHADOWIEX PORTABLE - USB",
             "========================",
-            "Creado con SHADOWIEX v18.0 el $(Get-Date -Format 'yyyy-MM-dd HH:mm')",
+            "Creado con SHADOWIEX v18.1 el $(Get-Date -Format 'yyyy-MM-dd HH:mm')",
             "",
             "COMO USARLO:",
             "  1. Conecta este USB a cualquier PC con Windows 10 u 11.",
@@ -3067,6 +3068,536 @@ $Global:PortDlBtn.Add_Click({ Invoke-Action -Name "DESCARGAR AL ESCRITORIO" -Btn
 Update-PortState
 Update-PortUsbList
 Write-PortLog "Modulo portable listo: SHADOWIEX funciona sin instalacion." "step"
+
+# ============================================================================
+#  USB TAB (formateo, reparacion y recuperacion de memorias USB)
+#  Casos que cubre: "inserte un disco en la unidad" / pide conectar el USB
+#  aunque ya esta conectado, sin letra, RAW, solo lectura, virus de accesos
+#  directos, archivos ocultos/borrados, sin particion y formateo seguro.
+#  Seguridad: SOLO discos USB (BusType USB), nunca disco de sistema/arranque,
+#  confirmacion escrita para formatear y recuperacion siempre a OTRA unidad.
+# ============================================================================
+
+$Global:UsbDisks = @()
+
+function Write-UsbLog {
+    param([string]$Text, [string]$Type = "info")
+    $c = switch ($Type) {
+        "ok"    { $Global:Theme.Success }
+        "err"   { $Global:Theme.Danger }
+        "warn"  { $Global:Theme.Warning }
+        "step"  { $Global:Theme.Accent }
+        default { $Global:Theme.TextMuted }
+    }
+    if ($Global:UsbLogBox) {
+        $Global:UsbLogBox.SelectionStart = $Global:UsbLogBox.TextLength
+        $Global:UsbLogBox.SelectionLength = 0
+        $Global:UsbLogBox.SelectionColor = $c
+        $Global:UsbLogBox.AppendText(("[{0}] {1}`r`n" -f (Get-Date -Format "HH:mm:ss"), $Text))
+        $Global:UsbLogBox.ScrollToCaret()
+    }
+    [System.Windows.Forms.Application]::DoEvents()
+    Write-Log "USB: $Text"
+}
+
+# Discos USB reales, incluso sin letra, RAW o sin particion (por eso se usa
+# Get-Disk y no Win32_LogicalDisk: este ultimo no ve los USB "invisibles").
+function Get-UsbDiskList {
+    $list = @()
+    try {
+        $list = @(Get-Disk -ErrorAction Stop | Where-Object {
+            $_.BusType -eq 'USB' -and -not $_.IsSystem -and -not $_.IsBoot
+        } | Sort-Object Number)
+    } catch {
+        Write-UsbLog "No se pudieron enumerar discos (Get-Disk): $_" "err"
+    }
+    return $list
+}
+
+function Get-UsbVolumeInfo {
+    param($Disk)
+    $parts = @()
+    $vols = @()
+    try { $parts = @(Get-Partition -DiskNumber $Disk.Number -ErrorAction SilentlyContinue) } catch {}
+    foreach ($p in $parts) {
+        try {
+            $v = Get-Volume -Partition $p -ErrorAction SilentlyContinue
+            if ($v) { $vols += $v }
+        } catch {}
+    }
+    return @{ Partitions = $parts; Volumes = $vols }
+}
+
+function Update-UsbList {
+    if (-not $Global:UsbCombo) { return }
+    $prev = $Global:UsbCombo.SelectedIndex
+    $Global:UsbDisks = @(Get-UsbDiskList)
+    $Global:UsbCombo.Items.Clear()
+    foreach ($d in $Global:UsbDisks) {
+        $info = Get-UsbVolumeInfo $d
+        $letters = @($info.Partitions | Where-Object { $_.DriveLetter } | ForEach-Object { "$($_.DriveLetter):" })
+        $letterTxt = if ($letters.Count -gt 0) { $letters -join "," } else { "SIN LETRA" }
+        $fs = @($info.Volumes | ForEach-Object { $_.FileSystem } | Where-Object { $_ })
+        $fsTxt = if ($fs.Count -gt 0) { $fs -join "," } else { "RAW/sin formato" }
+        $sizeGB = [math]::Round($d.Size / 1GB, 1)
+        $model = if ($d.FriendlyName) { $d.FriendlyName } else { "USB" }
+        [void]$Global:UsbCombo.Items.Add(("Disco {0} [{1}] {2} - {3} GB - {4} - {5}" -f $d.Number, $letterTxt, $model, $sizeGB, $fsTxt, $d.HealthStatus))
+    }
+    if ($Global:UsbCombo.Items.Count -gt 0) {
+        $Global:UsbCombo.SelectedIndex = if ($prev -ge 0 -and $prev -lt $Global:UsbCombo.Items.Count) { $prev } else { 0 }
+        Write-UsbLog "$($Global:UsbCombo.Items.Count) disco(s) USB detectado(s), incluidos sin letra o RAW" "ok"
+    } else {
+        Write-UsbLog "Ningun disco USB detectado. Si esta conectado: prueba otro puerto (trasero, sin hub), otro cable y pulsa REESCANEAR USB." "warn"
+    }
+}
+
+# Devuelve el disco seleccionado REVALIDADO (sigue siendo USB, no sistema).
+function Get-SelUsbDisk {
+    if (-not $Global:UsbCombo -or $Global:UsbCombo.SelectedIndex -lt 0) {
+        [System.Windows.Forms.MessageBox]::Show("Selecciona primero un disco USB de la lista.", "SHADOWIEX - USB", 0, 48) | Out-Null
+        return $null
+    }
+    $sel = $Global:UsbDisks[$Global:UsbCombo.SelectedIndex]
+    $fresh = $null
+    try { $fresh = Get-Disk -Number $sel.Number -ErrorAction Stop } catch {}
+    if (-not $fresh -or $fresh.BusType -ne 'USB' -or $fresh.IsSystem -or $fresh.IsBoot) {
+        Write-UsbLog "El disco seleccionado ya no es un USB valido. Actualiza la lista." "err"
+        Update-UsbList
+        return $null
+    }
+    return $fresh
+}
+
+function Get-SelUsbLetter {
+    param($Disk)
+    $info = Get-UsbVolumeInfo $Disk
+    $p = @($info.Partitions | Where-Object { $_.DriveLetter }) | Select-Object -First 1
+    if ($p) { return [string]$p.DriveLetter }
+    return $null
+}
+
+function Confirm-UsbYesNo {
+    param([string]$Text, [string]$Title = "SHADOWIEX - USB")
+    $r = [System.Windows.Forms.MessageBox]::Show($Text, $Title, 4, [System.Windows.Forms.MessageBoxIcon]::Warning)
+    return ($r -eq 6)
+}
+
+# --- DIAGNOSTICO: por que Windows pide conectar/insertar el USB ---
+function Invoke-UsbDiagnose {
+    $d = Get-SelUsbDisk; if (-not $d) { return }
+    $info = Get-UsbVolumeInfo $d
+    Write-UsbLog "--- Diagnostico Disco $($d.Number): $($d.FriendlyName) ---" "step"
+    Write-UsbLog ("Tamano: {0} GB | Estado: {1} | Operativo: {2} | Solo lectura: {3} | Offline: {4} | Particiones: {5} | Estilo: {6}" -f `
+        [math]::Round($d.Size / 1GB, 2), $d.HealthStatus, $d.OperationalStatus, $d.IsReadOnly, $d.IsOffline, $d.NumberOfPartitions, $d.PartitionStyle)
+    foreach ($p in $info.Partitions) {
+        Write-UsbLog ("  Particion {0}: {1} GB, letra {2}, tipo {3}" -f $p.PartitionNumber, [math]::Round($p.Size / 1GB, 2), `
+            $(if ($p.DriveLetter) { "$($p.DriveLetter):" } else { "(sin letra)" }), $p.Type)
+    }
+    foreach ($v in $info.Volumes) {
+        Write-UsbLog ("  Volumen {0} '{1}': {2}, salud {3}, libre {4} GB de {5} GB" -f `
+            $(if ($v.DriveLetter) { "$($v.DriveLetter):" } else { "(sin letra)" }), $v.FileSystemLabel, `
+            $(if ($v.FileSystem) { $v.FileSystem } else { "RAW" }), $v.HealthStatus, `
+            [math]::Round($v.SizeRemaining / 1GB, 1), [math]::Round($v.Size / 1GB, 1))
+    }
+    # Dispositivos USB de almacenamiento con error de controlador (Codigo 10/43...)
+    try {
+        $bad = @(Get-CimInstance Win32_PnPEntity -ErrorAction SilentlyContinue | Where-Object {
+            $_.DeviceID -like 'USBSTOR*' -and $_.ConfigManagerErrorCode -ne 0 })
+        foreach ($b in $bad) {
+            Write-UsbLog "  Controlador con error $($b.ConfigManagerErrorCode): $($b.Name). Prueba REESCANEAR USB y otro puerto." "warn"
+        }
+    } catch {}
+    try {
+        $wp = (Get-ItemProperty 'HKLM:\SYSTEM\CurrentControlSet\Control\StorageDevicePolicies' -Name WriteProtect -ErrorAction SilentlyContinue).WriteProtect
+        if ($wp -eq 1) { Write-UsbLog "  Windows tiene activada la proteccion contra escritura USB (WriteProtect=1)." "warn" }
+    } catch {}
+
+    # Veredicto en lenguaje simple
+    if ($d.Size -eq 0) {
+        Write-UsbLog "VEREDICTO: el USB reporta 0 bytes (sin medio). Suele ser controladora/firmware danado o lector sin tarjeta. Ningun formateo lo revive: prueba otro puerto/cable y, si sigue en 0, el USB esta danado." "err"
+    } elseif ($info.Partitions.Count -eq 0) {
+        Write-UsbLog "VEREDICTO: conectado pero SIN particion: por eso Windows pide insertar/conectar. Si tenia archivos, primero RECUPERAR (TestDisk); si no, FORMATEAR crea particion y formato." "warn"
+    } elseif (-not (Get-SelUsbLetter $d)) {
+        Write-UsbLog "VEREDICTO: tiene particion pero SIN letra de unidad: por eso no aparece en el Explorador. Pulsa ASIGNAR LETRA (no borra nada)." "warn"
+    } elseif (@($info.Volumes | Where-Object { -not $_.FileSystem -or $_.FileSystem -eq 'RAW' }).Count -gt 0) {
+        Write-UsbLog "VEREDICTO: sistema de archivos RAW/danado: Windows pide formatear. NO formatees si quieres los archivos: primero RECUPERAR con PhotoRec/TestDisk." "warn"
+    } elseif ($d.IsReadOnly) {
+        Write-UsbLog "VEREDICTO: esta en SOLO LECTURA. Pulsa QUITAR SOLO LECTURA." "warn"
+    } elseif ($d.HealthStatus -ne 'Healthy') {
+        Write-UsbLog "VEREDICTO: salud '$($d.HealthStatus)'. Respalda los archivos ya (RECUPERAR > copiar) antes de reparar o formatear." "warn"
+    } else {
+        Write-UsbLog "VEREDICTO: se ve sano. Si aun asi falla al abrirlo, corre REPARAR SISTEMA DE ARCHIVOS (CHKDSK)." "ok"
+    }
+    Update-Status "Diagnostico USB completado" "success"
+}
+
+# --- ASIGNAR LETRA (no borra nada) ---
+function Invoke-UsbAssignLetter {
+    $d = Get-SelUsbDisk; if (-not $d) { return }
+    $info = Get-UsbVolumeInfo $d
+    $part = @($info.Partitions | Where-Object { -not $_.DriveLetter -and $_.Size -gt 0 }) | Select-Object -First 1
+    if (-not $part) {
+        if (Get-SelUsbLetter $d) { Write-UsbLog "Ya tiene letra: $(Get-SelUsbLetter $d):" "ok" }
+        else { Write-UsbLog "No hay particion a la que asignar letra. Revisa el diagnostico: puede necesitar TestDisk o formateo." "warn" }
+        return
+    }
+    $used = @([System.IO.DriveInfo]::GetDrives() | ForEach-Object { $_.Name.Substring(0, 1) })
+    $free = @('E','F','G','H','I','J','K','L','M','N','O','P','Q','R','S','T','U','V','W','X','Y','Z') |
+        Where-Object { $used -notcontains $_ } | Select-Object -First 1
+    if (-not $free) { Write-UsbLog "No hay letras libres." "err"; return }
+    try {
+        Set-Partition -DiskNumber $d.Number -PartitionNumber $part.PartitionNumber -NewDriveLetter $free -ErrorAction Stop
+        Write-UsbLog "Letra ${free}: asignada. Ya debe aparecer en el Explorador." "ok"
+        Update-UsbList
+    } catch { Write-UsbLog "Error asignando letra: $_" "err" }
+}
+
+# --- QUITAR SOLO LECTURA ---
+function Invoke-UsbClearReadOnly {
+    $d = Get-SelUsbDisk; if (-not $d) { return }
+    if (-not (Confirm-UsbYesNo "Quitar solo lectura del Disco $($d.Number) ($($d.FriendlyName)) y desactivar la proteccion contra escritura USB de Windows?")) { return }
+    try { Set-Disk -Number $d.Number -IsReadOnly $false -ErrorAction Stop; Write-UsbLog "Set-Disk: solo lectura desactivado." "ok" }
+    catch { Write-UsbLog "Set-Disk fallo: $_" "warn" }
+    try {
+        $script = "select disk $($d.Number)`r`nattributes disk clear readonly`r`nattributes volume clear readonly`r`n"
+        $tmp = Join-Path $env:TEMP "shadowiex_diskpart_ro.txt"
+        Set-Content -Path $tmp -Value $script -Encoding ASCII
+        $out = & diskpart.exe /s $tmp 2>&1
+        Write-UsbLog ("diskpart: " + (($out | Where-Object { $_ -match 'correctamente|successfully|error' }) -join " | ")) "info"
+    } catch { Write-UsbLog "diskpart fallo: $_" "warn" }
+    try {
+        $key = 'HKLM:\SYSTEM\CurrentControlSet\Control\StorageDevicePolicies'
+        if (-not (Test-Path $key)) { New-Item -Path $key -Force | Out-Null }
+        Set-ItemProperty -Path $key -Name WriteProtect -Value 0 -Type DWord -Force
+        Write-UsbLog "Registro WriteProtect = 0. Desconecta y vuelve a conectar el USB." "ok"
+    } catch { Write-UsbLog "No se pudo tocar el registro: $_" "warn" }
+    Update-UsbList
+}
+
+# --- REESCANEAR dispositivos USB (cuando no aparece aunque esta conectado) ---
+function Invoke-UsbRescan {
+    Write-UsbLog "Reescaneando dispositivos Plug and Play..." "step"
+    try {
+        $out = & pnputil.exe /scan-devices 2>&1
+        Write-UsbLog (($out | Select-Object -Last 2) -join " | ") "info"
+    } catch { Write-UsbLog "pnputil fallo: $_" "warn" }
+    Start-Sleep -Seconds 2
+    Update-UsbList
+    Write-UsbLog "Si sigue sin aparecer: puerto trasero directo (sin hub), otro cable de datos, y revisa si en otro equipo se ve. Si reporta 0 bytes en todos, es dano fisico." "info"
+}
+
+# --- CHKDSK (reparar sistema de archivos) ---
+function Invoke-UsbChkdsk {
+    $d = Get-SelUsbDisk; if (-not $d) { return }
+    $letter = Get-SelUsbLetter $d
+    if (-not $letter) { Write-UsbLog "Sin letra no se puede correr CHKDSK. Asigna letra primero." "warn"; return }
+    if (-not (Confirm-UsbYesNo "Correr CHKDSK /f en ${letter}: ? Cierra cualquier archivo abierto del USB. Puede tardar segun el tamano.")) { return }
+    Write-UsbLog "CHKDSK /f en ${letter}: en curso (no desconectes el USB)..." "step"
+    $logFile = Join-Path $env:TEMP "shadowiex_chkdsk.txt"
+    try {
+        $p = Start-Process chkdsk.exe -ArgumentList "${letter}:", "/f", "/x" -Wait -PassThru -NoNewWindow `
+            -RedirectStandardOutput $logFile -RedirectStandardError "$logFile.err"
+        Get-Content $logFile -ErrorAction SilentlyContinue |
+            Where-Object { $_ -match 'error|correg|correct|sectores|KB|MB|GB|finaliz|complet' } |
+            Select-Object -Last 12 | ForEach-Object { Write-UsbLog "  $_" "info" }
+        Write-UsbLog "CHKDSK termino con codigo $($p.ExitCode) (0 = sin errores)." $(if ($p.ExitCode -eq 0) { "ok" } else { "warn" })
+    } catch { Write-UsbLog "Error corriendo CHKDSK: $_" "err" }
+    Update-UsbList
+}
+
+# --- VIRUS DE ACCESOS DIRECTOS: desocultar y poner .lnk/autorun en cuarentena ---
+function Invoke-UsbUnhide {
+    $d = Get-SelUsbDisk; if (-not $d) { return }
+    $letter = Get-SelUsbLetter $d
+    if (-not $letter) { Write-UsbLog "Sin letra no se puede limpiar. Asigna letra primero." "warn"; return }
+    if (-not (Confirm-UsbYesNo "Desocultar archivos/carpetas de ${letter}: y mover accesos directos (.lnk) y autorun.inf a cuarentena en esta PC? No se borra ningun archivo tuyo.")) { return }
+    $root = "${letter}:\"
+    $quar = Join-Path $Global:DataDir ("USB_CUARENTENA_" + (Get-Date -Format "yyyyMMdd_HHmmss"))
+    $moved = 0
+    try {
+        Get-ChildItem $root -Force -ErrorAction SilentlyContinue |
+            Where-Object { $_.Extension -eq '.lnk' -or $_.Name -eq 'autorun.inf' } |
+            ForEach-Object {
+                if (-not (Test-Path $quar)) { New-Item -ItemType Directory -Path $quar -Force | Out-Null }
+                Move-Item $_.FullName -Destination $quar -Force -ErrorAction SilentlyContinue
+                $moved++
+            }
+        & attrib.exe -h -r -s "${root}*.*" /s /d 2>$null | Out-Null
+        Write-UsbLog "Archivos desocultados. $moved elemento(s) sospechosos en cuarentena: $quar" "ok"
+        Write-UsbLog "Ojo: el virus suele estar tambien en la PC de donde vino el USB. Corre un analisis con tu antivirus." "warn"
+    } catch { Write-UsbLog "Error limpiando el USB: $_" "err" }
+}
+
+# --- RECUPERAR 1: copiar todo lo legible a otra unidad (respaldo/rescate) ---
+function Invoke-UsbCopyRescue {
+    $d = Get-SelUsbDisk; if (-not $d) { return }
+    $letter = Get-SelUsbLetter $d
+    if (-not $letter) { Write-UsbLog "Sin letra no se puede copiar. Asigna letra o usa PhotoRec/TestDisk." "warn"; return }
+    $dlg = New-Object System.Windows.Forms.FolderBrowserDialog
+    $dlg.Description = "Carpeta destino en OTRA unidad (nunca en el mismo USB)"
+    if ($dlg.ShowDialog() -ne [System.Windows.Forms.DialogResult]::OK) { return }
+    $destBase = $dlg.SelectedPath
+    if ($destBase.Substring(0, 1) -eq $letter) {
+        [System.Windows.Forms.MessageBox]::Show("El destino no puede estar en el mismo USB que estas rescatando.", "SHADOWIEX - USB", 0, 48) | Out-Null
+        return
+    }
+    $dest = Join-Path $destBase ("Rescate_USB_" + (Get-Date -Format "yyyyMMdd_HHmmss"))
+    New-Item -ItemType Directory -Path $dest -Force | Out-Null
+    Write-UsbLog "Copiando ${letter}:\ -> $dest (incluye ocultos, salta errores)..." "step"
+    try {
+        $p = Start-Process robocopy.exe -ArgumentList @("${letter}:\", $dest, "/E", "/COPY:DAT", "/R:1", "/W:1", "/XJ",
+            "/XD", "System Volume Information", '$RECYCLE.BIN', "/NFL", "/NDL", "/NP") -Wait -PassThru -NoNewWindow
+        # Robocopy: codigos 0-7 = exito con matices, 8+ = errores
+        if ($p.ExitCode -lt 8) { Write-UsbLog "Rescate terminado en $dest" "ok" }
+        else { Write-UsbLog "Robocopy termino con errores (codigo $($p.ExitCode)). Revisa $dest : lo legible ya quedo copiado." "warn" }
+        Start-Process explorer.exe $dest
+    } catch { Write-UsbLog "Error en el rescate: $_" "err" }
+}
+
+# --- RECUPERAR 2: archivos borrados con Windows File Recovery (si esta) ---
+function Invoke-UsbWinFr {
+    $d = Get-SelUsbDisk; if (-not $d) { return }
+    $letter = Get-SelUsbLetter $d
+    if (-not $letter) { Write-UsbLog "Windows File Recovery necesita letra. Para RAW/sin letra usa PhotoRec." "warn"; return }
+    if (-not (Get-Command winfr.exe -ErrorAction SilentlyContinue)) {
+        Write-UsbLog "Windows File Recovery no esta instalado. Es gratis en Microsoft Store (busca 'Windows File Recovery') o usa PhotoRec aqui mismo." "warn"
+        if (Confirm-UsbYesNo "Abrir Microsoft Store para instalar Windows File Recovery (gratis)?") {
+            Start-Process "ms-windows-store://pdp/?ProductId=9N26S50LN705"
+        }
+        return
+    }
+    $dlg = New-Object System.Windows.Forms.FolderBrowserDialog
+    $dlg.Description = "Carpeta destino en OTRA unidad para los archivos recuperados"
+    if ($dlg.ShowDialog() -ne [System.Windows.Forms.DialogResult]::OK) { return }
+    if ($dlg.SelectedPath.Substring(0, 1) -eq $letter) {
+        [System.Windows.Forms.MessageBox]::Show("El destino no puede estar en el mismo USB.", "SHADOWIEX - USB", 0, 48) | Out-Null
+        return
+    }
+    Write-UsbLog "Abriendo Windows File Recovery: ${letter}: -> $($dlg.SelectedPath) (modo regular, todo tipo de archivo)." "step"
+    Start-Process cmd.exe -ArgumentList "/k", "winfr ${letter}: `"$($dlg.SelectedPath)`" /regular /n *.*"
+}
+
+# --- RECUPERAR 3: PhotoRec (archivos) / TestDisk (particiones) oficial y gratis ---
+function Get-UsbTestDisk {
+    $dir = Join-Path $Global:DataDir "Herramientas\TestDisk"
+    $found = Get-ChildItem $dir -Recurse -Filter "qphotorec_win.exe" -ErrorAction SilentlyContinue | Select-Object -First 1
+    if ($found) { return $found.DirectoryName }
+    Write-UsbLog "Descargando TestDisk/PhotoRec 7.2 oficial (cgsecurity.org, gratis y portable)..." "step"
+    New-Item -ItemType Directory -Path $dir -Force | Out-Null
+    $zip = Join-Path $dir "testdisk-7.2.win64.zip"
+    [Net.ServicePointManager]::SecurityProtocol = 3072
+    $wc = New-Object System.Net.WebClient
+    $wc.Headers.Add("User-Agent", "SHADOWIEX-USB")
+    $wc.DownloadFile("https://www.cgsecurity.org/Download_and_donate.php/testdisk-7.2.win64.zip", $zip)
+    Expand-Archive -Path $zip -DestinationPath $dir -Force
+    $found = Get-ChildItem $dir -Recurse -Filter "qphotorec_win.exe" -ErrorAction SilentlyContinue | Select-Object -First 1
+    if (-not $found) { throw "La descarga no trajo qphotorec_win.exe" }
+    Write-UsbLog "TestDisk/PhotoRec listo en $($found.DirectoryName)" "ok"
+    return $found.DirectoryName
+}
+
+function Invoke-UsbPhotoRec {
+    param([string]$Tool = "qphotorec_win.exe")
+    try {
+        $dir = Get-UsbTestDisk
+        $exe = Join-Path $dir $Tool
+        if (-not (Test-Path $exe)) { throw "No se encontro $Tool" }
+        Write-UsbLog "Abriendo $Tool. Elige el disco USB, y guarda lo recuperado en OTRA unidad (nunca en el mismo USB)." "step"
+        Start-Process $exe -WorkingDirectory $dir
+    } catch { Write-UsbLog "Error con PhotoRec/TestDisk: $_" "err" }
+}
+
+# --- FORMATEAR (con o sin particion; doble confirmacion escrita) ---
+function Invoke-UsbFormat {
+    $d = Get-SelUsbDisk; if (-not $d) { return }
+    if ($d.Size -eq 0) {
+        [System.Windows.Forms.MessageBox]::Show("Este USB reporta 0 bytes: no se puede formatear. Es dano de controladora/firmware o lector sin tarjeta.", "SHADOWIEX - USB", 0, 48) | Out-Null
+        return
+    }
+    $fs = [string]$Global:UsbFsCombo.SelectedItem
+    $label = $Global:UsbLabelBox.Text.Trim()
+    if ($label.Length -gt 11 -and $fs -eq 'FAT32') { $label = $label.Substring(0, 11) }
+    if (-not $label) { $label = "SHADOWIEX" }
+    $full = $Global:UsbFullCheck.Checked
+    if ($fs -eq 'FAT32' -and $d.Size -gt 32GB) {
+        [System.Windows.Forms.MessageBox]::Show("Windows no formatea FAT32 mayor de 32 GB. Usa exFAT (compatible con todo) o NTFS.", "SHADOWIEX - USB", 0, 48) | Out-Null
+        return
+    }
+    $letter = Get-SelUsbLetter $d
+    $warn = "FORMATEAR el Disco $($d.Number) ($($d.FriendlyName), $([math]::Round($d.Size/1GB,1)) GB" +
+            $(if ($letter) { ", unidad ${letter}:" } else { ", sin letra" }) +
+            ") como $fs, etiqueta '$label', formato $(if ($full) { 'COMPLETO (lento)' } else { 'rapido' })?`r`n`r`nSE BORRA TODO lo que tenga. Si necesitas archivos, cancela y usa RECUPERAR primero."
+    if (-not (Confirm-UsbYesNo $warn)) { return }
+    Add-Type -AssemblyName Microsoft.VisualBasic -ErrorAction SilentlyContinue
+    $typed = [Microsoft.VisualBasic.Interaction]::InputBox(
+        "Confirmacion final: escribe FORMATEAR para borrar el Disco $($d.Number).", "SHADOWIEX - USB", "")
+    if ($typed -ne 'FORMATEAR') { Write-UsbLog "Formateo cancelado (confirmacion no escrita)." "warn"; return }
+    # Revalidar justo antes de borrar: mismo disco, sigue siendo USB no sistema
+    $d = Get-SelUsbDisk; if (-not $d) { return }
+    Write-UsbLog "Formateando Disco $($d.Number) como $fs..." "step"
+    try {
+        $info = Get-UsbVolumeInfo $d
+        $vol = @($info.Volumes | Where-Object { $_.DriveLetter }) | Select-Object -First 1
+        if ($vol -and $info.Partitions.Count -eq 1) {
+            Format-Volume -DriveLetter $vol.DriveLetter -FileSystem $fs -NewFileSystemLabel $label `
+                -Full:$full -Force -Confirm:$false -ErrorAction Stop | Out-Null
+        } else {
+            # RAW, sin particion o varias: reconstruir desde cero
+            if ($d.PartitionStyle -ne 'RAW') {
+                Clear-Disk -Number $d.Number -RemoveData -RemoveOEM -Confirm:$false -ErrorAction Stop
+            }
+            $style = if ($d.Size -gt 2TB) { 'GPT' } else { 'MBR' }
+            Initialize-Disk -Number $d.Number -PartitionStyle $style -ErrorAction Stop
+            $part = New-Partition -DiskNumber $d.Number -UseMaximumSize -AssignDriveLetter -ErrorAction Stop
+            Format-Volume -Partition $part -FileSystem $fs -NewFileSystemLabel $label `
+                -Full:$full -Force -Confirm:$false -ErrorAction Stop | Out-Null
+        }
+        Write-UsbLog "Formateo completo. El USB quedo como $fs con etiqueta '$label'." "ok"
+        Update-Status "USB formateado ($fs)" "success"
+    } catch {
+        Write-UsbLog "Error formateando: $_" "err"
+        Write-UsbLog "Si dice 'medio protegido contra escritura', usa QUITAR SOLO LECTURA; si reporta 0 bytes o falla siempre, es dano fisico." "warn"
+    }
+    Update-UsbList
+}
+
+# --- EXPULSAR SEGURO ---
+function Invoke-UsbEject {
+    $d = Get-SelUsbDisk; if (-not $d) { return }
+    $letter = Get-SelUsbLetter $d
+    if (-not $letter) { Write-UsbLog "Sin letra no hay nada que expulsar; ya puedes desconectarlo." "info"; return }
+    try {
+        $shell = New-Object -ComObject Shell.Application
+        $item = $shell.Namespace(17).ParseName("${letter}:")
+        if ($item) { $item.InvokeVerb("Eject") }
+        Write-UsbLog "Expulsion solicitada para ${letter}:. Espera el aviso de Windows antes de desconectar." "ok"
+    } catch { Write-UsbLog "No se pudo expulsar: $_" "err" }
+    Start-Sleep -Seconds 2
+    Update-UsbList
+}
+
+# ============================ INTERFAZ USB ============================
+$UsbScroll = New-Object System.Windows.Forms.Panel
+$UsbScroll.Dock = [System.Windows.Forms.DockStyle]::Fill
+$UsbScroll.AutoScroll = $true
+$UsbScroll.BackColor = $Global:Theme.BG
+$TabUsb.Controls.Add($UsbScroll)
+
+$UsbScroll.Controls.Add((New-SectionTitle -Text "USB - FORMATEO, REPARACION Y RECUPERACION" -X 15 -Y 10 -W 700))
+$UsbScroll.Controls.Add((New-DescLabel -Text "Para el USB que pide conectar/insertar aunque ya esta conectado, sin letra, en RAW, solo lectura o con archivos ocultos/borrados." -X 15 -Y 38 -W 760 -H 18))
+$UsbScroll.Controls.Add((New-DescLabel -Text "Regla de oro: si quieres los archivos, RECUPERA primero y formatea al final. Solo se listan discos USB, nunca el disco de Windows." -X 15 -Y 56 -W 760 -H 18))
+
+# --- Card 1: seleccionar y diagnosticar ---
+$UsbCard1 = New-Card -X 15 -Y 84 -W 510 -H 150 -Accent "Accent"
+$UsbScroll.Controls.Add($UsbCard1)
+$UsbCard1.Controls.Add((New-Object System.Windows.Forms.Label -Property @{
+    Text = "1 - DISCO USB"; Location = New-Object System.Drawing.Point(12, 10)
+    Size = New-Object System.Drawing.Size(300, 20); Font = $Global:Fonts.Header; ForeColor = $Global:Theme.Highlight
+}))
+$UsbCard1.Controls.Add((New-DescLabel -Text "Incluye USB sin letra, RAW o sin particion (los que el Explorador no ve)." -X 12 -Y 32 -W 490 -H 16))
+$Global:UsbCombo = New-Object System.Windows.Forms.ComboBox
+$Global:UsbCombo.Location = New-Object System.Drawing.Point(12, 54)
+$Global:UsbCombo.Size = New-Object System.Drawing.Size(486, 24)
+$Global:UsbCombo.DropDownStyle = [System.Windows.Forms.ComboBoxStyle]::DropDownList
+$Global:UsbCombo.FlatStyle = [System.Windows.Forms.FlatStyle]::Flat
+$Global:UsbCombo.BackColor = $Global:Theme.BG
+$Global:UsbCombo.ForeColor = $Global:Theme.TextMain
+$Global:UsbCombo.Font = $Global:Fonts.Small
+$UsbCard1.Controls.Add($Global:UsbCombo)
+$UsbCard1.Controls.Add((New-Btn -Text "ACTUALIZAR" -X 12 -Y 92 -W 150 -H 34 -Color "Secondary" -Tooltip "Volver a detectar discos USB" -Action { Update-UsbList }))
+$UsbCard1.Controls.Add((New-Btn -Text "DIAGNOSTICAR" -X 172 -Y 92 -W 160 -H 34 -Color "Primary" -Tooltip "Explica por que Windows pide conectar/insertar el USB y que boton usar" -Action { Invoke-UsbDiagnose }))
+$UsbCard1.Controls.Add((New-Btn -Text "REESCANEAR USB" -X 342 -Y 92 -W 156 -H 34 -Color "Info" -Tooltip "Reescanear dispositivos cuando no aparece aunque esta conectado" -Action { Invoke-UsbRescan }))
+
+# --- Card 2: reparar sin borrar ---
+$UsbCard2 = New-Card -X 15 -Y 248 -W 510 -H 196 -Accent "Success"
+$UsbScroll.Controls.Add($UsbCard2)
+$UsbCard2.Controls.Add((New-Object System.Windows.Forms.Label -Property @{
+    Text = "2 - REPARAR (SIN BORRAR)"; Location = New-Object System.Drawing.Point(12, 10)
+    Size = New-Object System.Drawing.Size(340, 20); Font = $Global:Fonts.Header; ForeColor = $Global:Theme.Highlight
+}))
+$UsbCard2.Controls.Add((New-DescLabel -Text "Prueba en este orden segun el diagnostico. Ninguno de estos borra tus archivos." -X 12 -Y 32 -W 490 -H 16))
+$UsbCard2.Controls.Add((New-Btn -Text "ASIGNAR LETRA" -X 12 -Y 56 -W 236 -H 36 -Color "Primary" -Tooltip "Cuando el USB esta conectado pero no aparece en el Explorador" -Action { Invoke-UsbAssignLetter }))
+$UsbCard2.Controls.Add((New-Btn -Text "QUITAR SOLO LECTURA" -X 258 -Y 56 -W 240 -H 36 -Color "Warning" -Tooltip "Cuando no deja guardar ni formatear por proteccion contra escritura" -Action { Invoke-UsbClearReadOnly }))
+$UsbCard2.Controls.Add((New-Btn -Text "REPARAR ARCHIVOS (CHKDSK)" -X 12 -Y 102 -W 236 -H 36 -Color "Info" -Tooltip "Repara errores del sistema de archivos sin formatear" -Action { Invoke-UsbChkdsk }))
+$UsbCard2.Controls.Add((New-Btn -Text "DESOCULTAR / ANTI-ACCESOS" -X 258 -Y 102 -W 240 -H 36 -Color "Secondary" -Tooltip "Virus de accesos directos: desoculta carpetas y pone .lnk/autorun en cuarentena" -Action { Invoke-UsbUnhide }))
+$UsbCard2.Controls.Add((New-Btn -Text "EXPULSAR SEGURO" -X 12 -Y 148 -W 236 -H 34 -Color "Secondary" -Tooltip "Expulsar el USB de forma segura" -Action { Invoke-UsbEject }))
+$UsbCard2.Controls.Add((New-DescLabel -Text "Si reporta 0 bytes en todos los equipos, es dano fisico: ningun programa lo revive." -X 258 -Y 156 -W 240 -H 28))
+
+# --- Card 3: recuperar ---
+$UsbCard3 = New-Card -X 15 -Y 458 -W 510 -H 196 -Accent "Warning"
+$UsbScroll.Controls.Add($UsbCard3)
+$UsbCard3.Controls.Add((New-Object System.Windows.Forms.Label -Property @{
+    Text = "3 - RECUPERAR ARCHIVOS"; Location = New-Object System.Drawing.Point(12, 10)
+    Size = New-Object System.Drawing.Size(340, 20); Font = $Global:Fonts.Header; ForeColor = $Global:Theme.Highlight
+}))
+$UsbCard3.Controls.Add((New-DescLabel -Text "Siempre a OTRA unidad. No guardes nada en el USB hasta terminar de recuperar." -X 12 -Y 32 -W 490 -H 16))
+$UsbCard3.Controls.Add((New-Btn -Text "COPIAR / RESCATAR TODO" -X 12 -Y 56 -W 236 -H 36 -Color "Primary" -Tooltip "Copia todo lo legible (incluidos ocultos) a una carpeta en otra unidad" -Action { Invoke-UsbCopyRescue }))
+$UsbCard3.Controls.Add((New-Btn -Text "BORRADOS (WINDOWS FILE REC.)" -X 258 -Y 56 -W 240 -H 36 -Color "Info" -Tooltip "Recuperar archivos borrados con la herramienta oficial de Microsoft" -Action { Invoke-UsbWinFr }))
+$UsbCard3.Controls.Add((New-Btn -Text "PHOTOREC (RAW / FORMATEADO)" -X 12 -Y 102 -W 236 -H 36 -Color "Warning" -Tooltip "Recupera fotos y documentos aunque este en RAW o ya formateado (gratis, oficial)" -Action { Invoke-UsbPhotoRec "qphotorec_win.exe" }))
+$UsbCard3.Controls.Add((New-Btn -Text "TESTDISK (PARTICION PERDIDA)" -X 258 -Y 102 -W 240 -H 36 -Color "Warning" -Tooltip "Recupera la particion completa cuando el USB pide formatear o no tiene particion" -Action { Invoke-UsbPhotoRec "testdisk_win.exe" }))
+$UsbCard3.Controls.Add((New-DescLabel -Text "PhotoRec/TestDisk se descargan una sola vez de cgsecurity.org y quedan portables en SHADOWIEX_DATA." -X 12 -Y 150 -W 490 -H 28))
+
+# --- Card 4: formatear ---
+$UsbCard4 = New-Card -X 15 -Y 668 -W 510 -H 210 -Accent "Danger"
+$UsbScroll.Controls.Add($UsbCard4)
+$UsbCard4.Controls.Add((New-Object System.Windows.Forms.Label -Property @{
+    Text = "4 - FORMATEAR (BORRA TODO)"; Location = New-Object System.Drawing.Point(12, 10)
+    Size = New-Object System.Drawing.Size(340, 20); Font = $Global:Fonts.Header; ForeColor = $Global:Theme.Highlight
+}))
+$UsbCard4.Controls.Add((New-DescLabel -Text "Ultimo paso, cuando ya recuperaste o no necesitas nada. Pide escribir FORMATEAR." -X 12 -Y 32 -W 490 -H 16))
+$UsbCard4.Controls.Add((New-DescLabel -Text "Sistema:" -X 12 -Y 60 -W 70 -H 18))
+$Global:UsbFsCombo = New-Object System.Windows.Forms.ComboBox
+$Global:UsbFsCombo.Location = New-Object System.Drawing.Point(86, 56)
+$Global:UsbFsCombo.Size = New-Object System.Drawing.Size(130, 24)
+$Global:UsbFsCombo.DropDownStyle = [System.Windows.Forms.ComboBoxStyle]::DropDownList
+$Global:UsbFsCombo.FlatStyle = [System.Windows.Forms.FlatStyle]::Flat
+$Global:UsbFsCombo.BackColor = $Global:Theme.BG
+$Global:UsbFsCombo.ForeColor = $Global:Theme.TextMain
+$Global:UsbFsCombo.Font = $Global:Fonts.Small
+[void]$Global:UsbFsCombo.Items.AddRange(@("exFAT", "FAT32", "NTFS"))
+$Global:UsbFsCombo.SelectedIndex = 0
+$UsbCard4.Controls.Add($Global:UsbFsCombo)
+$UsbCard4.Controls.Add((New-DescLabel -Text "Etiqueta:" -X 230 -Y 60 -W 64 -H 18))
+$Global:UsbLabelBox = New-Object System.Windows.Forms.TextBox
+$Global:UsbLabelBox.Location = New-Object System.Drawing.Point(298, 56)
+$Global:UsbLabelBox.Size = New-Object System.Drawing.Size(160, 24)
+$Global:UsbLabelBox.Text = "SHADOWIEX"
+$Global:UsbLabelBox.MaxLength = 32
+$Global:UsbLabelBox.BackColor = $Global:Theme.BG
+$Global:UsbLabelBox.ForeColor = $Global:Theme.TextMain
+$Global:UsbLabelBox.Font = $Global:Fonts.Small
+$UsbCard4.Controls.Add($Global:UsbLabelBox)
+$Global:UsbFullCheck = New-Object System.Windows.Forms.CheckBox
+$Global:UsbFullCheck.Text = "Formato completo (lento, revisa sectores; util si sospechas dano)"
+$Global:UsbFullCheck.Location = New-Object System.Drawing.Point(12, 92)
+$Global:UsbFullCheck.Size = New-Object System.Drawing.Size(480, 20)
+$Global:UsbFullCheck.ForeColor = $Global:Theme.TextMuted
+$Global:UsbFullCheck.Font = $Global:Fonts.Small
+$UsbCard4.Controls.Add($Global:UsbFullCheck)
+$UsbCard4.Controls.Add((New-Btn -Text "FORMATEAR USB" -X 12 -Y 124 -W 236 -H 40 -Color "Danger" -Tooltip "Borra todo el USB seleccionado. Doble confirmacion." -Action { Invoke-UsbFormat }))
+$UsbCard4.Controls.Add((New-DescLabel -Text "exFAT: recomendado. FAT32: equipos viejos (max 32 GB). NTFS: solo Windows." -X 258 -Y 128 -W 240 -H 36))
+$UsbCard4.Controls.Add((New-DescLabel -Text "Si no tiene particion o esta en RAW, crea la particion automaticamente." -X 12 -Y 176 -W 490 -H 18))
+
+# --- Registro (columna derecha) ---
+$UsbLogCard = New-Card -X 540 -Y 84 -W 470 -H 794 -Accent "Info"
+$UsbScroll.Controls.Add($UsbLogCard)
+$UsbLogCard.Controls.Add((New-Object System.Windows.Forms.Label -Property @{
+    Text = "REGISTRO USB"; Location = New-Object System.Drawing.Point(12, 10)
+    Size = New-Object System.Drawing.Size(300, 20); Font = $Global:Fonts.Header; ForeColor = $Global:Theme.Highlight
+}))
+$Global:UsbLogBox = New-Object System.Windows.Forms.RichTextBox
+$Global:UsbLogBox.Location = New-Object System.Drawing.Point(12, 38)
+$Global:UsbLogBox.Size = New-Object System.Drawing.Size(446, 742)
+$Global:UsbLogBox.ReadOnly = $true
+$Global:UsbLogBox.BackColor = $Global:Theme.BG
+$Global:UsbLogBox.ForeColor = $Global:Theme.TextMuted
+$Global:UsbLogBox.Font = $Global:Fonts.Mono
+$Global:UsbLogBox.BorderStyle = [System.Windows.Forms.BorderStyle]::None
+$UsbLogCard.Controls.Add($Global:UsbLogBox)
+
+Update-UsbList
+Write-UsbLog "Modulo USB listo: diagnostica primero, recupera despues, formatea al final." "step"
+
 
 # ============================================================================
 #  ACTIVAR TAB
@@ -3728,7 +4259,7 @@ $CreditPanel.Location = New-Object System.Drawing.Point(15, $toolsY)
 $CreditPanel.Size = New-Object System.Drawing.Size(500, 70)
 $CreditPanel.BackColor = $Global:Theme.Surface
 $ConfigScroll.Controls.Add($CreditPanel)
-$CreditPanel.Controls.Add((New-Object System.Windows.Forms.Label -Property @{Text = "SHADOWIEX v18.0 Professional PC Toolkit"; Location = New-Object System.Drawing.Point(15, 10); Size = New-Object System.Drawing.Size(470, 20); Font = $Global:Fonts.Header; ForeColor = $Global:Theme.TextDim}))
+$CreditPanel.Controls.Add((New-Object System.Windows.Forms.Label -Property @{Text = "SHADOWIEX v18.1 Professional PC Toolkit"; Location = New-Object System.Drawing.Point(15, 10); Size = New-Object System.Drawing.Size(470, 20); Font = $Global:Fonts.Header; ForeColor = $Global:Theme.TextDim}))
 $CreditPanel.Controls.Add((New-Object System.Windows.Forms.Label -Property @{Text = "Creado por Walter D.P. (WalterShadow2001)"; Location = New-Object System.Drawing.Point(15, 32); Size = New-Object System.Drawing.Size(470, 16); Font = $Global:Fonts.Small; ForeColor = $Global:Theme.TextMuted}))
 $CreditPanel.Controls.Add((New-Object System.Windows.Forms.Label -Property @{Text = "github.com/WalterShadow2001/shadowiex  |  shadowiex.vercel.app"; Location = New-Object System.Drawing.Point(15, 50); Size = New-Object System.Drawing.Size(470, 16); Font = $Global:Fonts.Small; ForeColor = $Global:Theme.TextDim}))
 
@@ -3798,7 +4329,7 @@ $Global:Form.Controls.Add($StatusStrip)
 # Al mostrar la ventana: auto-actualizar MAS (descarga silenciosa de la
 # ultima version de MAS_AIO.cmd con % de progreso en la barra de estado).
 $Global:Form.Add_Shown({ Start-MASAutoUpdate })
-Write-Log "SHADOWIEX v18.0 iniciado"
-Update-Status "SHADOWIEX v18.0 Professional - Listo"
+Write-Log "SHADOWIEX v18.1 iniciado"
+Update-Status "SHADOWIEX v18.1 Professional - Listo"
 if ($Global:SplashForm) { try { $Global:SplashForm.Close(); $Global:SplashForm.Dispose() } catch {} }
 [void]$Global:Form.ShowDialog()
